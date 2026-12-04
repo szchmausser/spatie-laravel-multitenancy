@@ -1,7 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 import { X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { UserForm } from '@/components/tenant/user-form';
+import { Button } from '@/components/ui/button';
 import { store, index } from '@/routes/settings/users';
 import type { BreadcrumbItem } from '@/types';
 

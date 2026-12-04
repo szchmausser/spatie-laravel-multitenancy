@@ -1,8 +1,6 @@
 import { FileText, ShoppingCart, Sparkles } from 'lucide-react';
-import type {ReactNode} from 'react';
+import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { formatPrice } from '@/lib/utils';
-import { useDialogForm } from '@/lib/use-dialog-form';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -21,6 +19,8 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
+import { useDialogForm } from '@/lib/use-dialog-form';
+import { formatPrice } from '@/lib/utils';
 import { request as requestRoute } from '@/routes/resources';
 import type { Resource } from '@/types';
 
@@ -28,7 +28,10 @@ import type { Resource } from '@/types';
  * BuyResource is a Resource minus the fields the dialog doesn't need.
  * Pages can pass a Resource directly — no manual mapping required.
  */
-export type BuyResource = Omit<Resource, 'file_path' | 'is_active' | 'can_download' | 'has_explicit_entitlement'>;
+export type BuyResource = Omit<
+    Resource,
+    'file_path' | 'is_active' | 'can_download' | 'has_explicit_entitlement'
+>;
 
 type BuyResourceDialogProps = {
     resource: BuyResource | null;
@@ -59,8 +62,13 @@ export function BuyResourceDialog({
     onOpenChange,
     onSuccess,
 }: BuyResourceDialogProps) {
-    const { processing, open, setOpen, isControlled, handleSubmit } = useDialogForm(
-        { url: requestRoute(resource?.slug ?? '').url, controlledOpen, onOpenChange, onSuccess },
+    const { processing, setOpen, isControlled, handleSubmit } = useDialogForm(
+        {
+            url: requestRoute(resource?.slug ?? '').url,
+            controlledOpen,
+            onOpenChange,
+            onSuccess,
+        },
         {},
     );
 
@@ -95,8 +103,7 @@ export function BuyResourceDialog({
                             Buy &ldquo;{resource.name}&rdquo;
                         </DialogTitle>
                         <DialogDescription>
-                            Review the resource details and proceed to
-                            payment.
+                            Review the resource details and proceed to payment.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -156,7 +163,6 @@ export function BuyResourceDialog({
                                 )}
                             </dl>
                             <Separator />
-
                         </CardContent>
                     </Card>
 
@@ -177,7 +183,9 @@ export function BuyResourceDialog({
                             data-testid={`buy-confirm-btn-${slug}`}
                         >
                             <ShoppingCart className="h-4 w-4" />
-                            {processing ? 'Creating order…' : 'Proceed to Payment'}
+                            {processing
+                                ? 'Creating order…'
+                                : 'Proceed to Payment'}
                         </Button>
                     </DialogFooter>
                 </form>

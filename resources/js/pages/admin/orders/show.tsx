@@ -4,11 +4,23 @@ import { useState } from 'react';
 import { OrderDetailsCard } from '@/components/order-details-card';
 import { PaymentDetailsCard } from '@/components/payment-details-card';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatPrice } from '@/lib/utils';
 import { verify, cancel } from '@/routes/landlord/payments';
 import type { BreadcrumbItem } from '@/types';
 
@@ -109,48 +121,68 @@ export default function OrderShowPage({ order }: OrderShowProps) {
         .filter((p) => p.status === 'verified')
         .reduce((sum, p) => sum + p.amount_cents, 0);
 
-    const [processingActions, setProcessingActions] = useState<Record<number, boolean>>({});
-    const [copied, setCopied] = useState(false);
-    const [verifyModal, setVerifyModal] = useState<{ open: boolean; paymentId: number | null }>({ open: false, paymentId: null });
-    const [cancelModal, setCancelModal] = useState<{ open: boolean; paymentId: number | null }>({ open: false, paymentId: null });
+    const [processingActions, setProcessingActions] = useState<
+        Record<number, boolean>
+    >({});
+    const [verifyModal, setVerifyModal] = useState<{
+        open: boolean;
+        paymentId: number | null;
+    }>({ open: false, paymentId: null });
+    const [cancelModal, setCancelModal] = useState<{
+        open: boolean;
+        paymentId: number | null;
+    }>({ open: false, paymentId: null });
     const [cancelReason, setCancelReason] = useState('');
 
     const handleVerify = (paymentId: number) => {
         setProcessingActions((prev) => ({ ...prev, [paymentId]: true }));
-        router.post(verify.url(paymentId), {}, {
-            onFinish: () => {
-                setProcessingActions((prev) => ({ ...prev, [paymentId]: false }));
-                setVerifyModal({ open: false, paymentId: null });
+        router.post(
+            verify.url(paymentId),
+            {},
+            {
+                onFinish: () => {
+                    setProcessingActions((prev) => ({
+                        ...prev,
+                        [paymentId]: false,
+                    }));
+                    setVerifyModal({ open: false, paymentId: null });
+                },
             },
-        });
+        );
     };
 
     const handleCancel = (paymentId: number) => {
-        if (!cancelReason.trim()) return;
-        setProcessingActions((prev) => ({ ...prev, [paymentId]: true }));
-        router.post(cancel.url(paymentId), { reason: cancelReason }, {
-            onFinish: () => {
-                setProcessingActions((prev) => ({ ...prev, [paymentId]: false }));
-                setCancelModal({ open: false, paymentId: null });
-                setCancelReason('');
-            },
-        });
-    };
+        if (!cancelReason.trim()) {
+            return;
+        }
 
-    const handleCopy = (text: string) => {
-        navigator.clipboard.writeText(text);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
+        setProcessingActions((prev) => ({ ...prev, [paymentId]: true }));
+        router.post(
+            cancel.url(paymentId),
+            { reason: cancelReason },
+            {
+                onFinish: () => {
+                    setProcessingActions((prev) => ({
+                        ...prev,
+                        [paymentId]: false,
+                    }));
+                    setCancelModal({ open: false, paymentId: null });
+                    setCancelReason('');
+                },
+            },
+        );
     };
 
     return (
         <>
             <Head title={`Orden #${order.id}`} />
 
-            <div className="p-6 space-y-6">
+            <div className="space-y-6 p-6">
                 <div className="flex items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl font-bold">Orden #{order.id}</h1>
+                        <h1 className="text-2xl font-bold">
+                            Orden #{order.id}
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
                             {order.tenant.name} — {buyableName}
                         </p>
@@ -165,13 +197,17 @@ export default function OrderShowPage({ order }: OrderShowProps) {
                     </div>
                 </div>
 
-                <OrderDetailsCard order={order} showTenant paidCents={paidCents} />
+                <OrderDetailsCard
+                    order={order}
+                    showTenant
+                    paidCents={paidCents}
+                />
 
                 {/* Payments — one card per payment */}
                 {order.payments.length === 0 ? (
                     <Card>
                         <CardContent className="py-8">
-                            <p className="text-sm text-muted-foreground text-center">
+                            <p className="text-center text-sm text-muted-foreground">
                                 El tenant aún no ha reportado ningún pago.
                             </p>
                         </CardContent>
@@ -193,24 +229,44 @@ export default function OrderShowPage({ order }: OrderShowProps) {
                                     <CardContent>
                                         <div className="grid grid-cols-2 gap-4">
                                             <Button
-                                                onClick={() => setVerifyModal({ open: true, paymentId: payment.id })}
-                                                disabled={processingActions[payment.id]}
+                                                onClick={() =>
+                                                    setVerifyModal({
+                                                        open: true,
+                                                        paymentId: payment.id,
+                                                    })
+                                                }
+                                                disabled={
+                                                    processingActions[
+                                                        payment.id
+                                                    ]
+                                                }
                                                 className="flex items-center justify-center gap-2"
                                             >
                                                 <Check className="h-4 w-4" />
-                                                {processingActions[payment.id] ? 'Procesando...' : 'Aprobar Pago'}
+                                                {processingActions[payment.id]
+                                                    ? 'Procesando...'
+                                                    : 'Aprobar Pago'}
                                             </Button>
                                             <Button
                                                 variant="destructive"
                                                 onClick={() => {
                                                     setCancelReason('');
-                                                    setCancelModal({ open: true, paymentId: payment.id });
+                                                    setCancelModal({
+                                                        open: true,
+                                                        paymentId: payment.id,
+                                                    });
                                                 }}
-                                                disabled={processingActions[payment.id]}
+                                                disabled={
+                                                    processingActions[
+                                                        payment.id
+                                                    ]
+                                                }
                                                 className="flex items-center justify-center gap-2"
                                             >
                                                 <X className="h-4 w-4" />
-                                                {processingActions[payment.id] ? 'Procesando...' : 'Rechazar Pago'}
+                                                {processingActions[payment.id]
+                                                    ? 'Procesando...'
+                                                    : 'Rechazar Pago'}
                                             </Button>
                                         </div>
                                     </CardContent>
@@ -222,7 +278,15 @@ export default function OrderShowPage({ order }: OrderShowProps) {
             </div>
 
             {/* Verify Confirmation Modal */}
-            <Dialog open={verifyModal.open} onOpenChange={(open) => setVerifyModal({ open, paymentId: open ? verifyModal.paymentId : null })}>
+            <Dialog
+                open={verifyModal.open}
+                onOpenChange={(open) =>
+                    setVerifyModal({
+                        open,
+                        paymentId: open ? verifyModal.paymentId : null,
+                    })
+                }
+            >
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
@@ -230,30 +294,50 @@ export default function OrderShowPage({ order }: OrderShowProps) {
                             Confirmar Verificación
                         </DialogTitle>
                         <DialogDescription>
-                            ¿Estás seguro de que deseas aprobar este pago? Esta acción no se puede deshacer.
+                            ¿Estás seguro de que deseas aprobar este pago? Esta
+                            acción no se puede deshacer.
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
                         <Button
                             variant="outline"
-                            onClick={() => setVerifyModal({ open: false, paymentId: null })}
+                            onClick={() =>
+                                setVerifyModal({ open: false, paymentId: null })
+                            }
                         >
                             Cancelar
                         </Button>
                         <Button
-                            onClick={() => verifyModal.paymentId && handleVerify(verifyModal.paymentId)}
-                            disabled={verifyModal.paymentId !== null && processingActions[verifyModal.paymentId]}
+                            onClick={() =>
+                                verifyModal.paymentId &&
+                                handleVerify(verifyModal.paymentId)
+                            }
+                            disabled={
+                                verifyModal.paymentId !== null &&
+                                processingActions[verifyModal.paymentId]
+                            }
                             className="flex items-center gap-2"
                         >
                             <Check className="h-4 w-4" />
-                            {verifyModal.paymentId !== null && processingActions[verifyModal.paymentId] ? 'Procesando...' : 'Aprobar'}
+                            {verifyModal.paymentId !== null &&
+                            processingActions[verifyModal.paymentId]
+                                ? 'Procesando...'
+                                : 'Aprobar'}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
 
             {/* Cancel Confirmation Modal */}
-            <Dialog open={cancelModal.open} onOpenChange={(open) => setCancelModal({ open, paymentId: open ? cancelModal.paymentId : null })}>
+            <Dialog
+                open={cancelModal.open}
+                onOpenChange={(open) =>
+                    setCancelModal({
+                        open,
+                        paymentId: open ? cancelModal.paymentId : null,
+                    })
+                }
+            >
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
@@ -261,11 +345,14 @@ export default function OrderShowPage({ order }: OrderShowProps) {
                             Confirmar Rechazo
                         </DialogTitle>
                         <DialogDescription>
-                            Por favor, indica el motivo del rechazo antes de continuar.
+                            Por favor, indica el motivo del rechazo antes de
+                            continuar.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-2">
-                        <Label htmlFor="cancel-reason">Motivo del rechazo *</Label>
+                        <Label htmlFor="cancel-reason">
+                            Motivo del rechazo *
+                        </Label>
                         <Input
                             id="cancel-reason"
                             placeholder="Escribe el motivo de la cancelación..."
@@ -277,7 +364,10 @@ export default function OrderShowPage({ order }: OrderShowProps) {
                         <Button
                             variant="outline"
                             onClick={() => {
-                                setCancelModal({ open: false, paymentId: null });
+                                setCancelModal({
+                                    open: false,
+                                    paymentId: null,
+                                });
                                 setCancelReason('');
                             }}
                         >
@@ -285,12 +375,22 @@ export default function OrderShowPage({ order }: OrderShowProps) {
                         </Button>
                         <Button
                             variant="destructive"
-                            onClick={() => cancelModal.paymentId && handleCancel(cancelModal.paymentId)}
-                            disabled={!cancelReason.trim() || (cancelModal.paymentId !== null && processingActions[cancelModal.paymentId])}
+                            onClick={() =>
+                                cancelModal.paymentId &&
+                                handleCancel(cancelModal.paymentId)
+                            }
+                            disabled={
+                                !cancelReason.trim() ||
+                                (cancelModal.paymentId !== null &&
+                                    processingActions[cancelModal.paymentId])
+                            }
                             className="flex items-center gap-2"
                         >
                             <X className="h-4 w-4" />
-                            {cancelModal.paymentId !== null && processingActions[cancelModal.paymentId] ? 'Procesando...' : 'Rechazar'}
+                            {cancelModal.paymentId !== null &&
+                            processingActions[cancelModal.paymentId]
+                                ? 'Procesando...'
+                                : 'Rechazar'}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

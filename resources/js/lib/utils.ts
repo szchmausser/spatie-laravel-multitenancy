@@ -17,6 +17,7 @@ export function formatPrice(cents: number): string {
 
 export function formatDate(date: string): string {
     const d = new Date(date);
+
     return d.toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
@@ -27,6 +28,7 @@ export function formatDate(date: string): string {
 
 export function formatDateTime(date: string): string {
     const d = new Date(date);
+
     return d.toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
@@ -43,6 +45,7 @@ function pad(num: number): string {
 
 export function formatDateShort(date: string): string {
     const d = new Date(date);
+
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
@@ -52,11 +55,25 @@ export function timeAgo(dateStr: string): string {
     const diffMs = now.getTime() - date.getTime();
     const diffMin = Math.floor(diffMs / 60000);
 
-    if (diffMin < 1) return 'hace un momento';
-    if (diffMin < 60) return `hace ${diffMin} min`;
+    if (diffMin < 1) {
+        return 'hace un momento';
+    }
+
+    if (diffMin < 60) {
+        return `hace ${diffMin} min`;
+    }
+
     const diffHours = Math.floor(diffMin / 60);
-    if (diffHours < 24) return `hace ${diffHours}h`;
+
+    if (diffHours < 24) {
+        return `hace ${diffHours}h`;
+    }
+
     const diffDays = Math.floor(diffHours / 24);
-    if (diffDays < 7) return `hace ${diffDays}d`;
+
+    if (diffDays < 7) {
+        return `hace ${diffDays}d`;
+    }
+
     return formatDateShort(dateStr);
 }

@@ -32,9 +32,12 @@ export default function DeviceCreate() {
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold">Nuevo Dispositivo</h1>
+                        <h1 className="text-2xl font-bold">
+                            Nuevo Dispositivo
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Registrar un nuevo teléfono para capturar notificaciones bancarias.
+                            Registrar un nuevo teléfono para capturar
+                            notificaciones bancarias.
                         </p>
                     </div>
                     <Button variant="outline" asChild>
@@ -45,7 +48,7 @@ export default function DeviceCreate() {
                     </Button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-8 max-w-2xl">
+                <form onSubmit={handleSubmit} className="max-w-2xl space-y-8">
                     {/* Name */}
                     <div className="space-y-2">
                         <Label htmlFor="name">Nombre del Dispositivo</Label>
@@ -57,7 +60,9 @@ export default function DeviceCreate() {
                             placeholder="Ej: Samsung S24 - Pablo"
                         />
                         {errors.name && (
-                            <p className="text-sm text-destructive">{errors.name}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.name}
+                            </p>
                         )}
                     </div>
 

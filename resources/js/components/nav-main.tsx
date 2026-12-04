@@ -9,7 +9,13 @@ import {
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
 
-export function NavMain({ items = [], label = 'Admin' }: { items: NavItem[]; label?: string }) {
+export function NavMain({
+    items = [],
+    label = 'Admin',
+}: {
+    items: NavItem[];
+    label?: string;
+}) {
     const { isCurrentUrl } = useCurrentUrl();
 
     return (
@@ -23,7 +29,10 @@ export function NavMain({ items = [], label = 'Admin' }: { items: NavItem[]; lab
                             isActive={isCurrentUrl(item.href)}
                             tooltip={{ children: item.title }}
                         >
-                            <Link href={item.href} prefetch={item.prefetch ?? true}>
+                            <Link
+                                href={item.href}
+                                prefetch={item.prefetch ?? true}
+                            >
                                 {item.icon && <item.icon />}
                                 <span>{item.title}</span>
                             </Link>

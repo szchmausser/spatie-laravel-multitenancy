@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 
-const DEFAULT_POLL_INTERVAL_MS = 30_000;
-
 /**
  * Polls the lightweight notifications/count endpoint at the configured
  * interval and returns the unread count.
@@ -13,10 +11,14 @@ const DEFAULT_POLL_INTERVAL_MS = 30_000;
  *
  * Only one interval runs at a time — the caller is responsible for
  * mounting/unmounting (React handles this via useEffect cleanup).
+ *
+ * Pass `enabled: false` in contexts where the endpoint is not available
+ * (for example, the landlord admin panel on the main domain).
  */
 export function useNotificationPolling(
     initialUnreadCount: number,
     intervalSeconds: number = 30,
+    enabled: boolean = true,
 ): number {
     const [count, setCount] = useState<number>(initialUnreadCount);
     const intervalMs = (intervalSeconds || 30) * 1000;
@@ -24,8 +26,11 @@ export function useNotificationPolling(
     // Fetch + poll. Dependencies include the initial prop value so that
     // whenever Inertia hands us fresh shared props (e.g. after a page
     // visit) we re-fetch immediately and restart the cadence.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => {
+        if (!enabled) {
+            return;
+        }
+
         const fetchCount = async () => {
             try {
                 const res = await fetch('/notifications/count');
@@ -38,8 +43,9 @@ export function useNotificationPolling(
 
         fetchCount();
         const interval = setInterval(fetchCount, intervalMs);
+
         return () => clearInterval(interval);
-    }, [initialUnreadCount, intervalMs]);
+    }, [initialUnreadCount, intervalMs, enabled]);
 
     return count;
 }

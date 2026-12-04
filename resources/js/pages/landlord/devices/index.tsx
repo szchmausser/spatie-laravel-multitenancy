@@ -3,10 +3,7 @@ import { Check, Copy, Eye, Plus, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-} from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
     DialogClose,
@@ -16,8 +13,8 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import type { BreadcrumbItem } from '@/types/navigation';
 import type { Device } from '@/types/models';
+import type { BreadcrumbItem } from '@/types/navigation';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
@@ -32,7 +29,9 @@ type PageProps = {
 const OFFLINE_THRESHOLD_MINUTES = 15;
 
 function isOnline(lastHeartbeatAt: string | null): boolean {
-    if (!lastHeartbeatAt) return false;
+    if (!lastHeartbeatAt) {
+        return false;
+    }
 
     const heartbeat = new Date(lastHeartbeatAt).getTime();
     const now = Date.now();
@@ -42,9 +41,12 @@ function isOnline(lastHeartbeatAt: string | null): boolean {
 }
 
 function formatDateTime(dateStr: string | null): string {
-    if (!dateStr) return '-';
+    if (!dateStr) {
+        return '-';
+    }
 
     const date = new Date(dateStr);
+
     return date.toLocaleString('es-VE', {
         day: '2-digit',
         month: '2-digit',
@@ -74,7 +76,7 @@ function TokenCell({ token }: { token: string }) {
             <button
                 type="button"
                 onClick={handleCopy}
-                className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-foreground"
                 title="Copiar token"
             >
                 {copied ? (
@@ -99,7 +101,8 @@ export default function DeviceIndex({ devices }: PageProps) {
                     <div>
                         <h1 className="text-2xl font-bold">Dispositivos</h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Gestionar teléfonos que capturan notificaciones bancarias.
+                            Gestionar teléfonos que capturan notificaciones
+                            bancarias.
                         </p>
                     </div>
                     <Button asChild>
@@ -135,20 +138,41 @@ export default function DeviceIndex({ devices }: PageProps) {
                                 <table className="w-full text-sm">
                                     <thead>
                                         <tr className="border-b text-left text-muted-foreground">
-                                            <th className="px-6 py-3 font-medium">Nombre</th>
-                                            <th className="px-6 py-3 font-medium">Token</th>
-                                            <th className="px-6 py-3 font-medium">Android ID</th>
-                                            <th className="px-6 py-3 font-medium">Último Heartbeat</th>
-                                            <th className="px-6 py-3 font-medium">IP</th>
-                                            <th className="px-6 py-3 font-medium">Estado</th>
-                                            <th className="px-6 py-3 font-medium">Activo</th>
-                                            <th className="px-6 py-3 font-medium">Creado</th>
-                                            <th className="px-6 py-3 font-medium">Acciones</th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Nombre
+                                            </th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Token
+                                            </th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Android ID
+                                            </th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Último Heartbeat
+                                            </th>
+                                            <th className="px-6 py-3 font-medium">
+                                                IP
+                                            </th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Estado
+                                            </th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Activo
+                                            </th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Creado
+                                            </th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Acciones
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y">
                                         {devices.map((device) => (
-                                            <tr key={device.id} className="hover:bg-muted/40">
+                                            <tr
+                                                key={device.id}
+                                                className="hover:bg-muted/40"
+                                            >
                                                 <td className="px-6 py-4 font-medium">
                                                     <Link
                                                         href={`/admin/devices/${device.id}`}
@@ -158,51 +182,85 @@ export default function DeviceIndex({ devices }: PageProps) {
                                                     </Link>
                                                 </td>
                                                 <td className="px-6 py-4">
-                                                    <TokenCell token={device.token} />
+                                                    <TokenCell
+                                                        token={device.token}
+                                                    />
                                                 </td>
-                                                <td className="px-6 py-4 text-muted-foreground font-mono text-xs">
-                                                    {device.android_device_id ?? '-'}
+                                                <td className="px-6 py-4 font-mono text-xs text-muted-foreground">
+                                                    {device.android_device_id ??
+                                                        '-'}
                                                 </td>
-                                                <td className="px-6 py-4 text-muted-foreground text-xs">
-                                                    {formatDateTime(device.last_heartbeat_at)}
+                                                <td className="px-6 py-4 text-xs text-muted-foreground">
+                                                    {formatDateTime(
+                                                        device.last_heartbeat_at,
+                                                    )}
                                                 </td>
-                                                <td className="px-6 py-4 text-muted-foreground font-mono text-xs">
-                                                    {device.last_heartbeat_ip ?? '-'}
+                                                <td className="px-6 py-4 font-mono text-xs text-muted-foreground">
+                                                    {device.last_heartbeat_ip ??
+                                                        '-'}
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <Badge
-                                                        variant={isOnline(device.last_heartbeat_at) ? 'default' : 'secondary'}
+                                                        variant={
+                                                            isOnline(
+                                                                device.last_heartbeat_at,
+                                                            )
+                                                                ? 'default'
+                                                                : 'secondary'
+                                                        }
                                                     >
-                                                        {isOnline(device.last_heartbeat_at) ? 'Online' : 'Offline'}
+                                                        {isOnline(
+                                                            device.last_heartbeat_at,
+                                                        )
+                                                            ? 'Online'
+                                                            : 'Offline'}
                                                     </Badge>
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <Badge
-                                                        variant={device.is_active ? 'default' : 'secondary'}
+                                                        variant={
+                                                            device.is_active
+                                                                ? 'default'
+                                                                : 'secondary'
+                                                        }
                                                     >
-                                                        {device.is_active ? 'Activo' : 'Inactivo'}
+                                                        {device.is_active
+                                                            ? 'Activo'
+                                                            : 'Inactivo'}
                                                     </Badge>
                                                 </td>
-                                                <td className="px-6 py-4 text-muted-foreground text-xs">
-                                                    {formatDateTime(device.created_at)}
+                                                <td className="px-6 py-4 text-xs text-muted-foreground">
+                                                    {formatDateTime(
+                                                        device.created_at,
+                                                    )}
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center gap-2">
-                                                        <Button variant="ghost" size="sm" asChild>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            asChild
+                                                        >
                                                             <Link
                                                                 href={`/admin/devices/${device.id}`}
                                                             >
                                                                 <Eye className="h-4 w-4" />
                                                             </Link>
                                                         </Button>
-                                                        <Button variant="ghost" size="sm" asChild>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            asChild
+                                                        >
                                                             <Link
                                                                 href={`/admin/devices/${device.id}/edit`}
                                                             >
                                                                 <Pencil className="h-4 w-4" />
                                                             </Link>
                                                         </Button>
-                                                        <DeleteDialog device={device} />
+                                                        <DeleteDialog
+                                                            device={device}
+                                                        />
                                                     </div>
                                                 </td>
                                             </tr>
@@ -236,15 +294,19 @@ function DeleteDialog({ device }: { device: Device }) {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="ghost" size="sm" data-testid={`delete-device-${device.id}`}>
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    data-testid={`delete-device-${device.id}`}
+                >
                     <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogTitle>¿Eliminar dispositivo?</DialogTitle>
                 <DialogDescription>
-                    Esta acción no se puede deshacer. El dispositivo &quot;{device.name}&quot; será
-                    eliminado permanentemente.
+                    Esta acción no se puede deshacer. El dispositivo &quot;
+                    {device.name}&quot; será eliminado permanentemente.
                 </DialogDescription>
                 <DialogFooter className="gap-2">
                     <DialogClose asChild>

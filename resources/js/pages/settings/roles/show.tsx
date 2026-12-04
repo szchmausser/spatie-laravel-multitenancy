@@ -31,9 +31,9 @@ export default function RolesShow({
     const rolePermissions = role.permissions.map((p) => p.name);
 
     return (
-        <div className="p-6 space-y-4">
-            <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-bold flex items-center gap-2">
+        <div className="space-y-4 p-6">
+            <div className="mb-6 flex items-center justify-between">
+                <h1 className="flex items-center gap-2 text-2xl font-bold">
                     <Shield className="h-6 w-6" />
                     {role.name}
                 </h1>
@@ -62,7 +62,13 @@ export default function RolesShow({
                                 ) : (
                                     <X className="h-4 w-4 text-gray-400" />
                                 )}
-                                <span className={rolePermissions.includes(perm) ? '' : 'text-muted-foreground'}>
+                                <span
+                                    className={
+                                        rolePermissions.includes(perm)
+                                            ? ''
+                                            : 'text-muted-foreground'
+                                    }
+                                >
                                     {perm}
                                 </span>
                             </div>
@@ -81,14 +87,23 @@ export default function RolesShow({
                 </CardHeader>
                 <CardContent>
                     {role.users.length === 0 ? (
-                        <p className="text-muted-foreground">No users with this role.</p>
+                        <p className="text-muted-foreground">
+                            No users with this role.
+                        </p>
                     ) : (
                         <div className="space-y-2">
                             {role.users.map((user) => (
-                                <div key={user.id} className="flex items-center justify-between p-2 rounded border">
+                                <div
+                                    key={user.id}
+                                    className="flex items-center justify-between rounded border p-2"
+                                >
                                     <div>
-                                        <p className="font-medium">{user.name}</p>
-                                        <p className="text-sm text-muted-foreground">{user.email}</p>
+                                        <p className="font-medium">
+                                            {user.name}
+                                        </p>
+                                        <p className="text-sm text-muted-foreground">
+                                            {user.email}
+                                        </p>
                                     </div>
                                 </div>
                             ))}

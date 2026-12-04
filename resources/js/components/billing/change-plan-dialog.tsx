@@ -1,9 +1,13 @@
-import { AlertTriangle, ArrowRightCircle, CircleCheck, Info } from 'lucide-react';
+import { router } from '@inertiajs/react';
+import {
+    AlertTriangle,
+    ArrowRightCircle,
+    CircleCheck,
+    Info,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { formatPrice } from '@/lib/utils';
-import { useDialogForm } from '@/lib/use-dialog-form';
 import {
     Card,
     CardContent,
@@ -23,8 +27,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
+import { useDialogForm } from '@/lib/use-dialog-form';
+import { formatPrice } from '@/lib/utils';
 import type { Plan } from '@/types/billing';
-import { router } from '@inertiajs/react';
 
 type ChangePlanDialogProps = {
     plan: Plan | null;
@@ -53,7 +58,7 @@ export function ChangePlanDialog({
     onOpenChange,
     onSuccess,
 }: ChangePlanDialogProps) {
-    const { data, setData, processing, open, setOpen, isControlled } = useDialogForm(
+    const { data, setData, processing, setOpen, isControlled } = useDialogForm(
         { url: '#', controlledOpen, onOpenChange, onSuccess },
         { plan_id: 0, reason: '' },
     );
@@ -76,6 +81,7 @@ export function ChangePlanDialog({
 
     function onSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
+
         if (!plan) {
             return;
         }
@@ -87,6 +93,7 @@ export function ChangePlanDialog({
                 plan_id: plan.id,
                 reason: data.reason,
             });
+
             return;
         }
 
@@ -114,7 +121,9 @@ export function ChangePlanDialog({
                             ) : (
                                 <ArrowRightCircle className="h-5 w-5" />
                             )}
-                            {isFreePlan ? 'Switch to Free plan' : `Change to "${plan.name}"`}
+                            {isFreePlan
+                                ? 'Switch to Free plan'
+                                : `Change to "${plan.name}"`}
                         </DialogTitle>
                         <DialogDescription>
                             {isFreePlan
@@ -130,24 +139,33 @@ export function ChangePlanDialog({
                                     <CircleCheck className="h-4 w-4 text-muted-foreground" />
                                     {plan.name}
                                 </CardTitle>
-                                <Badge variant="outline">{formatPrice(plan.price_cents)} / month</Badge>
+                                <Badge variant="outline">
+                                    {formatPrice(plan.price_cents)} / month
+                                </Badge>
                             </div>
                             {plan.description && (
-                                <CardDescription>{plan.description}</CardDescription>
+                                <CardDescription>
+                                    {plan.description}
+                                </CardDescription>
                             )}
                         </CardHeader>
                         <CardContent className="space-y-3 text-sm">
                             <Separator />
                             {enabledFeatures.length > 0 && (
                                 <div>
-                                    <div className="text-xs text-muted-foreground mb-1">
+                                    <div className="mb-1 text-xs text-muted-foreground">
                                         Features included
                                     </div>
                                     <ul className="flex flex-wrap gap-2">
                                         {enabledFeatures.map((f) => (
-                                            <li key={f} className="flex items-center gap-1 text-sm">
+                                            <li
+                                                key={f}
+                                                className="flex items-center gap-1 text-sm"
+                                            >
                                                 <CircleCheck className="h-3.5 w-3.5 text-green-600" />
-                                                <code className="text-xs">{f}</code>
+                                                <code className="text-xs">
+                                                    {f}
+                                                </code>
                                             </li>
                                         ))}
                                     </ul>
@@ -155,14 +173,19 @@ export function ChangePlanDialog({
                             )}
                             <Separator />
                             <div className="space-y-2">
-                                <Label htmlFor="reason" className="text-xs text-muted-foreground">
+                                <Label
+                                    htmlFor="reason"
+                                    className="text-xs text-muted-foreground"
+                                >
                                     Reason (optional)
                                 </Label>
                                 <Input
                                     id="reason"
                                     placeholder="Why are you changing plans?"
                                     value={data.reason}
-                                    onChange={(e) => setData('reason', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('reason', e.target.value)
+                                    }
                                     maxLength={500}
                                     data-testid="change-plan-reason-input"
                                 />
@@ -171,10 +194,15 @@ export function ChangePlanDialog({
                                 <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
                                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                                     <div>
-                                        <p className="font-medium">This action takes effect immediately.</p>
+                                        <p className="font-medium">
+                                            This action takes effect
+                                            immediately.
+                                        </p>
                                         <p className="mt-1">
-                                            You will lose access to premium features and any remaining
-                                            days on your current plan will not be refunded.
+                                            You will lose access to premium
+                                            features and any remaining days on
+                                            your current plan will not be
+                                            refunded.
                                         </p>
                                     </div>
                                 </div>
@@ -182,9 +210,10 @@ export function ChangePlanDialog({
                                 <div className="flex items-start gap-2 rounded-md border border-dashed bg-muted/30 p-3 text-xs text-muted-foreground">
                                     <Info className="mt-0.5 h-4 w-4 shrink-0" />
                                     <p>
-                                        You will be redirected to complete the payment
-                                        via Pago Móvil. The plan change will be applied
-                                        after admin verification.
+                                        You will be redirected to complete the
+                                        payment via Pago Móvil. The plan change
+                                        will be applied after admin
+                                        verification.
                                     </p>
                                 </div>
                             )}
@@ -211,12 +240,16 @@ export function ChangePlanDialog({
                             {isFreePlan ? (
                                 <>
                                     <AlertTriangle className="h-4 w-4" />
-                                    {processing ? 'Switching…' : 'Switch to Free'}
+                                    {processing
+                                        ? 'Switching…'
+                                        : 'Switch to Free'}
                                 </>
                             ) : (
                                 <>
                                     <ArrowRightCircle className="h-4 w-4" />
-                                    {processing ? 'Redirecting…' : 'Proceed to Payment'}
+                                    {processing
+                                        ? 'Redirecting…'
+                                        : 'Proceed to Payment'}
                                 </>
                             )}
                         </Button>

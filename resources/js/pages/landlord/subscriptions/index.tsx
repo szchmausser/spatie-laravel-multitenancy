@@ -1,5 +1,12 @@
 import { Link } from '@inertiajs/react';
-import { Receipt, Search, Building, Package, Eye, Calendar } from 'lucide-react';
+import {
+    Receipt,
+    Search,
+    Building,
+    Package,
+    Eye,
+    Calendar,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,17 +18,21 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { formatDateTime } from '@/lib/utils';
-import { index, show } from '@/routes/landlord/subscriptions';
 import { statusVariant } from '@/lib/subscription-utils';
-import type {BreadcrumbItem, Subscription} from '@/types';
+import { formatDateTime } from '@/lib/utils';
+import { show } from '@/routes/landlord/subscriptions';
+import type { BreadcrumbItem, Subscription } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
     { title: 'Subscriptions', href: '/admin/subscriptions' },
 ];
 
-export default function SubscriptionsIndex({ subscriptions }: { subscriptions: Subscription[] }) {
+export default function SubscriptionsIndex({
+    subscriptions,
+}: {
+    subscriptions: Subscription[];
+}) {
     const [search, setSearch] = useState('');
 
     const filtered = subscriptions.filter((sub) => {
@@ -36,16 +47,16 @@ export default function SubscriptionsIndex({ subscriptions }: { subscriptions: S
 
     return (
         <div className="p-6">
-            <div className="flex justify-between items-center mb-6 gap-4">
+            <div className="mb-6 flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold">Subscriptions</h1>
                 <div className="relative shrink-0">
-                    <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Search className="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         data-testid="search-subscriptions-input"
                         placeholder="Search by tenant, plan, status..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        className="pl-8 w-[280px]"
+                        className="w-[280px] pl-8"
                     />
                 </div>
             </div>
@@ -59,17 +70,20 @@ export default function SubscriptionsIndex({ subscriptions }: { subscriptions: S
                 </CardHeader>
                 <CardContent>
                     {filtered.length === 0 ? (
-                        <p className="text-muted-foreground text-sm">
+                        <p className="text-sm text-muted-foreground">
                             {subscriptions.length === 0
                                 ? 'No subscriptions yet. Assign a plan to a tenant to create the first one.'
                                 : 'No subscriptions match your search.'}
                         </p>
                     ) : (
-                        <div className="divide-y" data-testid="subscriptions-list">
+                        <div
+                            className="divide-y"
+                            data-testid="subscriptions-list"
+                        >
                             {filtered.map((sub) => (
                                 <div
                                     key={sub.id}
-                                    className="py-4 flex justify-between items-center"
+                                    className="flex items-center justify-between py-4"
                                     data-testid={`subscription-row-${sub.id}`}
                                 >
                                     <div className="space-y-1">
@@ -79,19 +93,23 @@ export default function SubscriptionsIndex({ subscriptions }: { subscriptions: S
                                                 className="font-medium"
                                                 data-testid={`subscription-tenant-${sub.id}`}
                                             >
-                                                {sub.tenant?.name ?? 'Unknown tenant'}
+                                                {sub.tenant?.name ??
+                                                    'Unknown tenant'}
                                             </span>
                                             <Badge
-                                                variant={statusVariant(sub.status)}
+                                                variant={statusVariant(
+                                                    sub.status,
+                                                )}
                                                 data-testid={`subscription-status-${sub.id}`}
                                             >
                                                 {sub.status}
                                             </Badge>
                                         </div>
-                                        <div className="text-sm text-muted-foreground flex items-center gap-3">
+                                        <div className="flex items-center gap-3 text-sm text-muted-foreground">
                                             <span className="flex items-center gap-1">
                                                 <Package className="h-3 w-3" />
-                                                {sub.plan?.name ?? 'Unknown plan'}
+                                                {sub.plan?.name ??
+                                                    'Unknown plan'}
                                             </span>
                                             <span className="flex items-center gap-1">
                                                 <Building className="h-3 w-3" />

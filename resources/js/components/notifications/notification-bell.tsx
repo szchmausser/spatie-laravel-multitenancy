@@ -1,24 +1,28 @@
 import { router, usePage } from '@inertiajs/react';
 import { Bell } from 'lucide-react';
+import { NotificationDropdown } from '@/components/notifications/notification-dropdown';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { NotificationDropdown } from '@/components/notifications/notification-dropdown';
 
 export function NotificationBell() {
     const { auth } = usePage().props;
     const unreadCount = auth?.unread_notifications_count ?? 0;
 
     const handleMarkAllRead = () => {
-        router.put('/notifications/read-all', {}, {
-            preserveScroll: true,
-            onSuccess: () => {
-                // Count is updated via shared props
+        router.put(
+            '/notifications/read-all',
+            {},
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    // Count is updated via shared props
+                },
             },
-        });
+        );
     };
 
     return (

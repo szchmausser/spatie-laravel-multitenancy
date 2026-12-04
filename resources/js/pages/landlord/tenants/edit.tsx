@@ -1,9 +1,9 @@
 import { Form, Link } from '@inertiajs/react';
 import { X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { TenantForm } from '@/components/landlord/tenant-form';
+import { Button } from '@/components/ui/button';
 import { update, index } from '@/routes/landlord/tenants';
-import type {BreadcrumbItem} from '@/types';
+import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
@@ -11,7 +11,11 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Edit', href: '#' },
 ];
 
-export default function TenantEdit({ tenant }: { tenant: { id: number; name: string; domain: string; database: string } }) {
+export default function TenantEdit({
+    tenant,
+}: {
+    tenant: { id: number; name: string; domain: string; database: string };
+}) {
     return (
         <Form {...(update as any).form(tenant.id)}>
             {({ processing, errors }) => (

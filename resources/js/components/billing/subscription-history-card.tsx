@@ -8,16 +8,13 @@
 
 import {
     ArrowRight,
-    Calendar,
     Check,
     History,
-    MessageSquare,
     RotateCcw,
     Sparkles,
     X,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { formatDateTime, formatDate, formatPrice } from '@/lib/utils';
+import { formatPrice } from '@/lib/utils';
 
 /**
  * Returns the Badge variant for a given subscription event type.
@@ -73,9 +70,7 @@ export function eventTypeIcon(eventType: string) {
  * Converts a feature slug to Title Case.
  */
 export function featureLabel(key: string): string {
-    return key
-        .replace(/-/g, ' ')
-        .replace(/\b\w/g, (c) => c.toUpperCase());
+    return key.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 /**
@@ -91,6 +86,7 @@ export function featureDiff(
     if (!oldFeatures || !newFeatures) {
         return null;
     }
+
     const allKeys = [
         ...new Set([...Object.keys(oldFeatures), ...Object.keys(newFeatures)]),
     ].sort();
@@ -101,6 +97,7 @@ export function featureDiff(
     for (const key of allKeys) {
         const wasOn = oldFeatures[key] === true;
         const isOn = newFeatures[key] === true;
+
         if (!wasOn && isOn) {
             added.push(key);
         } else if (wasOn && !isOn) {
@@ -113,6 +110,7 @@ export function featureDiff(
     if (added.length === 0 && removed.length === 0) {
         return null;
     }
+
     return { added, removed, unchanged };
 }
 
@@ -150,10 +148,10 @@ export function PlanCard({
 
     return (
         <div
-            className={`rounded-lg border ${border} ${bg} p-4 space-y-3`}
+            className={`rounded-lg border ${border} ${bg} space-y-3 p-4`}
             data-testid={`plan-card-${variant}`}
         >
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 {label}
             </div>
             <div className="space-y-1">
@@ -201,6 +199,7 @@ export function FeatureChanges({
     newFeatures: Record<string, boolean> | null;
 }) {
     const diff = featureDiff(oldFeatures, newFeatures);
+
     if (!diff) {
         return null;
     }

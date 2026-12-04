@@ -42,12 +42,16 @@ export default function UsersIndex({
 
     const handleSearch = (value: string) => {
         setSearch(value);
-        router.get('/settings/users', { search: value }, { preserveState: true, replace: true });
+        router.get(
+            '/settings/users',
+            { search: value },
+            { preserveState: true, replace: true },
+        );
     };
 
     return (
         <div className="p-6">
-            <div className="flex justify-between items-center mb-6">
+            <div className="mb-6 flex items-center justify-between">
                 <div>
                     <h1 className="text-2xl font-bold">Users</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -68,43 +72,61 @@ export default function UsersIndex({
                     placeholder="Search by name or email..."
                     value={search}
                     onChange={(e) => handleSearch(e.target.value)}
-                    className="flex h-9 w-full max-w-sm rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    className="flex h-9 w-full max-w-sm rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
                     data-testid="search-input"
                 />
             </div>
 
-            <div className="border rounded-lg divide-y">
+            <div className="divide-y rounded-lg border">
                 {users.data.length === 0 ? (
                     <p className="p-4 text-gray-500">No users found.</p>
                 ) : (
                     users.data.map((user) => (
                         <div
                             key={user.id}
-                            className="p-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center"
+                            className="grid gap-3 p-4 md:grid-cols-[1fr_auto] md:items-center"
                             data-testid={`user-row-${user.id}`}
                         >
                             <div className="space-y-1">
-                                <p className="font-medium flex items-center gap-2" data-testid={`user-name-${user.id}`}>
+                                <p
+                                    className="flex items-center gap-2 font-medium"
+                                    data-testid={`user-name-${user.id}`}
+                                >
                                     <Users className="h-4 w-4 text-muted-foreground" />
                                     {user.name}
                                 </p>
-                                <p className="text-sm text-gray-500" data-testid={`user-email-${user.id}`}>
+                                <p
+                                    className="text-sm text-gray-500"
+                                    data-testid={`user-email-${user.id}`}
+                                >
                                     {user.email}
                                 </p>
-                                <div className="flex items-center gap-2 mt-1">
+                                <div className="mt-1 flex items-center gap-2">
                                     <Badge variant="secondary">
-                                        {user.roles.length > 0 ? user.roles[0].name : 'No role'}
+                                        {user.roles.length > 0
+                                            ? user.roles[0].name
+                                            : 'No role'}
                                     </Badge>
                                 </div>
                             </div>
                             <div className="flex gap-2 md:justify-end">
-                                <Button variant="outline" size="sm" asChild data-testid={`edit-user-btn-${user.id}`}>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    asChild
+                                    data-testid={`edit-user-btn-${user.id}`}
+                                >
                                     <Link href={edit(user.id).url}>
                                         <Pencil className="h-4 w-4" />
                                         Edit
                                     </Link>
                                 </Button>
-                                <Button variant="outline" size="sm" asChild data-testid={`view-user-btn-${user.id}`}>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    asChild
+                                    data-testid={`view-user-btn-${user.id}`}
+                                >
                                     <Link href={show(user.id).url}>
                                         <Eye className="h-4 w-4" />
                                         View
@@ -122,20 +144,29 @@ export default function UsersIndex({
                                     </DialogTrigger>
                                     <DialogContent>
                                         <DialogTitle>
-                                            Are you sure you want to delete this user?
+                                            Are you sure you want to delete this
+                                            user?
                                         </DialogTitle>
                                         <DialogDescription>
-                                            This action cannot be undone. The user will be
-                                            permanently removed from this tenant.
+                                            This action cannot be undone. The
+                                            user will be permanently removed
+                                            from this tenant.
                                         </DialogDescription>
                                         <DialogFooter className="gap-2">
                                             <DialogClose asChild>
-                                                <Button variant="secondary">Cancel</Button>
+                                                <Button variant="secondary">
+                                                    Cancel
+                                                </Button>
                                             </DialogClose>
                                             <DialogClose asChild>
                                                 <Button
                                                     variant="destructive"
-                                                    onClick={() => router.delete(destroy(user.id).url)}
+                                                    onClick={() =>
+                                                        router.delete(
+                                                            destroy(user.id)
+                                                                .url,
+                                                        )
+                                                    }
                                                     data-testid={`confirm-delete-user-btn-${user.id}`}
                                                 >
                                                     Delete
@@ -151,8 +182,8 @@ export default function UsersIndex({
             </div>
 
             {users.links.length > 3 && (
-                <div className="flex justify-center gap-1 mt-4">
-                    {users.links.map((link) => (
+                <div className="mt-4 flex justify-center gap-1">
+                    {users.links.map((link) =>
                         link.url ? (
                             <Button
                                 key={link.label}
@@ -165,11 +196,14 @@ export default function UsersIndex({
                                 </Link>
                             </Button>
                         ) : (
-                            <span key={link.label} className="px-3 py-1 text-sm text-muted-foreground">
+                            <span
+                                key={link.label}
+                                className="px-3 py-1 text-sm text-muted-foreground"
+                            >
                                 {link.label}
                             </span>
-                        )
-                    ))}
+                        ),
+                    )}
                 </div>
             )}
         </div>

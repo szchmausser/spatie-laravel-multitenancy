@@ -30,10 +30,30 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const TABS = [
-    { key: 'kpis', label: 'Dashboard', icon: Activity, href: '/admin/reconciliation' },
-    { key: 'pending', label: 'Pendientes', icon: ListChecks, href: '/admin/reconciliation/pending' },
-    { key: 'matched', label: 'Matcheados', icon: CheckCircle2, href: '/admin/reconciliation/matched' },
-    { key: 'stats', label: 'Estadísticas', icon: BarChart3, href: '/admin/reconciliation/stats' },
+    {
+        key: 'kpis',
+        label: 'Dashboard',
+        icon: Activity,
+        href: '/admin/reconciliation',
+    },
+    {
+        key: 'pending',
+        label: 'Pendientes',
+        icon: ListChecks,
+        href: '/admin/reconciliation/pending',
+    },
+    {
+        key: 'matched',
+        label: 'Matcheados',
+        icon: CheckCircle2,
+        href: '/admin/reconciliation/matched',
+    },
+    {
+        key: 'stats',
+        label: 'Estadísticas',
+        icon: BarChart3,
+        href: '/admin/reconciliation/stats',
+    },
 ];
 
 const BANK_OPTIONS = [
@@ -80,10 +100,22 @@ export default function ReconciliationStatsPage({
 
     function applyFilters() {
         const params: Record<string, string> = {};
-        if (from) params.from = from;
-        if (to) params.to = to;
-        if (resolvedBankCode) params.bank_code = resolvedBankCode;
-        if (resolvedTenantId) params.tenant_id = resolvedTenantId;
+
+        if (from) {
+            params.from = from;
+        }
+
+        if (to) {
+            params.to = to;
+        }
+
+        if (resolvedBankCode) {
+            params.bank_code = resolvedBankCode;
+        }
+
+        if (resolvedTenantId) {
+            params.tenant_id = resolvedTenantId;
+        }
 
         router.get('/admin/reconciliation/stats', params, {
             preserveState: true,
@@ -97,22 +129,28 @@ export default function ReconciliationStatsPage({
         setBankCode('');
         setTenantId('');
 
-        router.get('/admin/reconciliation/stats', {}, {
-            preserveState: true,
-            preserveScroll: true,
-        });
+        router.get(
+            '/admin/reconciliation/stats',
+            {},
+            {
+                preserveState: true,
+                preserveScroll: true,
+            },
+        );
     }
 
     const hasFilters = from || to || bankCode || tenantId;
-    const isEmpty = stats.total_payments === 0;
 
     return (
         <>
             <Head title="Estadísticas de Conciliación" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <h1 className="text-2xl font-bold">Dashboard de Conciliación</h1>
+                <h1 className="text-2xl font-bold">
+                    Dashboard de Conciliación
+                </h1>
                 <p className="text-sm text-muted-foreground">
-                    KPIs de conciliación, pagos pendientes, matcheados y estadísticas.
+                    KPIs de conciliación, pagos pendientes, matcheados y
+                    estadísticas.
                 </p>
 
                 {/* ───── Tab Navigation ───── */}
@@ -154,49 +192,90 @@ export default function ReconciliationStatsPage({
                 {/* Filters */}
                 <Card>
                     <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">Filtros</CardTitle>
+                        <CardTitle className="text-sm font-medium">
+                            Filtros
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="flex flex-wrap items-end gap-3">
                             <div className="w-[160px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">Desde</label>
-                                <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+                                <label className="mb-1 block text-xs text-muted-foreground">
+                                    Desde
+                                </label>
+                                <Input
+                                    type="date"
+                                    value={from}
+                                    onChange={(e) => setFrom(e.target.value)}
+                                />
                             </div>
                             <div className="w-[160px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">Hasta</label>
-                                <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+                                <label className="mb-1 block text-xs text-muted-foreground">
+                                    Hasta
+                                </label>
+                                <Input
+                                    type="date"
+                                    value={to}
+                                    onChange={(e) => setTo(e.target.value)}
+                                />
                             </div>
                             <div className="w-[180px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">Banco</label>
-                                <Select value={bankCode} onValueChange={setBankCode}>
+                                <label className="mb-1 block text-xs text-muted-foreground">
+                                    Banco
+                                </label>
+                                <Select
+                                    value={bankCode}
+                                    onValueChange={setBankCode}
+                                >
                                     <SelectTrigger>
                                         <SelectValue placeholder="Todos los bancos" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {BANK_OPTIONS.map((opt) => (
-                                            <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                                            <SelectItem
+                                                key={opt.value}
+                                                value={opt.value}
+                                            >
+                                                {opt.label}
+                                            </SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
                             </div>
                             <div className="w-[180px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">Cliente</label>
-                                <Select value={tenantId} onValueChange={setTenantId}>
+                                <label className="mb-1 block text-xs text-muted-foreground">
+                                    Cliente
+                                </label>
+                                <Select
+                                    value={tenantId}
+                                    onValueChange={setTenantId}
+                                >
                                     <SelectTrigger>
                                         <SelectValue placeholder="Todos los clientes" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="_all">Todos los clientes</SelectItem>
-                                        {Object.entries(tenants).map(([id, name]) => (
-                                            <SelectItem key={id} value={id}>{name}</SelectItem>
-                                        ))}
+                                        <SelectItem value="_all">
+                                            Todos los clientes
+                                        </SelectItem>
+                                        {Object.entries(tenants).map(
+                                            ([id, name]) => (
+                                                <SelectItem key={id} value={id}>
+                                                    {name}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <Button size="sm" onClick={applyFilters}>Filtrar</Button>
+                            <Button size="sm" onClick={applyFilters}>
+                                Filtrar
+                            </Button>
                             {hasFilters && (
-                                <Button variant="ghost" size="sm" onClick={clearFilters}>
-                                    <X className="h-4 w-4 mr-1" /> Limpiar
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={clearFilters}
+                                >
+                                    <X className="mr-1 h-4 w-4" /> Limpiar
                                 </Button>
                             )}
                         </div>
@@ -207,25 +286,29 @@ export default function ReconciliationStatsPage({
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     <Card>
                         <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
+                            <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                                 <Banknote className="h-4 w-4" />
                                 Total Pagos
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-3xl font-bold">{stats.total_payments}</p>
+                            <p className="text-3xl font-bold">
+                                {stats.total_payments}
+                            </p>
                         </CardContent>
                     </Card>
 
                     <Card>
                         <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
+                            <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                                 <BarChart3 className="h-4 w-4" />
                                 Monto Total
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-3xl font-bold">{formatPrice(stats.total_amount_cents)}</p>
+                            <p className="text-3xl font-bold">
+                                {formatPrice(stats.total_amount_cents)}
+                            </p>
                         </CardContent>
                     </Card>
 
@@ -238,19 +321,36 @@ export default function ReconciliationStatsPage({
                         <CardContent>
                             <div className="space-y-1.5 text-sm">
                                 {Object.entries(stats.by_status).length > 0 ? (
-                                    Object.entries(stats.by_status).map(([status, count]) => {
-                                        const cfg = STATUS_LABELS[status] ?? { label: status, color: 'bg-gray-100 text-gray-800' };
-                                        return (
-                                            <div key={status} className="flex items-center justify-between">
-                                                <span className={`rounded px-2 py-0.5 text-xs font-medium ${cfg.color}`}>
-                                                    {cfg.label}
-                                                </span>
-                                                <span className="font-semibold">{count}</span>
-                                            </div>
-                                        );
-                                    })
+                                    Object.entries(stats.by_status).map(
+                                        ([status, count]) => {
+                                            const cfg = STATUS_LABELS[
+                                                status
+                                            ] ?? {
+                                                label: status,
+                                                color: 'bg-gray-100 text-gray-800',
+                                            };
+
+                                            return (
+                                                <div
+                                                    key={status}
+                                                    className="flex items-center justify-between"
+                                                >
+                                                    <span
+                                                        className={`rounded px-2 py-0.5 text-xs font-medium ${cfg.color}`}
+                                                    >
+                                                        {cfg.label}
+                                                    </span>
+                                                    <span className="font-semibold">
+                                                        {count}
+                                                    </span>
+                                                </div>
+                                            );
+                                        },
+                                    )
                                 ) : (
-                                    <p className="text-xs text-muted-foreground">Sin datos</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        Sin datos
+                                    </p>
                                 )}
                             </div>
                         </CardContent>
@@ -268,17 +368,34 @@ export default function ReconciliationStatsPage({
                                 <table className="w-full text-left text-sm">
                                     <thead>
                                         <tr className="border-b text-muted-foreground">
-                                            <th className="pb-2 pr-4 font-medium">Banco</th>
-                                            <th className="pb-2 pr-4 font-medium">Cantidad</th>
-                                            <th className="pb-2 pr-4 font-medium">Monto Total</th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Banco
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Cantidad
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Monto Total
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {stats.by_bank.map((bank) => (
-                                            <tr key={bank.bank_code} className="border-b last:border-0">
-                                                <td className="py-3 pr-4 font-medium">{bank.bank_code}</td>
-                                                <td className="py-3 pr-4">{bank.count}</td>
-                                                <td className="py-3 pr-4">{formatPrice(bank.total_cents)}</td>
+                                            <tr
+                                                key={bank.bank_code}
+                                                className="border-b last:border-0"
+                                            >
+                                                <td className="py-3 pr-4 font-medium">
+                                                    {bank.bank_code}
+                                                </td>
+                                                <td className="py-3 pr-4">
+                                                    {bank.count}
+                                                </td>
+                                                <td className="py-3 pr-4">
+                                                    {formatPrice(
+                                                        bank.total_cents,
+                                                    )}
+                                                </td>
                                             </tr>
                                         ))}
                                     </tbody>

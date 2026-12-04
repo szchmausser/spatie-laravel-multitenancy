@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
-import { Shield, Users } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { index as rolesIndex, show } from '@/routes/settings/roles';
+import { show } from '@/routes/settings/roles';
 import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -15,11 +15,7 @@ type RoleRow = {
     users_count: number;
 };
 
-export default function RolesIndex({
-    roles,
-}: {
-    roles: RoleRow[];
-}) {
+export default function RolesIndex({ roles }: { roles: RoleRow[] }) {
     return (
         <div className="p-6">
             <div className="mb-6">
@@ -29,22 +25,24 @@ export default function RolesIndex({
                 </p>
             </div>
 
-            <div className="border rounded-lg divide-y">
+            <div className="divide-y rounded-lg border">
                 {roles.length === 0 ? (
                     <p className="p-4 text-gray-500">No roles found.</p>
                 ) : (
                     roles.map((role) => (
                         <div
                             key={role.id}
-                            className="p-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center"
+                            className="grid gap-3 p-4 md:grid-cols-[1fr_auto] md:items-center"
                         >
                             <div className="space-y-1">
-                                <p className="font-medium flex items-center gap-2">
+                                <p className="flex items-center gap-2 font-medium">
                                     <Shield className="h-4 w-4 text-muted-foreground" />
                                     {role.name}
                                 </p>
                                 <div className="flex gap-2 text-sm text-muted-foreground">
-                                    <span>{role.permissions_count} permissions</span>
+                                    <span>
+                                        {role.permissions_count} permissions
+                                    </span>
                                     <span>·</span>
                                     <span>{role.users_count} users</span>
                                 </div>

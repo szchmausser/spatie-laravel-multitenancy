@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { BreadcrumbItem } from '@/types/navigation';
 import type { Device } from '@/types/models';
+import type { BreadcrumbItem } from '@/types/navigation';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
@@ -31,7 +31,9 @@ export default function DeviceEdit({ device }: { device: Device }) {
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold">Editar Dispositivo</h1>
+                        <h1 className="text-2xl font-bold">
+                            Editar Dispositivo
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
                             Modificar los datos del dispositivo.
                         </p>
@@ -44,7 +46,7 @@ export default function DeviceEdit({ device }: { device: Device }) {
                     </Button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-8 max-w-2xl">
+                <form onSubmit={handleSubmit} className="max-w-2xl space-y-8">
                     {/* Name */}
                     <div className="space-y-2">
                         <Label htmlFor="name">Nombre del Dispositivo</Label>
@@ -55,7 +57,9 @@ export default function DeviceEdit({ device }: { device: Device }) {
                             onChange={(e) => setData('name', e.target.value)}
                         />
                         {errors.name && (
-                            <p className="text-sm text-destructive">{errors.name}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.name}
+                            </p>
                         )}
                     </div>
 
@@ -72,7 +76,9 @@ export default function DeviceEdit({ device }: { device: Device }) {
                             Dispositivo activo
                         </Label>
                         {errors.is_active && (
-                            <p className="text-sm text-destructive">{errors.is_active}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.is_active}
+                            </p>
                         )}
                     </div>
 

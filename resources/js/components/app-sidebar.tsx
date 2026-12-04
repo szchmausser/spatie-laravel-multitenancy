@@ -31,13 +31,16 @@ const footerNavItems: NavItem[] = [];
 
 export function AppSidebar() {
     const { auth, tenant, polling_interval_seconds } = usePage<{
-        auth: { unread_notifications_count?: number; is_admin?: boolean; user?: unknown };
+        auth: {
+            unread_notifications_count?: number;
+            is_admin?: boolean;
+            user?: unknown;
+        };
         tenant: { is_free_tier: boolean; has_premium_zone: boolean };
         polling_interval_seconds?: number;
     }>().props;
     const { isCurrentUrl } = useCurrentUrl();
     const isAdmin = auth?.is_admin ?? false;
-    const isFreeTier = tenant?.is_free_tier ?? true;
     const hasPremiumZone = tenant?.has_premium_zone ?? false;
 
     // The "Analytics" link is shown only when the tenant's plan
@@ -67,6 +70,7 @@ export function AppSidebar() {
     const unreadCount = useNotificationPolling(
         auth?.unread_notifications_count ?? 0,
         polling_interval_seconds,
+        !isAdmin,
     );
 
     return (
@@ -87,7 +91,10 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} label={isAdmin ? 'Admin' : 'Platform'} />
+                <NavMain
+                    items={mainNavItems}
+                    label={isAdmin ? 'Admin' : 'Platform'}
+                />
                 {!isAdmin && (
                     <SidebarGroup className="px-2 py-0">
                         <SidebarGroupLabel>Account</SidebarGroupLabel>
@@ -110,12 +117,17 @@ export function AppSidebar() {
                                     isActive={isCurrentUrl('/notifications')}
                                     tooltip={{ children: 'Notificaciones' }}
                                 >
-                                    <Link href="/notifications" prefetch={false}>
+                                    <Link
+                                        href="/notifications"
+                                        prefetch={false}
+                                    >
                                         <Bell />
                                         <span>Notificaciones</span>
                                         {unreadCount > 0 && (
                                             <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-medium text-white">
-                                                {unreadCount > 99 ? '99+' : unreadCount}
+                                                {unreadCount > 99
+                                                    ? '99+'
+                                                    : unreadCount}
                                             </span>
                                         )}
                                     </Link>

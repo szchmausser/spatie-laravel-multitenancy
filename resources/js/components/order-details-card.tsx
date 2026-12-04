@@ -21,10 +21,16 @@ type OrderDetailsCardProps = {
     paidCents?: number;
 };
 
-export function OrderDetailsCard({ order, showTenant = false, paidCents }: OrderDetailsCardProps) {
+export function OrderDetailsCard({
+    order,
+    showTenant = false,
+    paidCents,
+}: OrderDetailsCardProps) {
     const buyableName = order.plan?.name ?? order.resource?.name ?? 'Unknown';
     const showPaymentInfo = paidCents !== undefined;
-    const remainingCents = showPaymentInfo ? Math.max(0, order.total_cents - paidCents) : 0;
+    const remainingCents = showPaymentInfo
+        ? Math.max(0, order.total_cents - paidCents)
+        : 0;
 
     return (
         <Card>
@@ -38,8 +44,12 @@ export function OrderDetailsCard({ order, showTenant = false, paidCents }: Order
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
                     {showTenant && order.tenant && (
                         <>
-                            <span className="text-muted-foreground">Tenant</span>
-                            <span className="font-medium">{order.tenant.name}</span>
+                            <span className="text-muted-foreground">
+                                Tenant
+                            </span>
+                            <span className="font-medium">
+                                {order.tenant.name}
+                            </span>
                         </>
                     )}
                     <span className="text-muted-foreground">Item</span>
@@ -48,12 +58,18 @@ export function OrderDetailsCard({ order, showTenant = false, paidCents }: Order
                     <span>{formatPrice(order.total_cents)}</span>
                     {showPaymentInfo && (
                         <>
-                            <span className="text-muted-foreground">Pagado</span>
+                            <span className="text-muted-foreground">
+                                Pagado
+                            </span>
                             <span>{formatPrice(paidCents)}</span>
                             {remainingCents > 0 && (
                                 <>
-                                    <span className="text-muted-foreground">Pendiente</span>
-                                    <span className="text-amber-600">{formatPrice(remainingCents)}</span>
+                                    <span className="text-muted-foreground">
+                                        Pendiente
+                                    </span>
+                                    <span className="text-amber-600">
+                                        {formatPrice(remainingCents)}
+                                    </span>
                                 </>
                             )}
                         </>
@@ -62,7 +78,9 @@ export function OrderDetailsCard({ order, showTenant = false, paidCents }: Order
                     <span>{formatDateTime(order.created_at)}</span>
                     {order.expires_at && (
                         <>
-                            <span className="text-muted-foreground">Expira</span>
+                            <span className="text-muted-foreground">
+                                Expira
+                            </span>
                             <span>{formatDateTime(order.expires_at)}</span>
                         </>
                     )}

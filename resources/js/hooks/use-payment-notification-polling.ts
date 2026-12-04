@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 
-const DEFAULT_POLL_INTERVAL_MS = 30_000;
-
 /**
  * Polls the lightweight count endpoint at the configured interval and
  * returns the current count of new payment notifications (created since
@@ -24,22 +22,23 @@ export function usePaymentNotificationPolling(
     const [count, setCount] = useState(initialCount);
     const intervalMs = (intervalSeconds || 30) * 1000;
 
-    const fetchCount = async () => {
-        try {
-            const res = await fetch('/admin/payment-notifications/count');
-            const data = await res.json();
-            setCount(data.count);
-        } catch {
-            // Silently ignore — stale count is better than a broken page
-        }
-    };
-
     // Fetch + poll. Dependencies include the initial prop value so that
     // whenever Inertia hands us fresh shared props (e.g. after a page
     // visit) we re-fetch immediately and restart the cadence.
     useEffect(() => {
+        const fetchCount = async () => {
+            try {
+                const res = await fetch('/admin/payment-notifications/count');
+                const data = await res.json();
+                setCount(data.count);
+            } catch {
+                // Silently ignore — stale count is better than a broken page
+            }
+        };
+
         fetchCount();
         const interval = setInterval(fetchCount, intervalMs);
+
         return () => clearInterval(interval);
     }, [initialCount, intervalMs]);
 

@@ -25,11 +25,12 @@ export function UserMenuContent({ user }: Props) {
         router.flushAll();
     };
 
-    const roleLabel = user.roles?.[0] === 'owner'
-        ? 'Owner'
-        : user.roles?.[0] === 'tenant-admin'
-            ? 'Admin'
-            : user.roles?.[0] === 'member'
+    const roleLabel =
+        user.roles?.[0] === 'owner'
+            ? 'Owner'
+            : user.roles?.[0] === 'tenant-admin'
+              ? 'Admin'
+              : user.roles?.[0] === 'member'
                 ? 'Member'
                 : null;
 
@@ -44,11 +45,17 @@ export function UserMenuContent({ user }: Props) {
                         </AvatarFallback>
                     </Avatar>
                     <div className="flex-1 space-y-1 text-left">
-                        <p className="text-sm font-semibold leading-none" data-testid="user-name">
+                        <p
+                            className="text-sm leading-none font-semibold"
+                            data-testid="user-name"
+                        >
                             {user.name}
                         </p>
                         {(roleLabel || tenant?.plan_name) && (
-                            <div className="flex items-center gap-1.5 pt-1" data-testid="user-meta">
+                            <div
+                                className="flex items-center gap-1.5 pt-1"
+                                data-testid="user-meta"
+                            >
                                 {roleLabel && (
                                     <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-400/10 dark:text-blue-400">
                                         {roleLabel}

@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { BreadcrumbItem } from '@/types/navigation';
 import type { PaymentMethodConfig } from '@/types/models';
+import type { BreadcrumbItem } from '@/types/navigation';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
@@ -14,7 +14,10 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Editar Cuenta', href: '#' },
 ];
 
-const typeDisplay: Record<string, { label: string; variant: 'default' | 'secondary' }> = {
+const typeDisplay: Record<
+    string,
+    { label: string; variant: 'default' | 'secondary' }
+> = {
     pago_movil: { label: 'PagoMóvil', variant: 'default' },
     bank_transfer: { label: 'Transferencia Bancaria', variant: 'secondary' },
 };
@@ -51,7 +54,9 @@ export default function PaymentConfigEdit({
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold">Editar Cuenta Bancaria</h1>
+                        <h1 className="text-2xl font-bold">
+                            Editar Cuenta Bancaria
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
                             Modificar los datos de la cuenta receptora
                         </p>
@@ -64,12 +69,14 @@ export default function PaymentConfigEdit({
                     </Button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-8 max-w-2xl">
+                <form onSubmit={handleSubmit} className="max-w-2xl space-y-8">
                     {/* Type - read only badge */}
                     <div className="space-y-2">
                         <Label>Tipo de Cuenta</Label>
                         <div>
-                            <Badge variant={typeInfo.variant}>{typeInfo.label}</Badge>
+                            <Badge variant={typeInfo.variant}>
+                                {typeInfo.label}
+                            </Badge>
                         </div>
                     </div>
 
@@ -83,7 +90,9 @@ export default function PaymentConfigEdit({
                             onChange={(e) => setData('label', e.target.value)}
                         />
                         {errors.label && (
-                            <p className="text-sm text-destructive">{errors.label}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.label}
+                            </p>
                         )}
                     </div>
 
@@ -94,10 +103,14 @@ export default function PaymentConfigEdit({
                             id="bank_name"
                             data-testid="input-bank-name"
                             value={data.bank_name}
-                            onChange={(e) => setData('bank_name', e.target.value)}
+                            onChange={(e) =>
+                                setData('bank_name', e.target.value)
+                            }
                         />
                         {errors.bank_name && (
-                            <p className="text-sm text-destructive">{errors.bank_name}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.bank_name}
+                            </p>
                         )}
                     </div>
 
@@ -110,7 +123,9 @@ export default function PaymentConfigEdit({
                             id="account_number"
                             data-testid="input-account-number"
                             value={data.account_number}
-                            onChange={(e) => setData('account_number', e.target.value)}
+                            onChange={(e) =>
+                                setData('account_number', e.target.value)
+                            }
                         />
                         {errors.account_number && (
                             <p className="text-sm text-destructive">
@@ -126,7 +141,9 @@ export default function PaymentConfigEdit({
                             id="account_holder"
                             data-testid="input-account-holder"
                             value={data.account_holder}
-                            onChange={(e) => setData('account_holder', e.target.value)}
+                            onChange={(e) =>
+                                setData('account_holder', e.target.value)
+                            }
                         />
                         {errors.account_holder && (
                             <p className="text-sm text-destructive">
@@ -142,11 +159,15 @@ export default function PaymentConfigEdit({
                             id="holder_id"
                             data-testid="input-holder-id"
                             value={data.holder_id}
-                            onChange={(e) => setData('holder_id', e.target.value)}
+                            onChange={(e) =>
+                                setData('holder_id', e.target.value)
+                            }
                             maxLength={20}
                         />
                         {errors.holder_id && (
-                            <p className="text-sm text-destructive">{errors.holder_id}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.holder_id}
+                            </p>
                         )}
                     </div>
 
@@ -163,7 +184,9 @@ export default function PaymentConfigEdit({
                             Cuenta activa
                         </Label>
                         {errors.is_active && (
-                            <p className="text-sm text-destructive">{errors.is_active}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.is_active}
+                            </p>
                         )}
                     </div>
 

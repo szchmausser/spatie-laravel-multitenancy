@@ -1,19 +1,5 @@
-import { router, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import { Bell, Check } from 'lucide-react';
-import { NotificationRow } from '@/components/notifications/notification-row';
-
-type Notification = {
-    id: string;
-    type: string;
-    data: {
-        message: string;
-        plan_name?: string;
-        ends_at?: string;
-        days_remaining?: number;
-    };
-    read_at: string | null;
-    created_at: string;
-};
 
 type Props = {
     onMarkAllRead: () => void;

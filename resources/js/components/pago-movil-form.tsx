@@ -1,8 +1,14 @@
 import { useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatPrice } from '@/lib/utils';
 
 type PagoMovilFormProps = {
@@ -28,7 +34,11 @@ const VENEZUELAN_BANKS = [
  * Renders phone input (Venezuelan format), bank select, RIF input,
  * and amount display. Submits to the billing orders payments store route.
  */
-export function PagoMovilForm({ orderId, amountCents, buyableName }: PagoMovilFormProps) {
+export function PagoMovilForm({
+    orderId,
+    amountCents,
+    buyableName,
+}: PagoMovilFormProps) {
     const { data, setData, post, processing, errors } = useForm({
         amount_cents: amountCents,
         phone: '',
@@ -74,7 +84,9 @@ export function PagoMovilForm({ orderId, amountCents, buyableName }: PagoMovilFo
                             data-testid="payment-phone"
                         />
                         {errors.phone && (
-                            <p className="text-sm text-destructive">{errors.phone}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.phone}
+                            </p>
                         )}
                     </div>
 
@@ -84,7 +96,7 @@ export function PagoMovilForm({ orderId, amountCents, buyableName }: PagoMovilFo
                             id="bank"
                             value={data.bank}
                             onChange={(e) => setData('bank', e.target.value)}
-                            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
                             required
                             data-testid="payment-bank"
                         >
@@ -96,7 +108,9 @@ export function PagoMovilForm({ orderId, amountCents, buyableName }: PagoMovilFo
                             ))}
                         </select>
                         {errors.bank && (
-                            <p className="text-sm text-destructive">{errors.bank}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.bank}
+                            </p>
                         )}
                     </div>
 
@@ -112,7 +126,9 @@ export function PagoMovilForm({ orderId, amountCents, buyableName }: PagoMovilFo
                             data-testid="payment-rif"
                         />
                         {errors.rif && (
-                            <p className="text-sm text-destructive">{errors.rif}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.rif}
+                            </p>
                         )}
                     </div>
 

@@ -8,8 +8,8 @@ import { cn, toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
-import { index as settingsUsersIndex } from '@/routes/settings/users';
 import { index as settingsRolesIndex } from '@/routes/settings/roles';
+import { index as settingsUsersIndex } from '@/routes/settings/users';
 import type { NavItem } from '@/types';
 
 const sidebarNavItems: NavItem[] = [
@@ -34,14 +34,18 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
     const { auth } = usePage().props;
     const userRoles = auth?.user?.roles ?? [];
-    const canManageUsers = userRoles.some((role: string) => role === 'owner' || role === 'tenant-admin');
+    const canManageUsers = userRoles.some(
+        (role: string) => role === 'owner' || role === 'tenant-admin',
+    );
 
     const allNavItems = [
         ...sidebarNavItems,
-        ...(canManageUsers ? [
-            { title: 'Users', href: settingsUsersIndex(), icon: null },
-            { title: 'Roles', href: settingsRolesIndex(), icon: null },
-        ] : []),
+        ...(canManageUsers
+            ? [
+                  { title: 'Users', href: settingsUsersIndex(), icon: null },
+                  { title: 'Roles', href: settingsRolesIndex(), icon: null },
+              ]
+            : []),
     ];
 
     return (

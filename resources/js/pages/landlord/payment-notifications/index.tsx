@@ -40,8 +40,13 @@ export default function PaymentNotificationsIndex({
     filters,
     bank_codes,
     flash,
-}: PaymentNotificationPageProps & { flash?: { success?: string; error?: string } }) {
-    const { auth, polling_interval_seconds } = usePage<{ auth: Auth; polling_interval_seconds: number }>().props;
+}: PaymentNotificationPageProps & {
+    flash?: { success?: string; error?: string };
+}) {
+    const { auth, polling_interval_seconds } = usePage<{
+        auth: Auth;
+        polling_interval_seconds: number;
+    }>().props;
     const pendingCount = usePaymentNotificationPolling(
         auth.unread_payment_notifications_count ?? 0,
         polling_interval_seconds,
@@ -57,11 +62,25 @@ export default function PaymentNotificationsIndex({
     function applyFilters() {
         const params: Record<string, string> = {};
 
-        if (parseStatus) params.parse_status = parseStatus;
-        if (bankCode) params.bank_code = bankCode;
-        if (reference) params.reference = reference;
-        if (from) params.from = from;
-        if (to) params.to = to;
+        if (parseStatus) {
+            params.parse_status = parseStatus;
+        }
+
+        if (bankCode) {
+            params.bank_code = bankCode;
+        }
+
+        if (reference) {
+            params.reference = reference;
+        }
+
+        if (from) {
+            params.from = from;
+        }
+
+        if (to) {
+            params.to = to;
+        }
 
         router.get('/admin/payment-notifications', params, {
             preserveState: true,
@@ -76,10 +95,14 @@ export default function PaymentNotificationsIndex({
         setFrom('');
         setTo('');
 
-        router.get('/admin/payment-notifications', {}, {
-            preserveState: true,
-            preserveScroll: true,
-        });
+        router.get(
+            '/admin/payment-notifications',
+            {},
+            {
+                preserveState: true,
+                preserveScroll: true,
+            },
+        );
     }
 
     function reprocess(id: number) {
@@ -98,11 +121,13 @@ export default function PaymentNotificationsIndex({
     function toggleExpand(id: number) {
         setExpandedIds((prev) => {
             const next = new Set(prev);
+
             if (next.has(id)) {
                 next.delete(id);
             } else {
                 next.add(id);
             }
+
             return next;
         });
     }
@@ -114,13 +139,16 @@ export default function PaymentNotificationsIndex({
             <Head title="Notificaciones Bancarias" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
                 <div className="flex items-center gap-3">
-                    <h1 className="text-2xl font-bold">Notificaciones Bancarias</h1>
+                    <h1 className="text-2xl font-bold">
+                        Notificaciones Bancarias
+                    </h1>
                     {pendingCount > 0 && (
                         <Badge
                             variant="default"
                             className="h-6 min-w-6 rounded-full px-2 text-xs font-medium"
                         >
-                            {pendingCount > 99 ? '99+' : pendingCount} sin procesar
+                            {pendingCount > 99 ? '99+' : pendingCount} sin
+                            procesar
                         </Badge>
                     )}
                 </div>
@@ -130,13 +158,13 @@ export default function PaymentNotificationsIndex({
                 </p>
 
                 {flash?.success && (
-                    <div className="rounded-md bg-green-50 border border-green-200 p-4 text-sm text-green-800">
+                    <div className="rounded-md border border-green-200 bg-green-50 p-4 text-sm text-green-800">
                         {flash.success}
                     </div>
                 )}
 
                 {flash?.error && (
-                    <div className="rounded-md bg-red-50 border border-red-200 p-4 text-sm text-red-800">
+                    <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
                         {flash.error}
                     </div>
                 )}
@@ -210,10 +238,7 @@ export default function PaymentNotificationsIndex({
                                             Todos
                                         </SelectItem>
                                         {bank_codes.map((code) => (
-                                            <SelectItem
-                                                key={code}
-                                                value={code}
-                                            >
+                                            <SelectItem key={code} value={code}>
                                                 {code}
                                             </SelectItem>
                                         ))}
@@ -275,7 +300,10 @@ export default function PaymentNotificationsIndex({
                                 />
                             </div>
 
-                            <Button data-testid="filter-btn" onClick={applyFilters}>
+                            <Button
+                                data-testid="filter-btn"
+                                onClick={applyFilters}
+                            >
                                 Filtrar
                             </Button>
 
@@ -323,37 +351,37 @@ export default function PaymentNotificationsIndex({
                                 <table className="w-full text-left text-sm">
                                     <thead>
                                         <tr className="border-b text-muted-foreground">
-                                            <th className="pb-2 pr-4 font-medium">
+                                            <th className="pr-4 pb-2 font-medium">
                                                 ID
                                             </th>
-                                            <th className="pb-2 pr-4 font-medium">
+                                            <th className="pr-4 pb-2 font-medium">
                                                 Banco
                                             </th>
-                                            <th className="pb-2 pr-4 font-medium">
+                                            <th className="pr-4 pb-2 font-medium">
                                                 Estado
                                             </th>
-                                            <th className="pb-2 pr-4 font-medium">
+                                            <th className="pr-4 pb-2 font-medium">
                                                 Parseado
                                             </th>
-                                            <th className="pb-2 pr-4 font-medium">
+                                            <th className="pr-4 pb-2 font-medium">
                                                 Creado
                                             </th>
-                                            <th className="pb-2 pr-4 font-medium">
+                                            <th className="pr-4 pb-2 font-medium">
                                                 Acciones
                                             </th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {notifications.data.flatMap((item) => {
-                                            const statusConfig =
-                                                STATUS_CONFIG[
-                                                    item.parse_status
-                                                ] ?? {
-                                                    label: item.parse_status,
-                                                    class: 'bg-gray-500 hover:bg-gray-600',
-                                                };
-                                            const isExpanded =
-                                                expandedIds.has(item.id);
+                                            const statusConfig = STATUS_CONFIG[
+                                                item.parse_status
+                                            ] ?? {
+                                                label: item.parse_status,
+                                                class: 'bg-gray-500 hover:bg-gray-600',
+                                            };
+                                            const isExpanded = expandedIds.has(
+                                                item.id,
+                                            );
                                             const isSubmitting =
                                                 submittingId === item.id;
                                             const isFailed =
@@ -399,8 +427,8 @@ export default function PaymentNotificationsIndex({
                                                     <td className="py-3 pr-4 text-xs text-muted-foreground">
                                                         {item.parsed_at
                                                             ? formatDateTime(
-                                                                item.parsed_at,
-                                                            )
+                                                                  item.parsed_at,
+                                                              )
                                                             : '—'}
                                                     </td>
                                                     <td className="py-3 pr-4 text-xs text-muted-foreground">
@@ -447,7 +475,7 @@ export default function PaymentNotificationsIndex({
                                                     >
                                                         <td
                                                             colSpan={6}
-                                                            className="bg-muted/30 px-4 pb-4 pt-0"
+                                                            className="bg-muted/30 px-4 pt-0 pb-4"
                                                         >
                                                             <div className="space-y-3 pt-3">
                                                                 {/* raw_text */}
@@ -456,7 +484,7 @@ export default function PaymentNotificationsIndex({
                                                                         Texto
                                                                         original
                                                                     </h4>
-                                                                    <pre className="max-h-none rounded bg-background p-2 text-xs whitespace-pre-wrap break-words">
+                                                                    <pre className="max-h-none rounded bg-background p-2 text-xs break-words whitespace-pre-wrap">
                                                                         {
                                                                             item.raw_text
                                                                         }
@@ -464,17 +492,16 @@ export default function PaymentNotificationsIndex({
                                                                 </div>
 
                                                                 {/* parsed_data */}
-                                                                {item
-                                                                    .parsed_data && (
+                                                                {item.parsed_data && (
                                                                     <div>
                                                                         <h4 className="mb-1 text-xs font-semibold text-muted-foreground">
                                                                             Datos
                                                                             parseados
                                                                         </h4>
-                                                                        <pre className="rounded bg-background p-2 text-xs whitespace-pre-wrap break-words">
+                                                                        <pre className="rounded bg-background p-2 text-xs break-words whitespace-pre-wrap">
                                                                             {JSON.stringify(
-                                                                                item
-                                                                                    .parsed_data_display ?? item.parsed_data,
+                                                                                item.parsed_data_display ??
+                                                                                    item.parsed_data,
                                                                                 null,
                                                                                 2,
                                                                             )}
@@ -483,15 +510,14 @@ export default function PaymentNotificationsIndex({
                                                                 )}
 
                                                                 {/* parse_error */}
-                                                                {item
-                                                                    .parse_error && (
+                                                                {item.parse_error && (
                                                                     <div>
                                                                         <h4 className="mb-1 text-xs font-semibold text-red-500">
                                                                             Error
                                                                             de
                                                                             parseo
                                                                         </h4>
-                                                                        <pre className="max-h-20 overflow-auto rounded bg-red-50 p-2 text-xs text-red-700 whitespace-pre-wrap break-words">
+                                                                        <pre className="max-h-20 overflow-auto rounded bg-red-50 p-2 text-xs break-words whitespace-pre-wrap text-red-700">
                                                                             {
                                                                                 item.parse_error
                                                                             }

@@ -8,7 +8,6 @@ import {
     ListChecks,
     ShieldCheck,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -21,10 +20,30 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const TABS = [
-    { key: 'kpis', label: 'Dashboard', icon: Activity, href: '/admin/reconciliation' },
-    { key: 'pending', label: 'Pendientes', icon: ListChecks, href: '/admin/reconciliation/pending' },
-    { key: 'matched', label: 'Matcheados', icon: CheckCircle2, href: '/admin/reconciliation/matched' },
-    { key: 'stats', label: 'Estadísticas', icon: BarChart3, href: '/admin/reconciliation/stats' },
+    {
+        key: 'kpis',
+        label: 'Dashboard',
+        icon: Activity,
+        href: '/admin/reconciliation',
+    },
+    {
+        key: 'pending',
+        label: 'Pendientes',
+        icon: ListChecks,
+        href: '/admin/reconciliation/pending',
+    },
+    {
+        key: 'matched',
+        label: 'Matcheados',
+        icon: CheckCircle2,
+        href: '/admin/reconciliation/matched',
+    },
+    {
+        key: 'stats',
+        label: 'Estadísticas',
+        icon: BarChart3,
+        href: '/admin/reconciliation/stats',
+    },
 ];
 
 export default function ReconciliationDashboard({
@@ -41,7 +60,8 @@ export default function ReconciliationDashboard({
                     Dashboard de Conciliación
                 </h1>
                 <p className="text-sm text-muted-foreground">
-                    KPIs de conciliación, pagos pendientes, matcheados y estadísticas.
+                    KPIs de conciliación, pagos pendientes, matcheados y
+                    estadísticas.
                 </p>
 
                 {/* ───── Tab Navigation ───── */}
@@ -81,7 +101,8 @@ export default function ReconciliationDashboard({
                                         {matchRate.percentage}%
                                     </p>
                                     <p className="mt-1 text-xs font-semibold text-muted-foreground">
-                                        {matchRate.matched} de{' '}{matchRate.total} conciliados
+                                        {matchRate.matched} de {matchRate.total}{' '}
+                                        conciliados
                                     </p>
                                     <div className="mt-3 space-y-1.5 text-xs">
                                         <div className="flex items-center justify-between text-muted-foreground">
@@ -89,28 +110,36 @@ export default function ReconciliationDashboard({
                                                 <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
                                                 Conciliados
                                             </span>
-                                            <span className="font-medium text-foreground">{matchRate.by_status.matched}</span>
+                                            <span className="font-medium text-foreground">
+                                                {matchRate.by_status.matched}
+                                            </span>
                                         </div>
                                         <div className="flex items-center justify-between text-muted-foreground">
                                             <span className="flex items-center gap-1.5">
                                                 <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
                                                 Sin coincidencia
                                             </span>
-                                            <span className="font-medium text-foreground">{matchRate.by_status.unmatched}</span>
+                                            <span className="font-medium text-foreground">
+                                                {matchRate.by_status.unmatched}
+                                            </span>
                                         </div>
                                         <div className="flex items-center justify-between text-muted-foreground">
                                             <span className="flex items-center gap-1.5">
                                                 <span className="h-1.5 w-1.5 rounded-full bg-yellow-500" />
                                                 Pendientes
                                             </span>
-                                            <span className="font-medium text-foreground">{matchRate.by_status.pending}</span>
+                                            <span className="font-medium text-foreground">
+                                                {matchRate.by_status.pending}
+                                            </span>
                                         </div>
                                         <div className="flex items-center justify-between text-muted-foreground">
                                             <span className="flex items-center gap-1.5">
                                                 <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
                                                 Duplicados
                                             </span>
-                                            <span className="font-medium text-foreground">{matchRate.by_status.duplicate}</span>
+                                            <span className="font-medium text-foreground">
+                                                {matchRate.by_status.duplicate}
+                                            </span>
                                         </div>
                                     </div>
                                 </>
@@ -123,7 +152,7 @@ export default function ReconciliationDashboard({
                     {/* Autoverificados hoy */}
                     <Card data-testid="kpi-autoverified">
                         <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
+                            <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                                 <ShieldCheck className="h-4 w-4" />
                                 Autoverificados hoy
                             </CardTitle>
@@ -138,7 +167,7 @@ export default function ReconciliationDashboard({
                     {/* Alertas activas */}
                     <Card data-testid="kpi-alerts">
                         <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
+                            <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                                 <AlertTriangle className="h-4 w-4" />
                                 Alertas activas
                             </CardTitle>
@@ -158,7 +187,7 @@ export default function ReconciliationDashboard({
                     {/* Notificaciones fallidas */}
                     <Card data-testid="kpi-failed">
                         <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
+                            <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                                 <Ban className="h-4 w-4" />
                                 Notificaciones fallidas
                             </CardTitle>

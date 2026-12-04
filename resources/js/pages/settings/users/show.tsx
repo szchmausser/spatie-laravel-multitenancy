@@ -1,4 +1,4 @@
-import { Form, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { ArrowLeft, Mail, Pencil, Shield, Trash2, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,7 +26,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { edit, index, assignRole, removeRole, destroy } from '@/routes/settings/users';
+import { edit, index, assignRole, destroy } from '@/routes/settings/users';
 import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -39,7 +39,12 @@ export default function UsersShow({
     allRoles,
     currentUser,
 }: {
-    user: { id: number; name: string; email: string; roles: Array<{ id: number; name: string }> };
+    user: {
+        id: number;
+        name: string;
+        email: string;
+        roles: Array<{ id: number; name: string }>;
+    };
     allRoles: Array<{ id: number; name: string }>;
     currentUser: { id: number; roles: Array<{ name: string }> };
 }) {
@@ -47,22 +52,29 @@ export default function UsersShow({
     const isOwner = user.roles.some((r) => r.name === 'owner');
     const isTenantAdmin = user.roles.some((r) => r.name === 'tenant-admin');
     const isSelf = user.id === currentUser.id;
-    const currentUserIsTenantAdmin = currentUser.roles.some((r) => r.name === 'tenant-admin');
+    const currentUserIsTenantAdmin = currentUser.roles.some(
+        (r) => r.name === 'tenant-admin',
+    );
 
     // Can this user's role be changed?
-    const canChangeRole = !isSelf
-        && !isOwner
-        && !(isTenantAdmin && currentUserIsTenantAdmin);
+    const canChangeRole =
+        !isSelf && !isOwner && !(isTenantAdmin && currentUserIsTenantAdmin);
 
     const handleAssignRole = (roleName: string) => {
-        router.post(assignRole(user.id).url, { role: roleName }, { preserveScroll: true });
+        router.post(
+            assignRole(user.id).url,
+            { role: roleName },
+            { preserveScroll: true },
+        );
     };
 
     return (
-        <div className="p-6 space-y-4">
-            <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-bold w-[200px] truncate">{user.name}</h1>
-                <div className="flex gap-2 shrink-0">
+        <div className="space-y-4 p-6">
+            <div className="mb-6 flex items-center justify-between">
+                <h1 className="w-[200px] truncate text-2xl font-bold">
+                    {user.name}
+                </h1>
+                <div className="flex shrink-0 gap-2">
                     <Button variant="outline" asChild>
                         <Link href={index().url}>
                             <ArrowLeft className="h-4 w-4" />
@@ -100,7 +112,9 @@ export default function UsersShow({
                                 <DialogClose asChild>
                                     <Button
                                         variant="destructive"
-                                        onClick={() => router.delete(destroy(user.id).url)}
+                                        onClick={() =>
+                                            router.delete(destroy(user.id).url)
+                                        }
                                         data-testid="confirm-delete-user-btn"
                                     >
                                         Delete
@@ -120,25 +134,31 @@ export default function UsersShow({
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="grid gap-2">
-                        <Label htmlFor="name" className="flex items-center gap-2">
+                        <Label
+                            htmlFor="name"
+                            className="flex items-center gap-2"
+                        >
                             <User className="h-4 w-4" />
                             Name
                         </Label>
                         <div
                             id="name"
-                            className="flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-muted/30 px-3 py-1 text-base md:text-sm shadow-xs"
+                            className="flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-muted/30 px-3 py-1 text-base shadow-xs md:text-sm"
                         >
                             {user.name}
                         </div>
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="email" className="flex items-center gap-2">
+                        <Label
+                            htmlFor="email"
+                            className="flex items-center gap-2"
+                        >
                             <Mail className="h-4 w-4" />
                             Email
                         </Label>
                         <div
                             id="email"
-                            className="flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-muted/30 px-3 py-1 text-base md:text-sm shadow-xs"
+                            className="flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-muted/30 px-3 py-1 text-base shadow-xs md:text-sm"
                         >
                             {user.email}
                         </div>
@@ -154,43 +174,60 @@ export default function UsersShow({
                         {canChangeRole
                             ? 'Select a role to assign. This replaces the current role.'
                             : isSelf
-                                ? 'You cannot change your own role.'
-                                : isOwner
-                                    ? 'Owner role is immutable.'
-                                    : 'You cannot change this role.'}
+                              ? 'You cannot change your own role.'
+                              : isOwner
+                                ? 'Owner role is immutable.'
+                                : 'You cannot change this role.'}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     {/* Current role badge */}
                     {currentRoleName ? (
                         <div className="flex items-center gap-2">
-                            <Label className="whitespace-nowrap">Current role:</Label>
+                            <Label className="whitespace-nowrap">
+                                Current role:
+                            </Label>
                             <Badge variant="default" className="gap-1">
                                 <Shield className="h-3 w-3" />
                                 {currentRoleName}
                             </Badge>
                         </div>
                     ) : (
-                        <p className="text-muted-foreground">No role assigned.</p>
+                        <p className="text-muted-foreground">
+                            No role assigned.
+                        </p>
                     )}
 
                     {/* Role selector - only shown if role can be changed */}
                     {canChangeRole && (
                         <div className="flex items-center gap-2">
-                            <Label htmlFor="assign-role" className="whitespace-nowrap">
+                            <Label
+                                htmlFor="assign-role"
+                                className="whitespace-nowrap"
+                            >
                                 Change role:
                             </Label>
-                            <Select value={currentRoleName ?? ''} onValueChange={handleAssignRole}>
-                                <SelectTrigger className="w-[200px]" data-testid="assign-role-select">
+                            <Select
+                                value={currentRoleName ?? ''}
+                                onValueChange={handleAssignRole}
+                            >
+                                <SelectTrigger
+                                    className="w-[200px]"
+                                    data-testid="assign-role-select"
+                                >
                                     <SelectValue placeholder="Select a role..." />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {allRoles
                                         .filter((r) => r.name !== 'owner')
                                         .map((role) => (
-                                <SelectItem key={role.id} value={role.name} data-testid={`role-option-${role.name}`}>
-                                    {role.name}
-                                </SelectItem>
+                                            <SelectItem
+                                                key={role.id}
+                                                value={role.name}
+                                                data-testid={`role-option-${role.name}`}
+                                            >
+                                                {role.name}
+                                            </SelectItem>
                                         ))}
                                 </SelectContent>
                             </Select>

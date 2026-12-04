@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import {
     ArrowRightCircle,
     Calendar,
@@ -6,12 +6,10 @@ import {
     CircleCheck,
     Clock,
     Package,
-    Sparkles,
 } from 'lucide-react';
 import { useState } from 'react';
 import { ChangePlanDialog } from '@/components/billing/change-plan-dialog';
 import { Badge } from '@/components/ui/badge';
-import { formatPrice, formatDate } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -20,6 +18,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { formatPrice, formatDate } from '@/lib/utils';
 import type { Plan, Subscription } from '@/types/billing';
 
 type ChangePlanProps = {
@@ -84,9 +83,7 @@ export default function ChangePlan({
 }: ChangePlanProps) {
     const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
 
-    const availablePlans = plans.filter(
-        (plan) => plan.id !== currentPlan?.id,
-    );
+    const availablePlans = plans.filter((plan) => plan.id !== currentPlan?.id);
 
     const enabledFeatures = currentPlan?.features
         ? Object.entries(currentPlan.features)
@@ -102,9 +99,9 @@ export default function ChangePlan({
                     <div>
                         <h1 className="text-2xl font-bold">Change plan</h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Switch to a different plan. The change takes
-                            effect immediately and resets your renewal
-                            date to one month from today.
+                            Switch to a different plan. The change takes effect
+                            immediately and resets your renewal date to one
+                            month from today.
                         </p>
                     </div>
                     {currentPlan && (
@@ -119,9 +116,7 @@ export default function ChangePlan({
                 </div>
 
                 {currentPlan && (
-                    <Card
-                        data-testid={`current-plan-card-${currentPlan.slug}`}
-                    >
+                    <Card data-testid={`current-plan-card-${currentPlan.slug}`}>
                         <CardHeader>
                             <div className="flex items-start justify-between gap-2">
                                 <CardTitle className="flex items-center gap-2 text-base">
@@ -140,8 +135,8 @@ export default function ChangePlan({
                                         </Badge>
                                     )}
                                     <Badge variant="outline">
-                                        {formatPrice(currentPlan.price_cents)}{' '}
-                                        / month
+                                        {formatPrice(currentPlan.price_cents)} /
+                                        month
                                     </Badge>
                                 </div>
                             </div>
@@ -163,9 +158,8 @@ export default function ChangePlan({
                                             <Check className="h-2.5 w-2.5" />
                                             {f
                                                 .replace(/-/g, ' ')
-                                                .replace(
-                                                    /\b\w/g,
-                                                    (c) => c.toUpperCase(),
+                                                .replace(/\b\w/g, (c) =>
+                                                    c.toUpperCase(),
                                                 )}
                                         </span>
                                     ))}
@@ -201,7 +195,9 @@ export default function ChangePlan({
                                         >
                                             <Clock className="h-3.5 w-3.5" />
                                             Trial ends{' '}
-                                            {formatDate(subscription.trial_ends_at)}
+                                            {formatDate(
+                                                subscription.trial_ends_at,
+                                            )}
                                         </div>
                                     )}
                                 </div>
@@ -219,8 +215,8 @@ export default function ChangePlan({
                                 No active subscription
                             </CardTitle>
                             <CardDescription>
-                                You are on the free tier. Choose a plan below
-                                to get started.
+                                You are on the free tier. Choose a plan below to
+                                get started.
                             </CardDescription>
                         </CardHeader>
                     </Card>
@@ -240,9 +236,9 @@ export default function ChangePlan({
                                 No other plans available
                             </CardTitle>
                             <CardDescription>
-                                You are already on the only active plan in
-                                this tenant. New plans are managed from the
-                                landlord admin panel.
+                                You are already on the only active plan in this
+                                tenant. New plans are managed from the landlord
+                                admin panel.
                             </CardDescription>
                         </CardHeader>
                     </Card>
@@ -264,8 +260,8 @@ export default function ChangePlan({
                                             {plan.name}
                                         </CardTitle>
                                         <Badge variant="outline">
-                                            {formatPrice(plan.price_cents)}{' '}
-                                            / month
+                                            {formatPrice(plan.price_cents)} /
+                                            month
                                         </Badge>
                                     </div>
                                     {plan.description && (

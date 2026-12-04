@@ -3,10 +3,7 @@ import { PenLine, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-} from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import {
     Dialog,
     DialogClose,
@@ -16,8 +13,8 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import type { BreadcrumbItem } from '@/types/navigation';
 import type { DeviceInviteCode } from '@/types/models';
+import type { BreadcrumbItem } from '@/types/navigation';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
@@ -30,9 +27,12 @@ type PageProps = {
 };
 
 function formatDateTime(dateStr: string | null): string {
-    if (!dateStr) return '-';
+    if (!dateStr) {
+        return '-';
+    }
 
     const date = new Date(dateStr);
+
     return date.toLocaleString('es-VE', {
         day: '2-digit',
         month: '2-digit',
@@ -53,9 +53,12 @@ export default function InviteCodeIndex({ codes }: PageProps) {
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold">Códigos de Invitación</h1>
+                        <h1 className="text-2xl font-bold">
+                            Códigos de Invitación
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Códigos de un solo uso para registro de dispositivos Android.
+                            Códigos de un solo uso para registro de dispositivos
+                            Android.
                         </p>
                     </div>
                     <Button asChild>
@@ -85,56 +88,98 @@ export default function InviteCodeIndex({ codes }: PageProps) {
                                 <table className="w-full text-sm">
                                     <thead>
                                         <tr className="border-b text-left text-muted-foreground">
-                                            <th className="px-6 py-3 font-medium">Código</th>
-                                            <th className="px-6 py-3 font-medium">Creado</th>
-                                            <th className="px-6 py-3 font-medium">Expira</th>
-                                            <th className="px-6 py-3 font-medium">Estado</th>
-                                            <th className="px-6 py-3 font-medium">Dispositivo</th>
-                                            <th className="px-6 py-3 font-medium">Usado</th>
-                                            <th className="px-6 py-3 font-medium">Acciones</th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Código
+                                            </th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Creado
+                                            </th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Expira
+                                            </th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Estado
+                                            </th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Dispositivo
+                                            </th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Usado
+                                            </th>
+                                            <th className="px-6 py-3 font-medium">
+                                                Acciones
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y">
                                         {codes.map((code) => (
-                                            <tr key={code.id} className="hover:bg-muted/40">
+                                            <tr
+                                                key={code.id}
+                                                className="hover:bg-muted/40"
+                                            >
                                                 <td className="px-6 py-4 font-mono text-xs font-semibold">
                                                     {code.code}
                                                 </td>
                                                 <td className="px-6 py-4 text-xs text-muted-foreground">
-                                                    {formatDateTime(code.created_at)}
+                                                    {formatDateTime(
+                                                        code.created_at,
+                                                    )}
                                                 </td>
                                                 <td className="px-6 py-4 text-xs text-muted-foreground">
-                                                    {formatDateTime(code.expires_at)}
+                                                    {formatDateTime(
+                                                        code.expires_at,
+                                                    )}
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     {code.used_at ? (
-                                                        <Badge variant="secondary">Usado</Badge>
-                                                    ) : code.expires_at && new Date(code.expires_at) < new Date() ? (
-                                                        <Badge variant="destructive">Expirado</Badge>
+                                                        <Badge variant="secondary">
+                                                            Usado
+                                                        </Badge>
+                                                    ) : code.expires_at &&
+                                                      new Date(
+                                                          code.expires_at,
+                                                      ) < new Date() ? (
+                                                        <Badge variant="destructive">
+                                                            Expirado
+                                                        </Badge>
                                                     ) : (
-                                                        <Badge variant="default">Válido</Badge>
+                                                        <Badge variant="default">
+                                                            Válido
+                                                        </Badge>
                                                     )}
                                                 </td>
                                                 <td className="px-6 py-4 text-xs text-muted-foreground">
                                                     {code.device ? (
-                                                        <span>{code.device.name}</span>
+                                                        <span>
+                                                            {code.device.name}
+                                                        </span>
                                                     ) : (
-                                                        <span className="italic">—</span>
+                                                        <span className="italic">
+                                                            —
+                                                        </span>
                                                     )}
                                                 </td>
                                                 <td className="px-6 py-4 text-xs text-muted-foreground">
-                                                    {formatDateTime(code.used_at)}
+                                                    {formatDateTime(
+                                                        code.used_at,
+                                                    )}
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center gap-2">
-                                                        <Button variant="ghost" size="sm" asChild>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            asChild
+                                                        >
                                                             <Link
                                                                 href={`/admin/invite-codes/${code.id}/edit`}
                                                             >
                                                                 <PenLine className="h-4 w-4" />
                                                             </Link>
                                                         </Button>
-                                                        <DeleteDialog code={code} />
+                                                        <DeleteDialog
+                                                            code={code}
+                                                        />
                                                     </div>
                                                 </td>
                                             </tr>
@@ -175,8 +220,8 @@ function DeleteDialog({ code }: { code: DeviceInviteCode }) {
             <DialogContent>
                 <DialogTitle>¿Eliminar código?</DialogTitle>
                 <DialogDescription>
-                    Esta acción no se puede deshacer. El código &quot;{code.code}&quot; será
-                    eliminado permanentemente.
+                    Esta acción no se puede deshacer. El código &quot;
+                    {code.code}&quot; será eliminado permanentemente.
                 </DialogDescription>
                 <DialogFooter className="gap-2">
                     <DialogClose asChild>

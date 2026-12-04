@@ -14,6 +14,7 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { PaymentDetailsCard } from '@/components/payment-details-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -25,7 +26,6 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { cn, formatPrice, formatDateTime } from '@/lib/utils';
-import { PaymentDetailsCard } from '@/components/payment-details-card';
 import type { BreadcrumbItem } from '@/types';
 import type { PendingPaymentItem, UnmatchedReference } from '@/types/models';
 
@@ -36,10 +36,30 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const TABS = [
-    { key: 'kpis', label: 'Dashboard', icon: Activity, href: '/admin/reconciliation' },
-    { key: 'pending', label: 'Pendientes', icon: ListChecks, href: '/admin/reconciliation/pending' },
-    { key: 'matched', label: 'Matcheados', icon: CheckCircle2, href: '/admin/reconciliation/matched' },
-    { key: 'stats', label: 'Estadísticas', icon: BarChart3, href: '/admin/reconciliation/stats' },
+    {
+        key: 'kpis',
+        label: 'Dashboard',
+        icon: Activity,
+        href: '/admin/reconciliation',
+    },
+    {
+        key: 'pending',
+        label: 'Pendientes',
+        icon: ListChecks,
+        href: '/admin/reconciliation/pending',
+    },
+    {
+        key: 'matched',
+        label: 'Matcheados',
+        icon: CheckCircle2,
+        href: '/admin/reconciliation/matched',
+    },
+    {
+        key: 'stats',
+        label: 'Estadísticas',
+        icon: BarChart3,
+        href: '/admin/reconciliation/stats',
+    },
 ];
 
 type PendingPageProps = {
@@ -84,10 +104,21 @@ export default function PendingPayments({
     function applyFilters() {
         const params: Record<string, string> = {};
 
-        if (search) params.search = search;
-        if (from) params.from = from;
-        if (to) params.to = to;
-        if (resolvedTenantId) params.tenant_id = resolvedTenantId;
+        if (search) {
+            params.search = search;
+        }
+
+        if (from) {
+            params.from = from;
+        }
+
+        if (to) {
+            params.to = to;
+        }
+
+        if (resolvedTenantId) {
+            params.tenant_id = resolvedTenantId;
+        }
 
         router.get('/admin/reconciliation/pending', params, {
             preserveState: true,
@@ -101,10 +132,14 @@ export default function PendingPayments({
         setTo('');
         setTenantId('');
 
-        router.get('/admin/reconciliation/pending', {}, {
-            preserveState: true,
-            preserveScroll: true,
-        });
+        router.get(
+            '/admin/reconciliation/pending',
+            {},
+            {
+                preserveState: true,
+                preserveScroll: true,
+            },
+        );
     }
 
     function handleKeyDown(e: React.KeyboardEvent) {
@@ -116,11 +151,13 @@ export default function PendingPayments({
     function toggleExpand(id: number) {
         setExpandedIds((prev) => {
             const next = new Set(prev);
+
             if (next.has(id)) {
                 next.delete(id);
             } else {
                 next.add(id);
             }
+
             return next;
         });
     }
@@ -132,9 +169,12 @@ export default function PendingPayments({
         <>
             <Head title="Pagos Pendientes" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <h1 className="text-2xl font-bold">Dashboard de Conciliación</h1>
+                <h1 className="text-2xl font-bold">
+                    Dashboard de Conciliación
+                </h1>
                 <p className="text-sm text-muted-foreground">
-                    KPIs de conciliación, pagos pendientes, matcheados y estadísticas.
+                    KPIs de conciliación, pagos pendientes, matcheados y
+                    estadísticas.
                 </p>
 
                 {/* ───── Tab Navigation ───── */}
@@ -162,7 +202,8 @@ export default function PendingPayments({
                     <div>
                         <h1 className="text-2xl font-bold">Pagos Pendientes</h1>
                         <p className="text-sm text-muted-foreground">
-                            Pagos sin conciliar — busca por cliente o referencia, filtra por fecha.
+                            Pagos sin conciliar — busca por cliente o
+                            referencia, filtra por fecha.
                         </p>
                     </div>
                     {pollingInterval > 0 && (
@@ -176,49 +217,84 @@ export default function PendingPayments({
                 {/* Filters */}
                 <Card>
                     <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">Filtros</CardTitle>
+                        <CardTitle className="text-sm font-medium">
+                            Filtros
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="flex flex-wrap items-end gap-3">
-                            <div className="flex-1 min-w-[200px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">Buscar</label>
+                            <div className="min-w-[200px] flex-1">
+                                <label className="mb-1 block text-xs text-muted-foreground">
+                                    Buscar
+                                </label>
                                 <div className="relative">
-                                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                                    <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
                                     <Input
                                         placeholder="Cliente o referencia..."
                                         value={search}
-                                        onChange={(e) => setSearch(e.target.value)}
+                                        onChange={(e) =>
+                                            setSearch(e.target.value)
+                                        }
                                         onKeyDown={handleKeyDown}
                                         className="pl-8"
                                     />
                                 </div>
                             </div>
                             <div className="w-[180px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">Cliente</label>
-                                <Select value={tenantId} onValueChange={setTenantId}>
+                                <label className="mb-1 block text-xs text-muted-foreground">
+                                    Cliente
+                                </label>
+                                <Select
+                                    value={tenantId}
+                                    onValueChange={setTenantId}
+                                >
                                     <SelectTrigger>
                                         <SelectValue placeholder="Todos los clientes" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="_all">Todos los clientes</SelectItem>
-                                        {Object.entries(tenants).map(([id, name]) => (
-                                            <SelectItem key={id} value={id}>{name}</SelectItem>
-                                        ))}
+                                        <SelectItem value="_all">
+                                            Todos los clientes
+                                        </SelectItem>
+                                        {Object.entries(tenants).map(
+                                            ([id, name]) => (
+                                                <SelectItem key={id} value={id}>
+                                                    {name}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
                             <div className="w-[160px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">Desde</label>
-                                <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+                                <label className="mb-1 block text-xs text-muted-foreground">
+                                    Desde
+                                </label>
+                                <Input
+                                    type="date"
+                                    value={from}
+                                    onChange={(e) => setFrom(e.target.value)}
+                                />
                             </div>
                             <div className="w-[160px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">Hasta</label>
-                                <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+                                <label className="mb-1 block text-xs text-muted-foreground">
+                                    Hasta
+                                </label>
+                                <Input
+                                    type="date"
+                                    value={to}
+                                    onChange={(e) => setTo(e.target.value)}
+                                />
                             </div>
-                            <Button size="sm" onClick={applyFilters}>Filtrar</Button>
+                            <Button size="sm" onClick={applyFilters}>
+                                Filtrar
+                            </Button>
                             {hasActiveFilters && (
-                                <Button variant="ghost" size="sm" onClick={clearFilters}>
-                                    <X className="h-4 w-4 mr-1" /> Limpiar
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={clearFilters}
+                                >
+                                    <X className="mr-1 h-4 w-4" /> Limpiar
                                 </Button>
                             )}
                         </div>
@@ -229,36 +305,63 @@ export default function PendingPayments({
                 {unmatched_references.length > 0 && (
                     <Card>
                         <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium flex items-center gap-2">
+                            <CardTitle className="flex items-center gap-2 text-sm font-medium">
                                 <Banknote className="h-4 w-4 text-amber-500" />
-                                Notificaciones bancarias sin vincular ({unmatched_references.length})
+                                Notificaciones bancarias sin vincular (
+                                {unmatched_references.length})
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <div className="overflow-x-auto">
-                                <table className="w-full text-left text-sm" data-testid="unmatched-references-table">
+                                <table
+                                    className="w-full text-left text-sm"
+                                    data-testid="unmatched-references-table"
+                                >
                                     <thead>
                                         <tr className="border-b text-muted-foreground">
-                                            <th className="pb-2 pr-4 font-medium">Banco</th>
-                                            <th className="pb-2 pr-4 font-medium">Referencia</th>
-                                            <th className="pb-2 pr-4 font-medium">Monto</th>
-                                            <th className="pb-2 pr-4 font-medium">Teléfono</th>
-                                            <th className="pb-2 pr-4 font-medium">Recibido</th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Banco
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Referencia
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Monto
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Teléfono
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Recibido
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {unmatched_references.map((ref) => (
-                                            <tr key={ref.id} className="border-b last:border-0">
-                                                <td className="py-3 pr-4 font-medium">{ref.bank_code}</td>
+                                            <tr
+                                                key={ref.id}
+                                                className="border-b last:border-0"
+                                            >
+                                                <td className="py-3 pr-4 font-medium">
+                                                    {ref.bank_code}
+                                                </td>
                                                 <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
                                                     {ref.reference}
                                                 </td>
-                                                <td className="py-3 pr-4">{formatPrice(ref.amount_cents)}</td>
+                                                <td className="py-3 pr-4">
+                                                    {formatPrice(
+                                                        ref.amount_cents,
+                                                    )}
+                                                </td>
                                                 <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
-                                                    ****{ref.sender_phone_last4 ?? '—'}
+                                                    ****
+                                                    {ref.sender_phone_last4 ??
+                                                        '—'}
                                                 </td>
                                                 <td className="py-3 pr-4 text-xs text-muted-foreground">
-                                                    {formatDateTime(ref.created_at)}
+                                                    {formatDateTime(
+                                                        ref.created_at,
+                                                    )}
                                                 </td>
                                             </tr>
                                         ))}
@@ -291,29 +394,54 @@ export default function PendingPayments({
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="w-full text-left text-sm" data-testid="pending-payments-table">
+                                <table
+                                    className="w-full text-left text-sm"
+                                    data-testid="pending-payments-table"
+                                >
                                     <thead>
                                         <tr className="border-b text-muted-foreground">
-                                            <th className="pb-2 pr-4 w-8" />
-                                            <th className="pb-2 pr-4 font-medium">ID</th>
-                                            <th className="pb-2 pr-4 font-medium">Cliente</th>
-                                            <th className="pb-2 pr-4 font-medium">Monto</th>
-                                            <th className="pb-2 pr-4 font-medium">Referencia</th>
-                                            <th className="pb-2 pr-4 font-medium">Método</th>
-                                            <th className="pb-2 pr-4 font-medium">Creado</th>
+                                            <th className="w-8 pr-4 pb-2" />
+                                            <th className="pr-4 pb-2 font-medium">
+                                                ID
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Cliente
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Monto
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Referencia
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Método
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Creado
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {payments.data.map((payment) => {
-                                            const expanded = expandedIds.has(payment.id);
+                                            const expanded = expandedIds.has(
+                                                payment.id,
+                                            );
+
                                             return (
-                                                <tr key={payment.id} className="border-b last:border-0">
+                                                <tr
+                                                    key={payment.id}
+                                                    className="border-b last:border-0"
+                                                >
                                                     <td className="py-3 pr-4">
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
                                                             className="h-6 w-6"
-                                                            onClick={() => toggleExpand(payment.id)}
+                                                            onClick={() =>
+                                                                toggleExpand(
+                                                                    payment.id,
+                                                                )
+                                                            }
                                                             data-testid={`expand-${payment.id}`}
                                                         >
                                                             {expanded ? (
@@ -330,16 +458,24 @@ export default function PendingPayments({
                                                         {payment.tenant.name}
                                                     </td>
                                                     <td className="py-3 pr-4">
-                                                        {formatPrice(payment.amount_cents)}
+                                                        {formatPrice(
+                                                            payment.amount_cents,
+                                                        )}
                                                     </td>
                                                     <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
-                                                        {payment.transaction_id ?? '—'}
+                                                        {payment.transaction_id ??
+                                                            '—'}
                                                     </td>
                                                     <td className="py-3 pr-4 text-xs text-muted-foreground">
-                                                        {payment.payment_method === 'pago_movil' ? 'Pago Móvil' : 'Transferencia'}
+                                                        {payment.payment_method ===
+                                                        'pago_movil'
+                                                            ? 'Pago Móvil'
+                                                            : 'Transferencia'}
                                                     </td>
                                                     <td className="py-3 pr-4 text-xs text-muted-foreground">
-                                                        {formatDateTime(payment.created_at)}
+                                                        {formatDateTime(
+                                                            payment.created_at,
+                                                        )}
                                                     </td>
                                                 </tr>
                                             );
@@ -349,9 +485,16 @@ export default function PendingPayments({
 
                                 {/* Expanded detail rows */}
                                 {payments.data.map((payment) => {
-                                    if (!expandedIds.has(payment.id)) return null;
+                                    if (!expandedIds.has(payment.id)) {
+                                        return null;
+                                    }
+
                                     return (
-                                        <div key={`detail-${payment.id}`} className="border-b px-4 py-4" data-testid={`detail-${payment.id}`}>
+                                        <div
+                                            key={`detail-${payment.id}`}
+                                            className="border-b px-4 py-4"
+                                            data-testid={`detail-${payment.id}`}
+                                        >
                                             <PaymentDetailsCard
                                                 payment={{
                                                     ...payment,
@@ -385,7 +528,9 @@ export default function PendingPayments({
                                             <ChevronRight className="h-4 w-4" />
                                         ) : (
                                             <span
-                                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                                dangerouslySetInnerHTML={{
+                                                    __html: link.label,
+                                                }}
                                             />
                                         )}
                                     </span>
@@ -406,7 +551,9 @@ export default function PendingPayments({
                                     )}
                                 >
                                     <span
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
                                     />
                                 </Link>
                             );

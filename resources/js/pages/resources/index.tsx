@@ -1,12 +1,15 @@
 import { Link } from '@inertiajs/react';
-import { CircleCheck, Download, FileText, Lock, Package, Sparkles } from 'lucide-react';
-import { useState } from 'react';
-import { formatPrice } from '@/lib/utils';
 import {
-    BuyResourceDialog
-    
-} from '@/components/resources/buy-resource-dialog';
-import type {BuyResource} from '@/components/resources/buy-resource-dialog';
+    CircleCheck,
+    Download,
+    FileText,
+    Lock,
+    Package,
+    Sparkles,
+} from 'lucide-react';
+import { useState } from 'react';
+import { BuyResourceDialog } from '@/components/resources/buy-resource-dialog';
+import type { BuyResource } from '@/components/resources/buy-resource-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,6 +20,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { formatPrice } from '@/lib/utils';
 import { download, show } from '@/routes/resources';
 import type { Resource } from '@/types';
 
@@ -41,9 +45,8 @@ export default function ResourcesIndex({
 }: {
     resources: Resource[];
 }) {
-    const [selectedResource, setSelectedResource] = useState<BuyResource | null>(
-        null,
-    );
+    const [selectedResource, setSelectedResource] =
+        useState<BuyResource | null>(null);
 
     return (
         <div className="space-y-6 p-6">
@@ -114,7 +117,8 @@ export default function ResourcesIndex({
                                             <CircleCheck className="mr-1 h-3 w-3" />
                                             Incluido en tu plan
                                         </Badge>
-                                    ) : (resource.has_plans_assigned || resource.is_premium) ? (
+                                    ) : resource.has_plans_assigned ||
+                                      resource.is_premium ? (
                                         <Badge
                                             variant="secondary"
                                             data-testid={`resource-buy-separate-badge-${resource.slug}`}
@@ -131,17 +135,29 @@ export default function ResourcesIndex({
                                         </Badge>
                                     )}
                                 </div>
-                                {!resource.is_included_in_plan && !resource.has_explicit_entitlement && (resource.included_in_plan_names?.length ?? 0) > 0 && (
-                                    <div className="mt-2">
-                                        <Badge
-                                            variant="outline"
-                                            className="text-xs text-muted-foreground"
-                                            data-testid={`resource-other-plans-badge-${resource.slug}`}
-                                        >
-                                            Incluido en plan{resource.included_in_plan_names!.length > 1 ? 'es' : ''}: {resource.included_in_plan_names!.join(', ')}
-                                        </Badge>
-                                    </div>
-                                )}
+                                {!resource.is_included_in_plan &&
+                                    !resource.has_explicit_entitlement &&
+                                    (resource.included_in_plan_names?.length ??
+                                        0) > 0 && (
+                                        <div className="mt-2">
+                                            <Badge
+                                                variant="outline"
+                                                className="text-xs text-muted-foreground"
+                                                data-testid={`resource-other-plans-badge-${resource.slug}`}
+                                            >
+                                                Incluido en plan
+                                                {resource
+                                                    .included_in_plan_names!
+                                                    .length > 1
+                                                    ? 'es'
+                                                    : ''}
+                                                :{' '}
+                                                {resource.included_in_plan_names!.join(
+                                                    ', ',
+                                                )}
+                                            </Badge>
+                                        </div>
+                                    )}
                                 {resource.description && (
                                     <CardDescription className="line-clamp-3">
                                         {resource.description}
@@ -174,7 +190,9 @@ export default function ResourcesIndex({
                                             data-testid={`resource-download-btn-${resource.slug}`}
                                         >
                                             <a
-                                                href={download(resource.slug).url}
+                                                href={
+                                                    download(resource.slug).url
+                                                }
                                                 rel="nofollow"
                                             >
                                                 <Download className="h-4 w-4" />
@@ -182,7 +200,9 @@ export default function ResourcesIndex({
                                             </a>
                                         </Button>
                                     </>
-                                ) : (resource.has_plans_assigned || resource.is_premium) && resource.price_cents === 0 ? (
+                                ) : (resource.has_plans_assigned ||
+                                      resource.is_premium) &&
+                                  resource.price_cents === 0 ? (
                                     <Button
                                         asChild
                                         variant="secondary"
@@ -191,7 +211,8 @@ export default function ResourcesIndex({
                                     >
                                         <Link href="/billing/change-plan">
                                             <Sparkles className="h-4 w-4" />
-                                            {resource.included_in_plan_names?.[0]
+                                            {resource
+                                                .included_in_plan_names?.[0]
                                                 ? `Disponible en ${resource.included_in_plan_names[0]}`
                                                 : 'Ver planes disponibles'}
                                         </Link>

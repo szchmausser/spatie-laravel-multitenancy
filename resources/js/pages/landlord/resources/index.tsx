@@ -1,7 +1,15 @@
 import { router, Link } from '@inertiajs/react';
-import { FileText, Pencil, Plus, Power, Search, Sparkles, ShoppingCart, Users, Globe } from 'lucide-react';
+import {
+    FileText,
+    Pencil,
+    Plus,
+    Power,
+    Search,
+    ShoppingCart,
+    Users,
+    Globe,
+} from 'lucide-react';
 import { useState } from 'react';
-import { formatPrice } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,8 +29,9 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { create, destroy, edit, index } from '@/routes/landlord/resources';
-import type {BreadcrumbItem, Resource} from '@/types';
+import { formatPrice } from '@/lib/utils';
+import { create, destroy, edit } from '@/routes/landlord/resources';
+import type { BreadcrumbItem, Resource } from '@/types';
 
 /**
  * Semantic badge for a resource's purchase model.
@@ -37,7 +46,13 @@ import type {BreadcrumbItem, Resource} from '@/types';
  * | true       | none       | Solo comprable        |
  * | true       | assigned   | Comprable y por plan   |
  */
-function AccessBadge({ isPremium, hasPlans }: { isPremium: boolean; hasPlans: boolean }) {
+function AccessBadge({
+    isPremium,
+    hasPlans,
+}: {
+    isPremium: boolean;
+    hasPlans: boolean;
+}) {
     if (isPremium) {
         return (
             <Badge variant="default" data-testid={`resource-premium-badge`}>
@@ -126,10 +141,13 @@ export default function ResourcesIndex({
             {/* Reference table: resource state semantics */}
             <Card className="mb-6">
                 <CardHeader>
-                    <CardTitle className="text-base">Resource access semantics</CardTitle>
+                    <CardTitle className="text-base">
+                        Resource access semantics
+                    </CardTitle>
                     <CardDescription>
-                        <code>is_premium = true</code> means the resource is purchasable individually.
-                        Plans grant access explicitly — there is no plan hierarchy.
+                        <code>is_premium = true</code> means the resource is
+                        purchasable individually. Plans grant access explicitly
+                        — there is no plan hierarchy.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -137,24 +155,36 @@ export default function ResourcesIndex({
                         <thead>
                             <tr className="border-b text-left text-muted-foreground">
                                 <th className="pb-2 font-medium">is_premium</th>
-                                <th className="pb-2 font-medium">Has plan(s)</th>
+                                <th className="pb-2 font-medium">
+                                    Has plan(s)
+                                </th>
                                 <th className="pb-2 font-medium">Meaning</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr className="border-b">
-                                <td className="py-2 font-mono text-xs">false</td>
-                                <td className="py-2 font-mono text-xs">false</td>
+                                <td className="py-2 font-mono text-xs">
+                                    false
+                                </td>
+                                <td className="py-2 font-mono text-xs">
+                                    false
+                                </td>
                                 <td className="py-2">Gratis para todos</td>
                             </tr>
                             <tr className="border-b">
-                                <td className="py-2 font-mono text-xs">false</td>
+                                <td className="py-2 font-mono text-xs">
+                                    false
+                                </td>
                                 <td className="py-2 font-mono text-xs">true</td>
-                                <td className="py-2">Solo por plan (no comprable)</td>
+                                <td className="py-2">
+                                    Solo por plan (no comprable)
+                                </td>
                             </tr>
                             <tr className="border-b">
                                 <td className="py-2 font-mono text-xs">true</td>
-                                <td className="py-2 font-mono text-xs">false</td>
+                                <td className="py-2 font-mono text-xs">
+                                    false
+                                </td>
                                 <td className="py-2">Solo comprable</td>
                             </tr>
                             <tr>
@@ -203,7 +233,10 @@ export default function ResourcesIndex({
                                             </span>
                                             <AccessBadge
                                                 isPremium={resource.is_premium}
-                                                hasPlans={resource.has_plans_assigned ?? false}
+                                                hasPlans={
+                                                    resource.has_plans_assigned ??
+                                                    false
+                                                }
                                             />
                                             {resource.is_active ? (
                                                 <Badge
@@ -222,17 +255,20 @@ export default function ResourcesIndex({
                                             )}
                                         </div>
                                         {resource.included_in_plan_names &&
-                                            resource.included_in_plan_names.length > 0 && (
+                                            resource.included_in_plan_names
+                                                .length > 0 && (
                                                 <div className="mt-1 flex flex-wrap gap-1">
-                                                    {resource.included_in_plan_names.map((name) => (
-                                                        <Badge
-                                                            key={name}
-                                                            variant="outline"
-                                                            className="text-xs"
-                                                        >
-                                                            {name}
-                                                        </Badge>
-                                                    ))}
+                                                    {resource.included_in_plan_names.map(
+                                                        (name) => (
+                                                            <Badge
+                                                                key={name}
+                                                                variant="outline"
+                                                                className="text-xs"
+                                                            >
+                                                                {name}
+                                                            </Badge>
+                                                        ),
+                                                    )}
                                                 </div>
                                             )}
                                         <p className="text-sm text-muted-foreground">

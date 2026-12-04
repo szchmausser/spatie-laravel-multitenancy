@@ -1,13 +1,9 @@
 import { Form } from '@inertiajs/react';
-import { Camera, Trash2, User } from 'lucide-react';
-import { useRef  } from 'react';
-import type {FormEvent} from 'react';
+import { Camera, Trash2 } from 'lucide-react';
+import { useRef } from 'react';
+import type { FormEvent } from 'react';
 import AvatarController from '@/actions/App/Http/Controllers/Settings/AvatarController';
-import {
-    Avatar,
-    AvatarFallback,
-    AvatarImage,
-} from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 
 type AvatarUploadProps = {
@@ -15,7 +11,10 @@ type AvatarUploadProps = {
     userName: string;
 };
 
-export default function AvatarUpload({ currentUrl, userName }: AvatarUploadProps) {
+export default function AvatarUpload({
+    currentUrl,
+    userName,
+}: AvatarUploadProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const initials = userName
@@ -32,7 +31,9 @@ export default function AvatarUpload({ currentUrl, userName }: AvatarUploadProps
                     {currentUrl ? (
                         <AvatarImage src={currentUrl} alt={userName} />
                     ) : null}
-                    <AvatarFallback className="text-lg">{initials}</AvatarFallback>
+                    <AvatarFallback className="text-lg">
+                        {initials}
+                    </AvatarFallback>
                 </Avatar>
 
                 <Form
@@ -41,7 +42,7 @@ export default function AvatarUpload({ currentUrl, userName }: AvatarUploadProps
                         preserveScroll: true,
                     }}
                     encType="multipart/form-data"
-                    className="absolute -bottom-1 -right-1"
+                    className="absolute -right-1 -bottom-1"
                 >
                     {({ processing }) => (
                         <>

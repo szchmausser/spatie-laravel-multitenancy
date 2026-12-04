@@ -1,9 +1,9 @@
 import { Form, Link } from '@inertiajs/react';
 import { X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { PlanForm } from '@/components/landlord/plan-form';
+import { Button } from '@/components/ui/button';
 import { index, store } from '@/routes/landlord/plans';
-import type {BreadcrumbItem, Resource} from '@/types';
+import type { BreadcrumbItem, Resource } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },

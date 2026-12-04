@@ -23,9 +23,11 @@ function getNotificationIcon(type: string) {
     if (type.includes('ExpiringWarning')) {
         return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
     }
+
     if (type.includes('Expired')) {
         return <Clock className="h-5 w-5 text-red-500" />;
     }
+
     return <Info className="h-5 w-5 text-blue-500" />;
 }
 
@@ -37,7 +39,7 @@ export function NotificationRow({ notification }: Props) {
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'X-XSRF-TOKEN': decodeURIComponent(
-                        document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? ''
+                        document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
                     ),
                 },
             });
@@ -51,7 +53,7 @@ export function NotificationRow({ notification }: Props) {
     return (
         <button
             type="button"
-            className={`flex items-center gap-3 border-b px-4 py-3 text-left transition-colors w-full ${
+            className={`flex w-full items-center gap-3 border-b px-4 py-3 text-left transition-colors ${
                 notification.data.url ? 'cursor-pointer hover:bg-accent' : ''
             } ${!notification.read_at ? 'bg-muted/30' : ''}`}
             onClick={handleClick}
@@ -59,7 +61,7 @@ export function NotificationRow({ notification }: Props) {
             <div className="mt-0.5 shrink-0">
                 {getNotificationIcon(notification.type)}
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 flex-1">
                 <p className="text-sm">{notification.data.message}</p>
                 {notification.data.days_remaining !== undefined && (
                     <p className="text-xs text-muted-foreground">
@@ -67,12 +69,12 @@ export function NotificationRow({ notification }: Props) {
                     </p>
                 )}
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex shrink-0 items-center gap-2">
                 {!notification.read_at && (
                     <div className="h-2 w-2 rounded-full bg-blue-500" />
                 )}
                 {notification.data.url && (
-                    <span className="text-xs font-medium text-primary whitespace-nowrap">
+                    <span className="text-xs font-medium whitespace-nowrap text-primary">
                         Ver orden →
                     </span>
                 )}

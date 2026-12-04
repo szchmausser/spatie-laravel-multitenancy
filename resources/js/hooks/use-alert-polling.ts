@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 
-const DEFAULT_POLL_INTERVAL_MS = 30_000;
-
 type AlertCounts = {
     newCount: number;
     unreadCount: number;
@@ -34,25 +32,26 @@ export function useAlertPolling(
     });
     const intervalMs = (intervalSeconds || 30) * 1000;
 
-    const fetchCounts = async () => {
-        try {
-            const res = await fetch('/admin/alerts/count');
-            const data = await res.json();
-            setCounts({
-                newCount: data.new_count,
-                unreadCount: data.unread_count,
-            });
-        } catch {
-            // Silently ignore — stale count is better than a broken page
-        }
-    };
-
     // Fetch + poll. Dependencies include the initial prop values so that
     // whenever Inertia hands us fresh shared props (e.g. after a page
     // visit) we re-fetch immediately and restart the cadence.
     useEffect(() => {
+        const fetchCounts = async () => {
+            try {
+                const res = await fetch('/admin/alerts/count');
+                const data = await res.json();
+                setCounts({
+                    newCount: data.new_count,
+                    unreadCount: data.unread_count,
+                });
+            } catch {
+                // Silently ignore — stale count is better than a broken page
+            }
+        };
+
         fetchCounts();
         const interval = setInterval(fetchCounts, intervalMs);
+
         return () => clearInterval(interval);
     }, [initialNewCount, initialUnreadCount, intervalMs]);
 

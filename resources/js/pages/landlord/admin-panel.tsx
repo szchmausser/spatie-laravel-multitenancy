@@ -14,20 +14,20 @@ import {
     Users,
     Wallet,
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import {
     Card,
     CardDescription,
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { usePaymentNotificationPolling } from '@/hooks/use-payment-notification-polling';
 import { useAlertPolling } from '@/hooks/use-alert-polling';
+import { usePaymentNotificationPolling } from '@/hooks/use-payment-notification-polling';
+import { create as notificationsIndex } from '@/routes/landlord/notifications';
 import { index as plansIndex } from '@/routes/landlord/plans';
 import { index as resourcesIndex } from '@/routes/landlord/resources';
 import { index as subscriptionsIndex } from '@/routes/landlord/subscriptions';
 import { index as tenantsIndex } from '@/routes/landlord/tenants';
-import { create as notificationsIndex } from '@/routes/landlord/notifications';
 import type { Auth, BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Panel', href: '/admin' }];
@@ -37,8 +37,13 @@ type Props = {
     unread_payment_notifications_count: number;
 };
 
-export default function AdminPanel({ unread_payment_notifications_count }: Props) {
-    const { auth, polling_interval_seconds } = usePage<{ auth: Auth; polling_interval_seconds: number }>().props;
+export default function AdminPanel({
+    unread_payment_notifications_count,
+}: Props) {
+    const { auth, polling_interval_seconds } = usePage<{
+        auth: Auth;
+        polling_interval_seconds: number;
+    }>().props;
     const { newCount: newAlerts, unreadCount: unreadAlerts } = useAlertPolling(
         auth.unread_system_alerts_count ?? 0,
         auth.unread_unread_system_alerts_count ?? 0,
@@ -109,7 +114,8 @@ export default function AdminPanel({ unread_payment_notifications_count }: Props
                 },
                 {
                     title: 'Cuentas Bancarias',
-                    description: 'Cuentas receptoras PagoMóvil y Transferencia.',
+                    description:
+                        'Cuentas receptoras PagoMóvil y Transferencia.',
                     href: '/admin/payment-configs',
                     icon: CreditCard,
                     testId: 'admin-card-payment-configs',
@@ -121,21 +127,23 @@ export default function AdminPanel({ unread_payment_notifications_count }: Props
             items: [
                 {
                     title: 'Notificaciones Bancarias',
-                    description: pendingCount > 0
-                        ? `${pendingCount} sin procesar`
-                        : 'SMS de pago entrantes de los bancos.',
+                    description:
+                        pendingCount > 0
+                            ? `${pendingCount} sin procesar`
+                            : 'SMS de pago entrantes de los bancos.',
                     href: '/admin/payment-notifications',
                     icon: Banknote,
                     testId: 'admin-card-payment-notifications',
-                    badge: pendingCount > 0 ? (
-                        <Badge
-                            variant="default"
-                            className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-[10px] font-medium"
-                            data-testid="admin-card-payment-notifications-badge"
-                        >
-                            {pendingCount > 99 ? '99+' : pendingCount}
-                        </Badge>
-                    ) : undefined,
+                    badge:
+                        pendingCount > 0 ? (
+                            <Badge
+                                variant="default"
+                                className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-[10px] font-medium"
+                                data-testid="admin-card-payment-notifications-badge"
+                            >
+                                {pendingCount > 99 ? '99+' : pendingCount}
+                            </Badge>
+                        ) : undefined,
                 },
                 {
                     title: 'Conciliación',
@@ -179,11 +187,12 @@ export default function AdminPanel({ unread_payment_notifications_count }: Props
                 },
                 {
                     title: 'Alertas',
-                    description: newAlerts > 0
-                        ? `${newAlerts} nuevas`
-                        : unreadAlerts > 0
-                            ? `${unreadAlerts} sin leer`
-                            : 'Fallas y advertencias críticas.',
+                    description:
+                        newAlerts > 0
+                            ? `${newAlerts} nuevas`
+                            : unreadAlerts > 0
+                              ? `${unreadAlerts} sin leer`
+                              : 'Fallas y advertencias críticas.',
                     href: '/admin/alerts',
                     icon: Bell,
                     testId: 'admin-card-alerts',
@@ -204,7 +213,9 @@ export default function AdminPanel({ unread_payment_notifications_count }: Props
                                     className="ml-auto h-5 min-w-5 rounded-full border-amber-300 bg-amber-50 px-1.5 text-[10px] font-medium text-amber-700"
                                     data-testid="admin-card-alerts-unread-badge"
                                 >
-                                    {unreadAlerts > 99 ? '99+' : `${unreadAlerts}⚠`}
+                                    {unreadAlerts > 99
+                                        ? '99+'
+                                        : `${unreadAlerts}⚠`}
                                 </Badge>
                             )}
                         </>
@@ -225,7 +236,7 @@ export default function AdminPanel({ unread_payment_notifications_count }: Props
                 <div className="grid gap-4 xl:grid-cols-2">
                     {groups.map((group) => (
                         <div key={group.label} className="space-y-2">
-                            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                            <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                                 {group.label}
                             </h2>
                             <div className="grid gap-2 sm:grid-cols-2">
@@ -251,7 +262,8 @@ export default function AdminPanel({ unread_payment_notifications_count }: Props
                                                         <CardTitle className="text-sm">
                                                             {title}
                                                         </CardTitle>
-                                                        {badge !== undefined && badge}
+                                                        {badge !== undefined &&
+                                                            badge}
                                                     </div>
                                                     <CardDescription className="text-xs">
                                                         {description}

@@ -1,6 +1,13 @@
 import { Link } from '@inertiajs/react';
-import { ArrowLeft, Receipt, Building, Package, Calendar, Clock, CheckCircle2, XCircle } from 'lucide-react';
-import { formatPrice, formatDateTime, formatDate } from '@/lib/utils';
+import {
+    ArrowLeft,
+    Building,
+    Package,
+    Calendar,
+    Clock,
+    CheckCircle2,
+    XCircle,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,10 +18,11 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { statusVariant } from '@/lib/subscription-utils';
+import { formatPrice, formatDateTime, formatDate } from '@/lib/utils';
 import { index as subscriptionsIndex } from '@/routes/landlord/subscriptions';
 import { show as tenantShow } from '@/routes/landlord/tenants';
-import { statusVariant } from '@/lib/subscription-utils';
-import type {BreadcrumbItem, Subscription} from '@/types';
+import type { BreadcrumbItem, Subscription } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
@@ -22,16 +30,22 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Details', href: '#' },
 ];
 
-export default function SubscriptionShow({ subscription }: { subscription: Subscription }) {
+export default function SubscriptionShow({
+    subscription,
+}: {
+    subscription: Subscription;
+}) {
     const features = Object.entries(subscription.plan?.features ?? {})
         .filter(([, enabled]) => enabled)
         .map(([key]) => key);
 
     return (
         <div className="p-6">
-            <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-bold">Subscription #{subscription.id}</h1>
-                <div className="flex gap-2 shrink-0">
+            <div className="mb-6 flex items-center justify-between">
+                <h1 className="text-2xl font-bold">
+                    Subscription #{subscription.id}
+                </h1>
+                <div className="flex shrink-0 gap-2">
                     <Button variant="outline" asChild>
                         <Link href={subscriptionsIndex().url}>
                             <ArrowLeft className="h-4 w-4" />
@@ -108,7 +122,10 @@ export default function SubscriptionShow({ subscription }: { subscription: Subsc
                                 <div className="flex items-center gap-2">
                                     <Building className="h-4 w-4 text-muted-foreground" />
                                     <a
-                                        href={tenantShow(subscription.tenant.id).url}
+                                        href={
+                                            tenantShow(subscription.tenant.id)
+                                                .url
+                                        }
                                         className="font-medium hover:underline"
                                         data-testid="subscription-tenant-link"
                                     >
@@ -116,7 +133,8 @@ export default function SubscriptionShow({ subscription }: { subscription: Subsc
                                     </a>
                                 </div>
                                 <p className="text-sm text-muted-foreground">
-                                    {subscription.tenant.domain} · {subscription.tenant.database}
+                                    {subscription.tenant.domain} ·{' '}
+                                    {subscription.tenant.database}
                                 </p>
                             </div>
                         )}
@@ -141,22 +159,25 @@ export default function SubscriptionShow({ subscription }: { subscription: Subsc
                                     >
                                         {subscription.plan.name}
                                     </span>
-                                    <Badge variant="outline">{subscription.plan.slug}</Badge>
+                                    <Badge variant="outline">
+                                        {subscription.plan.slug}
+                                    </Badge>
                                 </div>
                                 <p className="text-sm text-muted-foreground">
-                                    {formatPrice(subscription.plan.price_cents)}/mo
+                                    {formatPrice(subscription.plan.price_cents)}
+                                    /mo
                                 </p>
                                 {subscription.plan.description && (
-                                    <p className="text-sm text-muted-foreground max-w-2xl">
+                                    <p className="max-w-2xl text-sm text-muted-foreground">
                                         {subscription.plan.description}
                                     </p>
                                 )}
                                 <div className="pt-2">
-                                    <Label className="text-xs uppercase tracking-wide text-muted-foreground">
+                                    <Label className="text-xs tracking-wide text-muted-foreground uppercase">
                                         Features enabled
                                     </Label>
                                     {features.length === 0 ? (
-                                        <p className="text-sm text-muted-foreground mt-1">
+                                        <p className="mt-1 text-sm text-muted-foreground">
                                             No features enabled.
                                         </p>
                                     ) : (

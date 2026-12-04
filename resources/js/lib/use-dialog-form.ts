@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
-import { useEffect, useCallback, type FormEvent } from 'react';
+import { useEffect, useCallback } from 'react';
+import type { FormEvent } from 'react';
 
 type DialogFormProps = {
     url: string;
@@ -18,7 +19,7 @@ type DialogFormProps = {
  * - setOpen helper
  * - handleSubmit with event.preventDefault()
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 export function useDialogForm<T extends Record<string, any>>(
     { url, controlledOpen, onOpenChange, onSuccess }: DialogFormProps,
     initialData: T,
@@ -26,8 +27,15 @@ export function useDialogForm<T extends Record<string, any>>(
     const isControlled = controlledOpen !== undefined;
     const open = isControlled ? Boolean(controlledOpen) : false;
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data, setData, post, processing, reset, wasSuccessful, clearErrors } = useForm<T & Record<string, any>>(initialData);
+    const {
+        data,
+        setData,
+        post,
+        processing,
+        reset,
+        wasSuccessful,
+        clearErrors,
+    } = useForm<T & Record<string, any>>(initialData);
 
     const setOpen = useCallback(
         (next: boolean) => {

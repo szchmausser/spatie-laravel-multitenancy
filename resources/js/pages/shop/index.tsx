@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { formatPrice } from '@/lib/utils';
-import type { Plan, Resource, Subscription } from '@/types';
+import type { Plan, Resource } from '@/types';
 
 type ShopProps = {
     currentPlan: Plan | null;
@@ -32,8 +32,13 @@ type ShopProps = {
     resources: Resource[];
 };
 
-export default function ShopIndex({ currentPlan, plans, resources }: ShopProps) {
-    const [selectedResource, setSelectedResource] = useState<BuyResource | null>(null);
+export default function ShopIndex({
+    currentPlan,
+    plans,
+    resources,
+}: ShopProps) {
+    const [selectedResource, setSelectedResource] =
+        useState<BuyResource | null>(null);
 
     return (
         <>
@@ -65,7 +70,9 @@ export default function ShopIndex({ currentPlan, plans, resources }: ShopProps) 
 
                 {/* Section 1: Plans */}
                 <div>
-                    <h2 className="text-sm font-medium text-muted-foreground">Planes</h2>
+                    <h2 className="text-sm font-medium text-muted-foreground">
+                        Planes
+                    </h2>
                 </div>
 
                 {plans.length === 0 ? (
@@ -119,7 +126,10 @@ export default function ShopIndex({ currentPlan, plans, resources }: ShopProps) 
                                                 </Badge>
                                             ) : (
                                                 <Badge variant="outline">
-                                                    {formatPrice(plan.price_cents)} / month
+                                                    {formatPrice(
+                                                        plan.price_cents,
+                                                    )}{' '}
+                                                    / month
                                                 </Badge>
                                             )}
                                         </div>
@@ -143,7 +153,8 @@ export default function ShopIndex({ currentPlan, plans, resources }: ShopProps) 
                                                             .replace(/-/g, ' ')
                                                             .replace(
                                                                 /\b\w/g,
-                                                                (c) => c.toUpperCase(),
+                                                                (c) =>
+                                                                    c.toUpperCase(),
                                                             )}
                                                     </span>
                                                 ))}
@@ -167,7 +178,9 @@ export default function ShopIndex({ currentPlan, plans, resources }: ShopProps) 
                                                 data-testid={`shop-plan-action-btn-${plan.slug}`}
                                             >
                                                 <Link href="/billing/change-plan">
-                                                    {currentPlan ? 'Cambiar' : 'Suscribirse'}
+                                                    {currentPlan
+                                                        ? 'Cambiar'
+                                                        : 'Suscribirse'}
                                                 </Link>
                                             </Button>
                                         )}
@@ -182,7 +195,9 @@ export default function ShopIndex({ currentPlan, plans, resources }: ShopProps) 
 
                 {/* Section 2: Resources */}
                 <div>
-                    <h2 className="text-sm font-medium text-muted-foreground">Recursos</h2>
+                    <h2 className="text-sm font-medium text-muted-foreground">
+                        Recursos
+                    </h2>
                 </div>
 
                 {resources.length === 0 ? (
@@ -215,7 +230,10 @@ export default function ShopIndex({ currentPlan, plans, resources }: ShopProps) 
                                             {resource.name}
                                         </CardTitle>
                                         <div className="flex flex-wrap items-start gap-1">
-                                            {(resource.has_plans_assigned || resource.is_premium) && !resource.is_included_in_plan && !resource.has_entitlement ? (
+                                            {(resource.has_plans_assigned ||
+                                                resource.is_premium) &&
+                                            !resource.is_included_in_plan &&
+                                            !resource.has_entitlement ? (
                                                 <Badge
                                                     variant="secondary"
                                                     data-testid={`shop-resource-buy-separate-badge-${resource.slug}`}
@@ -223,7 +241,12 @@ export default function ShopIndex({ currentPlan, plans, resources }: ShopProps) 
                                                     <Sparkles className="mr-1 h-3 w-3" />
                                                     Comprar por separado
                                                 </Badge>
-                                            ) : !(resource.has_plans_assigned || resource.is_premium) && !resource.is_included_in_plan && !resource.has_entitlement ? (
+                                            ) : !(
+                                                  resource.has_plans_assigned ||
+                                                  resource.is_premium
+                                              ) &&
+                                              !resource.is_included_in_plan &&
+                                              !resource.has_entitlement ? (
                                                 <Badge
                                                     variant="outline"
                                                     data-testid={`shop-resource-free-badge-${resource.slug}`}
@@ -240,42 +263,61 @@ export default function ShopIndex({ currentPlan, plans, resources }: ShopProps) 
                                                     Adquirido
                                                 </Badge>
                                             )}
-                                            {!resource.has_entitlement && resource.is_included_in_plan && (
-                                                <Badge
-                                                    variant="secondary"
-                                                    className="bg-green-100 text-green-700 hover:bg-green-100"
-                                                    data-testid={`shop-resource-plan-badge-${resource.slug}`}
-                                                >
-                                                    <CircleCheck className="mr-1 h-3 w-3" />
-                                                    Incluido en tu plan
-                                                </Badge>
-                                            )}
+                                            {!resource.has_entitlement &&
+                                                resource.is_included_in_plan && (
+                                                    <Badge
+                                                        variant="secondary"
+                                                        className="bg-green-100 text-green-700 hover:bg-green-100"
+                                                        data-testid={`shop-resource-plan-badge-${resource.slug}`}
+                                                    >
+                                                        <CircleCheck className="mr-1 h-3 w-3" />
+                                                        Incluido en tu plan
+                                                    </Badge>
+                                                )}
                                         </div>
                                     </div>
-                                    {!resource.is_included_in_plan && !resource.has_entitlement && (resource.included_in_plan_names?.length ?? 0) > 0 && (
-                                        <div className="mt-2">
-                                            <Badge
-                                                variant="outline"
-                                                className="text-xs text-muted-foreground"
-                                                data-testid={`shop-resource-other-plans-badge-${resource.slug}`}
-                                            >
-                                                Incluido en plan{resource.included_in_plan_names!.length > 1 ? 'es' : ''}: {resource.included_in_plan_names!.join(', ')}
-                                            </Badge>
-                                        </div>
-                                    )}
+                                    {!resource.is_included_in_plan &&
+                                        !resource.has_entitlement &&
+                                        (resource.included_in_plan_names
+                                            ?.length ?? 0) > 0 && (
+                                            <div className="mt-2">
+                                                <Badge
+                                                    variant="outline"
+                                                    className="text-xs text-muted-foreground"
+                                                    data-testid={`shop-resource-other-plans-badge-${resource.slug}`}
+                                                >
+                                                    Incluido en plan
+                                                    {resource
+                                                        .included_in_plan_names!
+                                                        .length > 1
+                                                        ? 'es'
+                                                        : ''}
+                                                    :{' '}
+                                                    {resource.included_in_plan_names!.join(
+                                                        ', ',
+                                                    )}
+                                                </Badge>
+                                            </div>
+                                        )}
                                 </CardHeader>
                                 <CardContent className="flex-1 space-y-1 text-xs text-muted-foreground">
-                                    <p data-testid={`shop-resource-size-${resource.slug}`}>
-                                        {resource.formatted_file_size} · {resource.mime_type}
+                                    <p
+                                        data-testid={`shop-resource-size-${resource.slug}`}
+                                    >
+                                        {resource.formatted_file_size} ·{' '}
+                                        {resource.mime_type}
                                     </p>
-                                    {resource.is_premium && resource.price_cents > 0 && (
-                                        <p
-                                            data-testid={`shop-resource-price-${resource.slug}`}
-                                            className="font-medium text-foreground"
-                                        >
-                                            {formatPrice(resource.price_cents)}
-                                        </p>
-                                    )}
+                                    {resource.is_premium &&
+                                        resource.price_cents > 0 && (
+                                            <p
+                                                data-testid={`shop-resource-price-${resource.slug}`}
+                                                className="font-medium text-foreground"
+                                            >
+                                                {formatPrice(
+                                                    resource.price_cents,
+                                                )}
+                                            </p>
+                                        )}
                                 </CardContent>
                                 <CardFooter>
                                     {resource.can_download ? (
@@ -284,23 +326,32 @@ export default function ShopIndex({ currentPlan, plans, resources }: ShopProps) 
                                             className="w-full"
                                             data-testid={`shop-resource-download-btn-${resource.slug}`}
                                         >
-                                            <a href={`/resources/${resource.slug}/download`} rel="nofollow">
+                                            <a
+                                                href={`/resources/${resource.slug}/download`}
+                                                rel="nofollow"
+                                            >
                                                 <Download className="h-4 w-4" />
                                                 Download
                                             </a>
                                         </Button>
-                                    ) : (resource.has_plans_assigned || resource.is_premium) && resource.price_cents > 0 ? (
+                                    ) : (resource.has_plans_assigned ||
+                                          resource.is_premium) &&
+                                      resource.price_cents > 0 ? (
                                         <Button
                                             type="button"
                                             variant="secondary"
                                             className="w-full"
-                                            onClick={() => setSelectedResource(resource)}
+                                            onClick={() =>
+                                                setSelectedResource(resource)
+                                            }
                                             data-testid={`shop-resource-buy-btn-${resource.slug}`}
                                         >
                                             <ShoppingBag className="h-4 w-4" />
                                             Comprar
                                         </Button>
-                                    ) : (resource.has_plans_assigned || resource.is_premium) && resource.price_cents === 0 ? (
+                                    ) : (resource.has_plans_assigned ||
+                                          resource.is_premium) &&
+                                      resource.price_cents === 0 ? (
                                         <Button
                                             asChild
                                             variant="secondary"
@@ -309,7 +360,8 @@ export default function ShopIndex({ currentPlan, plans, resources }: ShopProps) 
                                         >
                                             <a href="#shop-plans">
                                                 <Sparkles className="h-4 w-4" />
-                                                {resource.included_in_plan_names?.[0]
+                                                {resource
+                                                    .included_in_plan_names?.[0]
                                                     ? `Disponible en ${resource.included_in_plan_names[0]}`
                                                     : 'Ver planes disponibles'}
                                             </a>

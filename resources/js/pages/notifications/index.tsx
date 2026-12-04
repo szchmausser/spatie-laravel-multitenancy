@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import { Bell, Check, CheckCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDateTime } from '@/lib/utils';
@@ -36,7 +36,7 @@ function NotificationItem({ notification }: { notification: Notification }) {
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
                 'X-XSRF-TOKEN': decodeURIComponent(
-                    document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? ''
+                    document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '',
                 ),
             },
         }).then(() => {
@@ -52,13 +52,13 @@ function NotificationItem({ notification }: { notification: Notification }) {
 
     return (
         <div
-            className={`w-full flex items-center gap-4 border-b px-6 py-4 last:border-b-0 transition-colors ${
+            className={`flex w-full items-center gap-4 border-b px-6 py-4 transition-colors last:border-b-0 ${
                 notification.data.url ? 'hover:bg-accent' : ''
             } ${!notification.read_at ? 'bg-muted/30' : ''}`}
         >
             <button
                 type="button"
-                className="flex-1 text-left flex items-center gap-4 min-w-0"
+                className="flex min-w-0 flex-1 items-center gap-4 text-left"
                 onClick={handleClick}
                 disabled={!notification.data.url}
             >
@@ -71,9 +71,11 @@ function NotificationItem({ notification }: { notification: Notification }) {
                         <div className="h-2.5 w-2.5 rounded-full bg-blue-500" />
                     )}
                 </div>
-                <div className="flex-1 min-w-0">
+                <div className="min-w-0 flex-1">
                     {notification.data.title && (
-                        <p className="text-sm font-semibold">{notification.data.title}</p>
+                        <p className="text-sm font-semibold">
+                            {notification.data.title}
+                        </p>
                     )}
                     <p className="text-sm">{notification.data.message}</p>
                     {notification.data.days_remaining !== undefined && (
@@ -86,7 +88,7 @@ function NotificationItem({ notification }: { notification: Notification }) {
                     </p>
                 </div>
             </button>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex shrink-0 items-center gap-2">
                 {!notification.read_at && (
                     <Button
                         variant="ghost"
@@ -99,7 +101,7 @@ function NotificationItem({ notification }: { notification: Notification }) {
                     </Button>
                 )}
                 {notification.data.url && (
-                    <span className="text-xs font-medium text-primary whitespace-nowrap">
+                    <span className="text-xs font-medium whitespace-nowrap text-primary">
                         Ver orden →
                     </span>
                 )}
@@ -110,9 +112,13 @@ function NotificationItem({ notification }: { notification: Notification }) {
 
 export default function NotificationsPage({ unread, read }: Props) {
     const handleMarkAllRead = () => {
-        router.put('/notifications/read-all', {}, {
-            preserveScroll: true,
-        });
+        router.put(
+            '/notifications/read-all',
+            {},
+            {
+                preserveScroll: true,
+            },
+        );
     };
 
     const hasNotifications = unread.length > 0 || read.length > 0;
@@ -132,7 +138,11 @@ export default function NotificationsPage({ unread, read }: Props) {
                         </p>
                     </div>
                     {unread.length > 0 && (
-                        <Button variant="outline" size="sm" onClick={handleMarkAllRead}>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleMarkAllRead}
+                        >
                             <CheckCheck className="mr-2 h-4 w-4" />
                             Marcar todo como leído
                         </Button>
@@ -142,7 +152,9 @@ export default function NotificationsPage({ unread, read }: Props) {
                 {!hasNotifications ? (
                     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16">
                         <Bell className="mb-4 h-12 w-12 text-muted-foreground/50" />
-                        <h3 className="text-lg font-medium">Sin notificaciones</h3>
+                        <h3 className="text-lg font-medium">
+                            Sin notificaciones
+                        </h3>
                         <p className="text-sm text-muted-foreground">
                             No tienes notificaciones por el momento.
                         </p>
@@ -151,7 +163,7 @@ export default function NotificationsPage({ unread, read }: Props) {
                     <>
                         {unread.length > 0 && (
                             <div>
-                                <h2 className="mb-2 text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                                <h2 className="mb-2 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                                     No leídas
                                 </h2>
                                 <div className="rounded-lg border">
@@ -167,7 +179,7 @@ export default function NotificationsPage({ unread, read }: Props) {
 
                         {read.length > 0 && (
                             <div>
-                                <h2 className="mb-2 text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                                <h2 className="mb-2 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                                     Leídas
                                 </h2>
                                 <div className="rounded-lg border">

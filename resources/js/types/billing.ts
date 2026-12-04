@@ -15,8 +15,10 @@
  * slug.
  */
 
-// Re-export Plan from the canonical models type.
-export type { Plan, Subscription } from './models';
+// Re-export Plan and Subscription from the canonical models type.
+import type { Plan, Subscription } from './models';
+
+export type { Plan, Subscription };
 
 /**
  * A single subscription history entry for the tenant-facing history page.
@@ -52,7 +54,7 @@ export type PaginatedHistory = {
 };
 
 export type ChangePlanPageProps = {
-    plans: import('./models').Plan[];
-    currentPlan: import('./models').Plan | null;
-    subscription: import('./models').Subscription | null;
+    plans: Plan[];
+    currentPlan: Plan | null;
+    subscription: Subscription | null;
 };

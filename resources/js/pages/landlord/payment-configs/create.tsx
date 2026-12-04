@@ -39,7 +39,9 @@ export default function PaymentConfigCreate() {
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold">Nueva Cuenta Bancaria</h1>
+                        <h1 className="text-2xl font-bold">
+                            Nueva Cuenta Bancaria
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
                             Registrar una nueva cuenta receptora para pagos
                         </p>
@@ -52,36 +54,42 @@ export default function PaymentConfigCreate() {
                     </Button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-8 max-w-2xl">
+                <form onSubmit={handleSubmit} className="max-w-2xl space-y-8">
                     {/* Type selector */}
                     <div className="space-y-3">
                         <Label>Tipo de Cuenta</Label>
                         <div className="flex gap-4">
-                            <label className="flex items-center gap-2 cursor-pointer">
+                            <label className="flex cursor-pointer items-center gap-2">
                                 <input
                                     type="radio"
                                     name="type"
                                     value="pago_movil"
                                     checked={data.type === 'pago_movil'}
-                                    onChange={() => setData('type', 'pago_movil')}
+                                    onChange={() =>
+                                        setData('type', 'pago_movil')
+                                    }
                                     className="accent-primary"
                                 />
                                 <span>PagoMóvil</span>
                             </label>
-                            <label className="flex items-center gap-2 cursor-pointer">
+                            <label className="flex cursor-pointer items-center gap-2">
                                 <input
                                     type="radio"
                                     name="type"
                                     value="bank_transfer"
                                     checked={data.type === 'bank_transfer'}
-                                    onChange={() => setData('type', 'bank_transfer')}
+                                    onChange={() =>
+                                        setData('type', 'bank_transfer')
+                                    }
                                     className="accent-primary"
                                 />
                                 <span>Transferencia Bancaria</span>
                             </label>
                         </div>
                         {errors.type && (
-                            <p className="text-sm text-destructive">{errors.type}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.type}
+                            </p>
                         )}
                     </div>
 
@@ -96,7 +104,9 @@ export default function PaymentConfigCreate() {
                             placeholder="Ej: Banesco Pagomóvil"
                         />
                         {errors.label && (
-                            <p className="text-sm text-destructive">{errors.label}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.label}
+                            </p>
                         )}
                     </div>
 
@@ -107,11 +117,15 @@ export default function PaymentConfigCreate() {
                             id="bank_name"
                             data-testid="input-bank-name"
                             value={data.bank_name}
-                            onChange={(e) => setData('bank_name', e.target.value)}
+                            onChange={(e) =>
+                                setData('bank_name', e.target.value)
+                            }
                             placeholder="Ej: Banesco"
                         />
                         {errors.bank_name && (
-                            <p className="text-sm text-destructive">{errors.bank_name}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.bank_name}
+                            </p>
                         )}
                     </div>
 
@@ -124,13 +138,19 @@ export default function PaymentConfigCreate() {
                             id="account_number"
                             data-testid="input-account-number"
                             value={data.account_number}
-                            onChange={(e) => setData('account_number', e.target.value)}
+                            onChange={(e) =>
+                                setData('account_number', e.target.value)
+                            }
                             placeholder={
-                                isPagoMovil ? 'Ej: 0412-1234567' : 'Ej: 0105-012345-67890'
+                                isPagoMovil
+                                    ? 'Ej: 0412-1234567'
+                                    : 'Ej: 0105-012345-67890'
                             }
                         />
                         {errors.account_number && (
-                            <p className="text-sm text-destructive">{errors.account_number}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.account_number}
+                            </p>
                         )}
                     </div>
 
@@ -141,11 +161,15 @@ export default function PaymentConfigCreate() {
                             id="account_holder"
                             data-testid="input-account-holder"
                             value={data.account_holder}
-                            onChange={(e) => setData('account_holder', e.target.value)}
+                            onChange={(e) =>
+                                setData('account_holder', e.target.value)
+                            }
                             placeholder="Nombre o razón social"
                         />
                         {errors.account_holder && (
-                            <p className="text-sm text-destructive">{errors.account_holder}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.account_holder}
+                            </p>
                         )}
                     </div>
 
@@ -156,12 +180,16 @@ export default function PaymentConfigCreate() {
                             id="holder_id"
                             data-testid="input-holder-id"
                             value={data.holder_id}
-                            onChange={(e) => setData('holder_id', e.target.value)}
+                            onChange={(e) =>
+                                setData('holder_id', e.target.value)
+                            }
                             placeholder="Ej: J-12345678-9"
                             maxLength={20}
                         />
                         {errors.holder_id && (
-                            <p className="text-sm text-destructive">{errors.holder_id}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.holder_id}
+                            </p>
                         )}
                     </div>
 

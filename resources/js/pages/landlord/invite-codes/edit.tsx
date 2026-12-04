@@ -3,8 +3,8 @@ import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { BreadcrumbItem } from '@/types/navigation';
 import type { DeviceInviteCode } from '@/types/models';
+import type { BreadcrumbItem } from '@/types/navigation';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
@@ -12,11 +12,22 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Editar Código', href: '#' },
 ];
 
+function computeExpiresDays(expiresAt: string | null): string {
+    if (!expiresAt) {
+        return '0';
+    }
+
+    return String(
+        Math.round(
+            (new Date(expiresAt).getTime() - Date.now()) /
+                (1000 * 60 * 60 * 24),
+        ),
+    );
+}
+
 export default function InviteCodeEdit({ code }: { code: DeviceInviteCode }) {
     const { data, setData, put, processing, errors } = useForm({
-        expires_days: code.expires_at
-            ? String(Math.round((new Date(code.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
-            : '0',
+        expires_days: computeExpiresDays(code.expires_at),
     });
 
     function handleSubmit(e: React.FormEvent) {
@@ -31,9 +42,14 @@ export default function InviteCodeEdit({ code }: { code: DeviceInviteCode }) {
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold">Editar Código de Invitación</h1>
+                        <h1 className="text-2xl font-bold">
+                            Editar Código de Invitación
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Código: <span className="font-mono font-semibold">{code.code}</span>
+                            Código:{' '}
+                            <span className="font-mono font-semibold">
+                                {code.code}
+                            </span>
                         </p>
                     </div>
                     <Button variant="outline" asChild>
@@ -44,23 +60,30 @@ export default function InviteCodeEdit({ code }: { code: DeviceInviteCode }) {
                     </Button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-8 max-w-2xl">
+                <form onSubmit={handleSubmit} className="max-w-2xl space-y-8">
                     {/* Expiration */}
                     <div className="space-y-2">
-                        <Label htmlFor="expires_days">Expiración (días desde ahora)</Label>
+                        <Label htmlFor="expires_days">
+                            Expiración (días desde ahora)
+                        </Label>
                         <Input
                             id="expires_days"
                             type="number"
                             min={0}
                             max={365}
                             value={data.expires_days}
-                            onChange={(e) => setData('expires_days', e.target.value)}
+                            onChange={(e) =>
+                                setData('expires_days', e.target.value)
+                            }
                         />
                         <p className="text-xs text-muted-foreground">
-                            Usá 0 para que el código no expire. Si ya está expirado, cambiar esto lo reactiva.
+                            Usá 0 para que el código no expire. Si ya está
+                            expirado, cambiar esto lo reactiva.
                         </p>
                         {errors.expires_days && (
-                            <p className="text-sm text-destructive">{errors.expires_days}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.expires_days}
+                            </p>
                         )}
                     </div>
 

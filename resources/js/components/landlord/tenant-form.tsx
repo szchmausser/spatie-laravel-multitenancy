@@ -32,15 +32,33 @@ export function TenantForm({
 }: TenantFormProps) {
     return (
         <div className="p-6">
-            <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-bold w-[200px] truncate">
+            <div className="mb-6 flex items-center justify-between">
+                <h1 className="w-[200px] truncate text-2xl font-bold">
                     {mode === 'create' ? 'Create Tenant' : 'Edit Tenant'}
                 </h1>
-                <div className="flex gap-2 shrink-0">
+                <div className="flex shrink-0 gap-2">
                     {onCancel}
-                    <Button type="submit" disabled={processing} data-testid={mode === 'create' ? 'submit-tenant-btn' : 'edit-tenant-submit-btn'}>
-                        {mode === 'create' ? <Plus className="h-4 w-4" /> : <Save className="h-4 w-4" />}
-                        {mode === 'create' ? (processing ? 'Creating...' : 'Create Tenant') : (processing ? 'Saving...' : 'Save')}
+                    <Button
+                        type="submit"
+                        disabled={processing}
+                        data-testid={
+                            mode === 'create'
+                                ? 'submit-tenant-btn'
+                                : 'edit-tenant-submit-btn'
+                        }
+                    >
+                        {mode === 'create' ? (
+                            <Plus className="h-4 w-4" />
+                        ) : (
+                            <Save className="h-4 w-4" />
+                        )}
+                        {mode === 'create'
+                            ? processing
+                                ? 'Creating...'
+                                : 'Create Tenant'
+                            : processing
+                              ? 'Saving...'
+                              : 'Save'}
                     </Button>
                 </div>
             </div>
@@ -55,42 +73,61 @@ export function TenantForm({
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="grid gap-2">
-                        <Label htmlFor="name" className="flex items-center gap-2">
+                        <Label
+                            htmlFor="name"
+                            className="flex items-center gap-2"
+                        >
                             <Building className="h-4 w-4" />
                             Name
                         </Label>
                         <Input
                             id="name"
                             name="name"
-                            data-testid={mode === 'create' ? 'input-name' : 'edit-input-name'}
+                            data-testid={
+                                mode === 'create'
+                                    ? 'input-name'
+                                    : 'edit-input-name'
+                            }
                             defaultValue={defaults?.name}
-                            placeholder={mode === 'create' ? 'Acme Corp' : undefined}
+                            placeholder={
+                                mode === 'create' ? 'Acme Corp' : undefined
+                            }
                         />
                         <InputError message={errors.name} />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="domain" className="flex items-center gap-2">
+                        <Label
+                            htmlFor="domain"
+                            className="flex items-center gap-2"
+                        >
                             <Globe className="h-4 w-4" />
                             Domain
                         </Label>
                         <Input
                             id="domain"
                             name="domain"
-                            data-testid={mode === 'create' ? 'input-domain' : undefined}
+                            data-testid={
+                                mode === 'create' ? 'input-domain' : undefined
+                            }
                             defaultValue={defaults?.domain}
                             placeholder="tenant1.example.com"
                         />
                         <InputError message={errors.domain} />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="database" className="flex items-center gap-2">
+                        <Label
+                            htmlFor="database"
+                            className="flex items-center gap-2"
+                        >
                             <Database className="h-4 w-4" />
                             Database
                         </Label>
                         <Input
                             id="database"
                             name="database"
-                            data-testid={mode === 'create' ? 'input-database' : undefined}
+                            data-testid={
+                                mode === 'create' ? 'input-database' : undefined
+                            }
                             defaultValue={defaults?.database}
                             placeholder="tenant1_database"
                         />

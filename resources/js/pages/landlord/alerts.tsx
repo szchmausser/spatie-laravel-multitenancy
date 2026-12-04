@@ -14,8 +14,8 @@ import {
 } from '@/components/ui/select';
 import { useAlertPolling } from '@/hooks/use-alert-polling';
 import { cn, formatDateTime } from '@/lib/utils';
-import type { Auth } from '@/types/auth';
 import type { BreadcrumbItem } from '@/types';
+import type { Auth } from '@/types/auth';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
@@ -59,10 +59,7 @@ interface AlertPageProps {
     };
 }
 
-const SEVERITY_CONFIG: Record<
-    string,
-    { label: string; class: string }
-> = {
+const SEVERITY_CONFIG: Record<string, { label: string; class: string }> = {
     critical: { label: 'Critical', class: 'bg-red-500 hover:bg-red-600' },
     warning: { label: 'Warning', class: 'bg-yellow-500 hover:bg-yellow-600' },
     info: { label: 'Info', class: 'bg-blue-500 hover:bg-blue-600' },
@@ -74,17 +71,34 @@ function timeAgo(dateStr: string): string {
     const diffMs = now.getTime() - date.getTime();
     const diffMin = Math.floor(diffMs / 60000);
 
-    if (diffMin < 1) return 'hace un momento';
-    if (diffMin < 60) return `hace ${diffMin} min`;
+    if (diffMin < 1) {
+        return 'hace un momento';
+    }
+
+    if (diffMin < 60) {
+        return `hace ${diffMin} min`;
+    }
+
     const diffHours = Math.floor(diffMin / 60);
-    if (diffHours < 24) return `hace ${diffHours}h`;
+
+    if (diffHours < 24) {
+        return `hace ${diffHours}h`;
+    }
+
     const diffDays = Math.floor(diffHours / 24);
-    if (diffDays < 7) return `hace ${diffDays}d`;
+
+    if (diffDays < 7) {
+        return `hace ${diffDays}d`;
+    }
+
     return formatDateTime(dateStr);
 }
 
 export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
-    const { auth, polling_interval_seconds } = usePage<{ auth: Auth; polling_interval_seconds: number }>().props;
+    const { auth, polling_interval_seconds } = usePage<{
+        auth: Auth;
+        polling_interval_seconds: number;
+    }>().props;
     const { newCount, unreadCount } = useAlertPolling(
         auth.unread_system_alerts_count ?? 0,
         auth.unread_unread_system_alerts_count ?? 0,
@@ -98,10 +112,21 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
     function applyFilters() {
         const params: Record<string, string> = {};
 
-        if (severity) params.severity = severity;
-        if (readFilter) params.read = readFilter;
-        if (from) params.from = from;
-        if (to) params.to = to;
+        if (severity) {
+            params.severity = severity;
+        }
+
+        if (readFilter) {
+            params.read = readFilter;
+        }
+
+        if (from) {
+            params.from = from;
+        }
+
+        if (to) {
+            params.to = to;
+        }
 
         router.get('/admin/alerts', params, {
             preserveState: true,
@@ -116,10 +141,12 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
     }
 
     function getSeverityConfig(severity: string) {
-        return SEVERITY_CONFIG[severity] ?? {
-            label: severity,
-            class: 'bg-gray-500 hover:bg-gray-600',
-        };
+        return (
+            SEVERITY_CONFIG[severity] ?? {
+                label: severity,
+                class: 'bg-gray-500 hover:bg-gray-600',
+            }
+        );
     }
 
     const isEmpty = alerts.data.length === 0;
@@ -134,7 +161,12 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                         <Badge variant="destructive">{newCount} nuevas</Badge>
                     )}
                     {unreadCount > 0 && (
-                        <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-700">{unreadCount} sin leer</Badge>
+                        <Badge
+                            variant="outline"
+                            className="border-amber-300 bg-amber-50 text-amber-700"
+                        >
+                            {unreadCount} sin leer
+                        </Badge>
                     )}
                 </div>
                 <p className="text-sm text-muted-foreground">
@@ -250,9 +282,7 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                                 />
                             </div>
 
-                            <Button onClick={applyFilters}>
-                                Filtrar
-                            </Button>
+                            <Button onClick={applyFilters}>Filtrar</Button>
                         </div>
                     </CardContent>
                 </Card>
@@ -292,8 +322,7 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                                         alert.data.severity,
                                     );
                                     const title =
-                                        alert.data.title ??
-                                        alert.data.type;
+                                        alert.data.title ?? alert.data.type;
 
                                     return (
                                         <div
@@ -314,8 +343,7 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                                                     <span className="font-medium">
                                                         {title}
                                                     </span>
-                                                    {alert.read_at ===
-                                                        null && (
+                                                    {alert.read_at === null && (
                                                         <span className="h-2 w-2 rounded-full bg-blue-500" />
                                                     )}
                                                 </div>

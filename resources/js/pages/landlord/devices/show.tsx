@@ -3,13 +3,7 @@ import { Copy, Check, Pencil } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import type { BreadcrumbItem } from '@/types/navigation';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { DeviceShowPageProps, DeviceHeartbeat } from '@/types/models';
 
 type Props = DeviceShowPageProps & {
@@ -19,7 +13,9 @@ type Props = DeviceShowPageProps & {
 const OFFLINE_THRESHOLD_MINUTES = 15;
 
 function isOnline(lastHeartbeatAt: string | null): boolean {
-    if (!lastHeartbeatAt) return false;
+    if (!lastHeartbeatAt) {
+        return false;
+    }
 
     const heartbeat = new Date(lastHeartbeatAt).getTime();
     const now = Date.now();
@@ -28,24 +24,13 @@ function isOnline(lastHeartbeatAt: string | null): boolean {
     return diffMinutes <= OFFLINE_THRESHOLD_MINUTES;
 }
 
-function formatDateTime(dateStr: string | null): string {
-    if (!dateStr) return '-';
-
-    const date = new Date(dateStr);
-    return date.toLocaleString('es-VE', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone: 'America/Caracas',
-    });
-}
-
 function formatDateLong(dateStr: string | null): string {
-    if (!dateStr) return '-';
+    if (!dateStr) {
+        return '-';
+    }
 
     const date = new Date(dateStr);
+
     return date.toLocaleString('es-VE', {
         day: '2-digit',
         month: 'long',
@@ -57,9 +42,12 @@ function formatDateLong(dateStr: string | null): string {
 }
 
 function BatteryIndicator({ level }: { level: number | null }) {
-    if (level === null) return <span className="text-muted-foreground">-</span>;
+    if (level === null) {
+        return <span className="text-muted-foreground">-</span>;
+    }
 
     let color: string;
+
     if (level > 50) {
         color = 'bg-green-500';
     } else if (level >= 20) {
@@ -99,7 +87,7 @@ function TokenDisplay({ token }: { token: string }) {
             <button
                 type="button"
                 onClick={handleCopy}
-                className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
                 title="Copiar token"
             >
                 {copied ? (
@@ -127,15 +115,17 @@ function GapRow({ minutes }: { minutes: number }) {
 
 function HeartbeatRow({ hb }: { hb: DeviceHeartbeat }) {
     return (
-        <tr className="hover:bg-muted/40 border-b">
-            <td className="px-6 py-3 text-xs tabular-nums whitespace-nowrap">
+        <tr className="border-b hover:bg-muted/40">
+            <td className="px-6 py-3 text-xs whitespace-nowrap tabular-nums">
                 {formatDateLong(hb.created_at)}
             </td>
             <td className="px-6 py-3">
                 <BatteryIndicator level={hb.battery_level} />
             </td>
             <td className="px-6 py-3 text-xs tabular-nums">
-                {hb.pending_count !== null ? hb.pending_count : (
+                {hb.pending_count !== null ? (
+                    hb.pending_count
+                ) : (
                     <span className="text-muted-foreground">-</span>
                 )}
             </td>
@@ -150,12 +140,6 @@ export default function DeviceShow({ device, heartbeats }: Props) {
     const { flash } = usePage<Props>().props;
     const lastHb = device.last_heartbeat_at;
     const online = isOnline(lastHb);
-
-    const breadcrumbs: BreadcrumbItem[] = [
-        { title: 'Admin', href: '/admin' },
-        { title: 'Dispositivos', href: '/admin/devices' },
-        { title: device.name, href: `/admin/devices/${device.id}` },
-    ];
 
     return (
         <>
@@ -180,11 +164,20 @@ export default function DeviceShow({ device, heartbeats }: Props) {
                     <div>
                         <h1 className="text-2xl font-bold">{device.name}</h1>
                         <nav className="mt-1 text-sm text-muted-foreground">
-                            <Link href="/admin" className="hover:underline">Admin</Link>
+                            <Link href="/admin" className="hover:underline">
+                                Admin
+                            </Link>
                             {' / '}
-                            <Link href="/admin/devices" className="hover:underline">Dispositivos</Link>
+                            <Link
+                                href="/admin/devices"
+                                className="hover:underline"
+                            >
+                                Dispositivos
+                            </Link>
                             {' / '}
-                            <span className="text-foreground">{device.name}</span>
+                            <span className="text-foreground">
+                                {device.name}
+                            </span>
                         </nav>
                     </div>
                     <Button asChild variant="outline">
@@ -198,59 +191,97 @@ export default function DeviceShow({ device, heartbeats }: Props) {
                 {/* Info Card */}
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-lg">Información del Dispositivo</CardTitle>
+                        <CardTitle className="text-lg">
+                            Información del Dispositivo
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
-                                <dt className="text-sm text-muted-foreground">Nombre</dt>
-                                <dd className="text-sm font-medium">{device.name}</dd>
+                                <dt className="text-sm text-muted-foreground">
+                                    Nombre
+                                </dt>
+                                <dd className="text-sm font-medium">
+                                    {device.name}
+                                </dd>
                             </div>
                             <div>
-                                <dt className="text-sm text-muted-foreground">Token</dt>
+                                <dt className="text-sm text-muted-foreground">
+                                    Token
+                                </dt>
                                 <dd className="text-sm">
                                     <TokenDisplay token={device.token} />
                                 </dd>
                             </div>
                             <div>
-                                <dt className="text-sm text-muted-foreground">Android ID</dt>
+                                <dt className="text-sm text-muted-foreground">
+                                    Android ID
+                                </dt>
                                 <dd className="font-mono text-xs text-muted-foreground">
                                     {device.android_device_id ?? '-'}
                                 </dd>
                             </div>
                             <div>
-                                <dt className="text-sm text-muted-foreground">IP Último Heartbeat</dt>
+                                <dt className="text-sm text-muted-foreground">
+                                    IP Último Heartbeat
+                                </dt>
                                 <dd className="font-mono text-xs text-muted-foreground">
                                     {device.last_heartbeat_ip ?? '-'}
                                 </dd>
                             </div>
                             <div>
-                                <dt className="text-sm text-muted-foreground">Estado</dt>
+                                <dt className="text-sm text-muted-foreground">
+                                    Estado
+                                </dt>
                                 <dd>
-                                    <Badge variant={online ? 'default' : 'secondary'}>
+                                    <Badge
+                                        variant={
+                                            online ? 'default' : 'secondary'
+                                        }
+                                    >
                                         {online ? 'Online' : 'Offline'}
                                     </Badge>
                                 </dd>
                             </div>
                             <div>
-                                <dt className="text-sm text-muted-foreground">Activo</dt>
+                                <dt className="text-sm text-muted-foreground">
+                                    Activo
+                                </dt>
                                 <dd>
-                                    <Badge variant={device.is_active ? 'default' : 'secondary'}>
-                                        {device.is_active ? 'Activo' : 'Inactivo'}
+                                    <Badge
+                                        variant={
+                                            device.is_active
+                                                ? 'default'
+                                                : 'secondary'
+                                        }
+                                    >
+                                        {device.is_active
+                                            ? 'Activo'
+                                            : 'Inactivo'}
                                     </Badge>
                                 </dd>
                             </div>
                             <div>
-                                <dt className="text-sm text-muted-foreground">Último Heartbeat</dt>
+                                <dt className="text-sm text-muted-foreground">
+                                    Último Heartbeat
+                                </dt>
                                 <dd className="text-sm">
-                                    {lastHb ? formatDateLong(lastHb) : (
-                                        <span className="text-muted-foreground">Nunca</span>
+                                    {lastHb ? (
+                                        formatDateLong(lastHb)
+                                    ) : (
+                                        <span className="text-muted-foreground">
+                                            Nunca
+                                        </span>
                                     )}
                                 </dd>
                             </div>
                             <div>
-                                <dt className="text-sm text-muted-foreground">Creado</dt>
-                                <dd className="text-sm">{formatDateLong(device.created_at)}</dd>
+                                <dt className="text-sm text-muted-foreground">
+                                    Creado
+                                </dt>
+                                <dd className="text-sm">
+                                    {formatDateLong(device.created_at)}
+                                </dd>
                             </div>
                         </dl>
                     </CardContent>
@@ -271,7 +302,8 @@ export default function DeviceShow({ device, heartbeats }: Props) {
                     <CardContent className="p-0">
                         {heartbeats.data.length === 0 ? (
                             <div className="px-6 py-8 text-center text-sm text-muted-foreground">
-                                No hay heartbeats registrados para este dispositivo.
+                                No hay heartbeats registrados para este
+                                dispositivo.
                             </div>
                         ) : (
                             <>
@@ -279,31 +311,56 @@ export default function DeviceShow({ device, heartbeats }: Props) {
                                     <table className="w-full text-sm">
                                         <thead>
                                             <tr className="border-b text-left text-muted-foreground">
-                                                <th className="px-6 py-3 font-medium">Fecha/Hora</th>
-                                                <th className="px-6 py-3 font-medium">Batería</th>
-                                                <th className="px-6 py-3 font-medium">Pendientes</th>
-                                                <th className="px-6 py-3 font-medium">IP</th>
+                                                <th className="px-6 py-3 font-medium">
+                                                    Fecha/Hora
+                                                </th>
+                                                <th className="px-6 py-3 font-medium">
+                                                    Batería
+                                                </th>
+                                                <th className="px-6 py-3 font-medium">
+                                                    Pendientes
+                                                </th>
+                                                <th className="px-6 py-3 font-medium">
+                                                    IP
+                                                </th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y">
-                                            {heartbeats.data.map((hb, index) => {
-                                                const prevHb = index > 0
-                                                    ? heartbeats.data[index - 1]
-                                                    : null;
-                                                const gapMinutes = prevHb
-                                                    ? (new Date(prevHb.created_at).getTime()
-                                                        - new Date(hb.created_at).getTime()) / 60000
-                                                    : 0;
+                                            {heartbeats.data.map(
+                                                (hb, index) => {
+                                                    const prevHb =
+                                                        index > 0
+                                                            ? heartbeats.data[
+                                                                  index - 1
+                                                              ]
+                                                            : null;
+                                                    const gapMinutes = prevHb
+                                                        ? (new Date(
+                                                              prevHb.created_at,
+                                                          ).getTime() -
+                                                              new Date(
+                                                                  hb.created_at,
+                                                              ).getTime()) /
+                                                          60000
+                                                        : 0;
 
-                                                return (
-                                                    <Fragment key={hb.id}>
-                                                        {gapMinutes > 15 && (
-                                                            <GapRow minutes={gapMinutes} />
-                                                        )}
-                                                        <HeartbeatRow hb={hb} />
-                                                    </Fragment>
-                                                );
-                                            })}
+                                                    return (
+                                                        <Fragment key={hb.id}>
+                                                            {gapMinutes >
+                                                                15 && (
+                                                                <GapRow
+                                                                    minutes={
+                                                                        gapMinutes
+                                                                    }
+                                                                />
+                                                            )}
+                                                            <HeartbeatRow
+                                                                hb={hb}
+                                                            />
+                                                        </Fragment>
+                                                    );
+                                                },
+                                            )}
                                         </tbody>
                                     </table>
                                 </div>
@@ -312,12 +369,15 @@ export default function DeviceShow({ device, heartbeats }: Props) {
                                 {heartbeats.last_page > 1 && (
                                     <div className="flex items-center justify-between border-t px-6 py-3">
                                         <p className="text-xs text-muted-foreground">
-                                            Página {heartbeats.current_page} de {heartbeats.last_page}
-                                            {' '}({heartbeats.total} registros)
+                                            Página {heartbeats.current_page} de{' '}
+                                            {heartbeats.last_page} (
+                                            {heartbeats.total} registros)
                                         </p>
                                         <div className="flex items-center gap-2">
                                             {heartbeats.links.map((link) => {
-                                                const key = link.url ? `page-${link.url}` : `label-${link.label}`;
+                                                const key = link.url
+                                                    ? `page-${link.url}`
+                                                    : `label-${link.label}`;
 
                                                 if (!link.url) {
                                                     return (
@@ -336,9 +396,9 @@ export default function DeviceShow({ device, heartbeats }: Props) {
                                                         key={key}
                                                         href={link.url}
                                                         preserveScroll
-                                                        className={`px-2 py-1 text-xs rounded border transition-colors ${
+                                                        className={`rounded border px-2 py-1 text-xs transition-colors ${
                                                             link.active
-                                                                ? 'bg-primary text-primary-foreground border-primary'
+                                                                ? 'border-primary bg-primary text-primary-foreground'
                                                                 : 'hover:bg-muted'
                                                         }`}
                                                         dangerouslySetInnerHTML={{

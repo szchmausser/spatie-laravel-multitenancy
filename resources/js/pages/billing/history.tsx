@@ -8,8 +8,6 @@ import {
     MessageSquare,
     RotateCcw,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
     FeatureChanges,
     PlanCard,
@@ -17,9 +15,11 @@ import {
     eventTypeIcon,
     eventTypeLabel,
 } from '@/components/billing/subscription-history-card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { formatDateTime, formatDate, formatPrice } from '@/lib/utils';
-import type { PaginatedHistory } from '@/types/billing';
 import type { BreadcrumbItem } from '@/types';
+import type { PaginatedHistory } from '@/types/billing';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Billing', href: '/billing/change-plan' },
@@ -40,25 +40,20 @@ interface Tenant {
  * for consistent rendering.
  */
 export default function BillingHistory({
-    tenant,
     history,
 }: {
     tenant: Tenant;
     history: PaginatedHistory;
 }) {
     const handlePageChange = (page: number) => {
-        router.get(
-            '/billing/history',
-            { page },
-            { preserveState: true },
-        );
+        router.get('/billing/history', { page }, { preserveState: true });
     };
 
     return (
         <>
             <Head title="Subscription History" />
             <div className="p-6">
-                <div className="flex justify-between items-center mb-6">
+                <div className="mb-6 flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-bold">
                             Subscription History
@@ -68,7 +63,7 @@ export default function BillingHistory({
                             sorted by date.
                         </p>
                     </div>
-                    <div className="flex gap-2 shrink-0">
+                    <div className="flex shrink-0 gap-2">
                         <Button variant="outline" asChild>
                             <Link href="/billing/change-plan">
                                 <ArrowLeft className="h-4 w-4" />
@@ -80,17 +75,14 @@ export default function BillingHistory({
 
                 {history.data.length === 0 ? (
                     <p
-                        className="text-muted-foreground text-sm"
+                        className="text-sm text-muted-foreground"
                         data-testid="empty-history"
                     >
                         No subscription history entries yet.
                     </p>
                 ) : (
                     <>
-                        <div
-                            className="space-y-4"
-                            data-testid="history-list"
-                        >
+                        <div className="space-y-4" data-testid="history-list">
                             {history.data.map((entry) => {
                                 const isPlanChange =
                                     entry.event_type === 'plan_changed';
@@ -102,7 +94,7 @@ export default function BillingHistory({
                                         data-testid={`history-entry-${entry.id}`}
                                     >
                                         {/* Header: event + date */}
-                                        <div className="flex items-center justify-between px-4 py-3 border-b bg-muted/30">
+                                        <div className="flex items-center justify-between border-b bg-muted/30 px-4 py-3">
                                             <div className="flex items-center gap-2">
                                                 {eventTypeIcon(
                                                     entry.event_type,
@@ -117,7 +109,7 @@ export default function BillingHistory({
                                                         entry.event_type,
                                                     )}
                                                 </Badge>
-                                                <span className="text-sm text-muted-foreground flex items-center gap-1">
+                                                <span className="flex items-center gap-1 text-sm text-muted-foreground">
                                                     <Calendar className="h-3 w-3" />
                                                     {formatDateTime(
                                                         entry.created_at,
@@ -129,7 +121,7 @@ export default function BillingHistory({
                                         {/* Body: plan cards */}
                                         <div className="p-4">
                                             {isPlanChange && (
-                                                <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-start">
+                                                <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[1fr_auto_1fr]">
                                                     <PlanCard
                                                         label="Previous Plan"
                                                         planName={
@@ -181,7 +173,7 @@ export default function BillingHistory({
 
                                             {entry.event_type ===
                                                 'subscription_expired' && (
-                                                <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-start">
+                                                <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[1fr_auto]">
                                                     <PlanCard
                                                         label="Previous Plan"
                                                         planName={
@@ -198,9 +190,8 @@ export default function BillingHistory({
                                                     <div className="flex items-center justify-center py-2">
                                                         <RotateCcw className="h-5 w-5 text-muted-foreground" />
                                                     </div>
-                                                    <div className="rounded-lg border border-dashed border-muted p-4 flex items-center justify-center text-sm text-muted-foreground">
-                                                        Reset to free
-                                                        plan
+                                                    <div className="flex items-center justify-center rounded-lg border border-dashed border-muted p-4 text-sm text-muted-foreground">
+                                                        Reset to free plan
                                                     </div>
                                                 </div>
                                             )}
@@ -220,18 +211,16 @@ export default function BillingHistory({
                                             )}
 
                                             {/* Footer: reason + billing + amount */}
-                                            <div className="mt-3 pt-3 border-t space-y-1">
+                                            <div className="mt-3 space-y-1 border-t pt-3">
                                                 {entry.reason && (
                                                     <div
-                                                        className="text-sm text-muted-foreground flex items-center gap-1"
+                                                        className="flex items-center gap-1 text-sm text-muted-foreground"
                                                         data-testid={`history-reason-${entry.id}`}
                                                     >
                                                         <MessageSquare className="h-3 w-3 shrink-0" />
                                                         <span className="italic">
                                                             &ldquo;
-                                                            {
-                                                                entry.reason
-                                                            }
+                                                            {entry.reason}
                                                             &rdquo;
                                                         </span>
                                                     </div>
@@ -242,8 +231,7 @@ export default function BillingHistory({
                                                             className="text-xs text-muted-foreground"
                                                             data-testid={`history-period-${entry.id}`}
                                                         >
-                                                            Billing
-                                                            period:{' '}
+                                                            Billing period:{' '}
                                                             {formatDate(
                                                                 entry.billing_period_start,
                                                             )}{' '}
@@ -253,10 +241,8 @@ export default function BillingHistory({
                                                             )}
                                                         </div>
                                                     )}
-                                                {entry.amount_cents !==
-                                                    null &&
-                                                    entry.amount_cents >
-                                                        0 && (
+                                                {entry.amount_cents !== null &&
+                                                    entry.amount_cents > 0 && (
                                                         <div
                                                             className="text-xs font-medium"
                                                             data-testid={`history-amount-${entry.id}`}
@@ -265,9 +251,7 @@ export default function BillingHistory({
                                                             {formatPrice(
                                                                 entry.amount_cents,
                                                             )}{' '}
-                                                            {
-                                                                entry.currency
-                                                            }
+                                                            {entry.currency}
                                                         </div>
                                                     )}
                                             </div>
@@ -278,23 +262,20 @@ export default function BillingHistory({
                         </div>
 
                         {history.last_page > 1 && (
-                            <div className="flex items-center justify-between mt-4 pt-4 border-t">
+                            <div className="mt-4 flex items-center justify-between border-t pt-4">
                                 <span className="text-sm text-muted-foreground">
                                     Page {history.current_page} of{' '}
-                                    {history.last_page} (
-                                    {history.total} entries)
+                                    {history.last_page} ({history.total}{' '}
+                                    entries)
                                 </span>
                                 <div className="flex gap-2">
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        disabled={
-                                            history.current_page <= 1
-                                        }
+                                        disabled={history.current_page <= 1}
                                         onClick={() =>
                                             handlePageChange(
-                                                history.current_page -
-                                                    1,
+                                                history.current_page - 1,
                                             )
                                         }
                                         data-testid="prev-page-btn"
@@ -310,8 +291,7 @@ export default function BillingHistory({
                                         }
                                         onClick={() =>
                                             handlePageChange(
-                                                history.current_page +
-                                                    1,
+                                                history.current_page + 1,
                                             )
                                         }
                                         data-testid="next-page-btn"

@@ -1,7 +1,6 @@
 import { Head, Link, router, usePoll } from '@inertiajs/react';
 import {
     Activity,
-    Banknote,
     BarChart3,
     CheckCircle2,
     ChevronDown,
@@ -10,10 +9,10 @@ import {
     ChevronUp,
     ListChecks,
     RefreshCw,
-    Search,
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { PaymentDetailsCard } from '@/components/payment-details-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,7 +25,6 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { cn, formatPrice, formatDateTime } from '@/lib/utils';
-import { PaymentDetailsCard } from '@/components/payment-details-card';
 import type { BreadcrumbItem } from '@/types';
 import type { MatchedPaymentItem } from '@/types/models';
 
@@ -37,10 +35,30 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const TABS = [
-    { key: 'kpis', label: 'Dashboard', icon: Activity, href: '/admin/reconciliation' },
-    { key: 'pending', label: 'Pendientes', icon: ListChecks, href: '/admin/reconciliation/pending' },
-    { key: 'matched', label: 'Matcheados', icon: CheckCircle2, href: '/admin/reconciliation/matched' },
-    { key: 'stats', label: 'Estadísticas', icon: BarChart3, href: '/admin/reconciliation/stats' },
+    {
+        key: 'kpis',
+        label: 'Dashboard',
+        icon: Activity,
+        href: '/admin/reconciliation',
+    },
+    {
+        key: 'pending',
+        label: 'Pendientes',
+        icon: ListChecks,
+        href: '/admin/reconciliation/pending',
+    },
+    {
+        key: 'matched',
+        label: 'Matcheados',
+        icon: CheckCircle2,
+        href: '/admin/reconciliation/matched',
+    },
+    {
+        key: 'stats',
+        label: 'Estadísticas',
+        icon: BarChart3,
+        href: '/admin/reconciliation/stats',
+    },
 ];
 
 const MATCH_STATUS_OPTIONS = [
@@ -75,7 +93,9 @@ export default function MatchedPayments({
     pollingInterval,
 }: MatchedPageProps) {
     const [search, setSearch] = useState(filters.search ?? '');
-    const [matchStatus, setMatchStatus] = useState(filters.match_status ?? 'all');
+    const [matchStatus, setMatchStatus] = useState(
+        filters.match_status ?? 'all',
+    );
     const [from, setFrom] = useState(filters.from ?? '');
     const [to, setTo] = useState(filters.to ?? '');
     const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
@@ -87,10 +107,21 @@ export default function MatchedPayments({
     function applyFilters() {
         const params: Record<string, string> = {};
 
-        if (search) params.search = search;
-        if (matchStatus && matchStatus !== 'all') params.match_status = matchStatus;
-        if (from) params.from = from;
-        if (to) params.to = to;
+        if (search) {
+            params.search = search;
+        }
+
+        if (matchStatus && matchStatus !== 'all') {
+            params.match_status = matchStatus;
+        }
+
+        if (from) {
+            params.from = from;
+        }
+
+        if (to) {
+            params.to = to;
+        }
 
         router.get('/admin/reconciliation/matched', params, {
             preserveState: true,
@@ -104,10 +135,14 @@ export default function MatchedPayments({
         setFrom('');
         setTo('');
 
-        router.get('/admin/reconciliation/matched', {}, {
-            preserveState: true,
-            preserveScroll: true,
-        });
+        router.get(
+            '/admin/reconciliation/matched',
+            {},
+            {
+                preserveState: true,
+                preserveScroll: true,
+            },
+        );
     }
 
     function handleKeyDown(e: React.KeyboardEvent) {
@@ -119,11 +154,13 @@ export default function MatchedPayments({
     function toggleExpand(id: number) {
         setExpandedIds((prev) => {
             const next = new Set(prev);
+
             if (next.has(id)) {
                 next.delete(id);
             } else {
                 next.add(id);
             }
+
             return next;
         });
     }
@@ -135,9 +172,12 @@ export default function MatchedPayments({
         <>
             <Head title="Pagos Matcheados" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                <h1 className="text-2xl font-bold">Dashboard de Conciliación</h1>
+                <h1 className="text-2xl font-bold">
+                    Dashboard de Conciliación
+                </h1>
                 <p className="text-sm text-muted-foreground">
-                    KPIs de conciliación, pagos pendientes, matcheados y estadísticas.
+                    KPIs de conciliación, pagos pendientes, matcheados y
+                    estadísticas.
                 </p>
 
                 {/* ───── Tab Navigation ───── */}
@@ -165,7 +205,8 @@ export default function MatchedPayments({
                     <div>
                         <h1 className="text-2xl font-bold">Pagos Matcheados</h1>
                         <p className="text-sm text-muted-foreground">
-                            Pagos conciliados — revisa coincidencias automáticas y manuales.
+                            Pagos conciliados — revisa coincidencias automáticas
+                            y manuales.
                         </p>
                     </div>
                     {pollingInterval > 0 && (
@@ -179,11 +220,13 @@ export default function MatchedPayments({
                 {/* Filters */}
                 <Card>
                     <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">Filtros</CardTitle>
+                        <CardTitle className="text-sm font-medium">
+                            Filtros
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="flex flex-wrap items-end gap-3">
-                            <div className="flex-1 min-w-[200px]">
+                            <div className="min-w-[200px] flex-1">
                                 <Input
                                     placeholder="Buscar por cliente o referencia..."
                                     value={search}
@@ -192,13 +235,19 @@ export default function MatchedPayments({
                                 />
                             </div>
                             <div className="w-[160px]">
-                                <Select value={matchStatus} onValueChange={setMatchStatus}>
+                                <Select
+                                    value={matchStatus}
+                                    onValueChange={setMatchStatus}
+                                >
                                     <SelectTrigger>
                                         <SelectValue placeholder="Estado" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {MATCH_STATUS_OPTIONS.map((opt) => (
-                                            <SelectItem key={opt.value} value={opt.value}>
+                                            <SelectItem
+                                                key={opt.value}
+                                                value={opt.value}
+                                            >
                                                 {opt.label}
                                             </SelectItem>
                                         ))}
@@ -206,15 +255,29 @@ export default function MatchedPayments({
                                 </Select>
                             </div>
                             <div className="w-[140px]">
-                                <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+                                <Input
+                                    type="date"
+                                    value={from}
+                                    onChange={(e) => setFrom(e.target.value)}
+                                />
                             </div>
                             <div className="w-[140px]">
-                                <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+                                <Input
+                                    type="date"
+                                    value={to}
+                                    onChange={(e) => setTo(e.target.value)}
+                                />
                             </div>
-                            <Button size="sm" onClick={applyFilters}>Filtrar</Button>
+                            <Button size="sm" onClick={applyFilters}>
+                                Filtrar
+                            </Button>
                             {hasActiveFilters && (
-                                <Button variant="ghost" size="sm" onClick={clearFilters}>
-                                    <X className="h-4 w-4 mr-1" /> Limpiar
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={clearFilters}
+                                >
+                                    <X className="mr-1 h-4 w-4" /> Limpiar
                                 </Button>
                             )}
                         </div>
@@ -238,29 +301,54 @@ export default function MatchedPayments({
                             </div>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table className="w-full text-left text-sm" data-testid="matched-payments-table">
+                                <table
+                                    className="w-full text-left text-sm"
+                                    data-testid="matched-payments-table"
+                                >
                                     <thead>
                                         <tr className="border-b text-muted-foreground">
-                                            <th className="pb-2 pr-4 w-8" />
-                                            <th className="pb-2 pr-4 font-medium">ID</th>
-                                            <th className="pb-2 pr-4 font-medium">Cliente</th>
-                                            <th className="pb-2 pr-4 font-medium">Monto</th>
-                                            <th className="pb-2 pr-4 font-medium">Tipo</th>
-                                            <th className="pb-2 pr-4 font-medium">Estado</th>
-                                            <th className="pb-2 pr-4 font-medium">Conciliado</th>
+                                            <th className="w-8 pr-4 pb-2" />
+                                            <th className="pr-4 pb-2 font-medium">
+                                                ID
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Cliente
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Monto
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Tipo
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Estado
+                                            </th>
+                                            <th className="pr-4 pb-2 font-medium">
+                                                Conciliado
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {payments.data.map((payment) => {
-                                            const expanded = expandedIds.has(payment.id);
+                                            const expanded = expandedIds.has(
+                                                payment.id,
+                                            );
+
                                             return (
-                                                <tr key={payment.id} className="border-b last:border-0">
+                                                <tr
+                                                    key={payment.id}
+                                                    className="border-b last:border-0"
+                                                >
                                                     <td className="py-3 pr-4">
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
                                                             className="h-6 w-6"
-                                                            onClick={() => toggleExpand(payment.id)}
+                                                            onClick={() =>
+                                                                toggleExpand(
+                                                                    payment.id,
+                                                                )
+                                                            }
                                                             data-testid={`expand-${payment.id}`}
                                                         >
                                                             {expanded ? (
@@ -277,25 +365,38 @@ export default function MatchedPayments({
                                                         {payment.tenant.name}
                                                     </td>
                                                     <td className="py-3 pr-4">
-                                                        {formatPrice(payment.amount_cents)}
+                                                        {formatPrice(
+                                                            payment.amount_cents,
+                                                        )}
                                                     </td>
                                                     <td className="py-3 pr-4">
                                                         <Badge
                                                             className={cn(
-                                                                payment.match_type === 'auto'
+                                                                payment.match_type ===
+                                                                    'auto'
                                                                     ? 'bg-green-100 text-green-800 hover:bg-green-200'
                                                                     : 'bg-blue-100 text-blue-800 hover:bg-blue-200',
                                                             )}
                                                         >
-                                                            {payment.match_type === 'auto' ? 'Automático' : 'Manual'}
+                                                            {payment.match_type ===
+                                                            'auto'
+                                                                ? 'Automático'
+                                                                : 'Manual'}
                                                         </Badge>
                                                     </td>
                                                     <td className="py-3 pr-4 text-xs text-muted-foreground capitalize">
-                                                        {payment.payment_match?.match_status ?? '—'}
+                                                        {payment.payment_match
+                                                            ?.match_status ??
+                                                            '—'}
                                                     </td>
                                                     <td className="py-3 pr-4 text-xs text-muted-foreground">
-                                                        {payment.payment_match?.matched_at
-                                                            ? formatDateTime(payment.payment_match.matched_at)
+                                                        {payment.payment_match
+                                                            ?.matched_at
+                                                            ? formatDateTime(
+                                                                  payment
+                                                                      .payment_match
+                                                                      .matched_at,
+                                                              )
                                                             : '—'}
                                                     </td>
                                                 </tr>
@@ -306,13 +407,24 @@ export default function MatchedPayments({
 
                                 {/* Expanded detail rows */}
                                 {payments.data.map((payment) => {
-                                    if (!expandedIds.has(payment.id)) return null;
+                                    if (!expandedIds.has(payment.id)) {
+                                        return null;
+                                    }
+
                                     return (
-                                        <div key={`detail-${payment.id}`} className="border-b px-4 py-4" data-testid={`detail-${payment.id}`}>
-                                        <PaymentDetailsCard
-                                            payment={payment as Parameters<typeof PaymentDetailsCard>[0]['payment']}
-                                            title={`Pago #${payment.id} — ${payment.tenant.name}`}
-                                        />
+                                        <div
+                                            key={`detail-${payment.id}`}
+                                            className="border-b px-4 py-4"
+                                            data-testid={`detail-${payment.id}`}
+                                        >
+                                            <PaymentDetailsCard
+                                                payment={
+                                                    payment as Parameters<
+                                                        typeof PaymentDetailsCard
+                                                    >[0]['payment']
+                                                }
+                                                title={`Pago #${payment.id} — ${payment.tenant.name}`}
+                                            />
                                         </div>
                                     );
                                 })}
@@ -339,7 +451,9 @@ export default function MatchedPayments({
                                             <ChevronRight className="h-4 w-4" />
                                         ) : (
                                             <span
-                                                dangerouslySetInnerHTML={{ __html: link.label }}
+                                                dangerouslySetInnerHTML={{
+                                                    __html: link.label,
+                                                }}
                                             />
                                         )}
                                     </span>
@@ -360,7 +474,9 @@ export default function MatchedPayments({
                                     )}
                                 >
                                     <span
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
                                     />
                                 </Link>
                             );

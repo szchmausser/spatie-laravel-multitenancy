@@ -1,7 +1,6 @@
 import { router, Link } from '@inertiajs/react';
 import { Plus, Pencil, Power, Package, Search } from 'lucide-react';
 import { useState } from 'react';
-import { formatPrice } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,8 +20,9 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { create, edit, index, update } from '@/routes/landlord/plans';
-import type {BreadcrumbItem, Plan} from '@/types';
+import { formatPrice } from '@/lib/utils';
+import { create, edit, update } from '@/routes/landlord/plans';
+import type { BreadcrumbItem, Plan } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
@@ -43,17 +43,17 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
 
     return (
         <div className="p-6">
-            <div className="flex justify-between items-center mb-6 gap-4">
+            <div className="mb-6 flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold">Plans</h1>
-                <div className="flex gap-2 shrink-0">
+                <div className="flex shrink-0 gap-2">
                     <div className="relative">
-                        <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Search className="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             data-testid="search-plans-input"
                             placeholder="Search plans..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="pl-8 w-[200px]"
+                            className="w-[200px] pl-8"
                         />
                     </div>
                     <Button asChild data-testid="create-plan-btn">
@@ -69,13 +69,13 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                 <CardHeader>
                     <CardTitle>Subscription plans</CardTitle>
                     <CardDescription>
-                        Manage the plans available to tenants. Each plan defines a
-                        set of features and a price.
+                        Manage the plans available to tenants. Each plan defines
+                        a set of features and a price.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     {filtered.length === 0 ? (
-                        <p className="text-muted-foreground text-sm">
+                        <p className="text-sm text-muted-foreground">
                             {plans.length === 0
                                 ? 'No plans yet. Create your first plan to start assigning subscriptions.'
                                 : 'No plans match your search.'}
@@ -85,7 +85,7 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                             {filtered.map((plan) => (
                                 <div
                                     key={plan.id}
-                                    className="py-4 flex justify-between items-center"
+                                    className="flex items-center justify-between py-4"
                                     data-testid={`plan-row-${plan.id}`}
                                 >
                                     <div className="space-y-1">
@@ -98,26 +98,44 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                                                 {plan.name}
                                             </span>
                                             <Badge
-                                                variant={plan.is_active ? 'default' : 'secondary'}
+                                                variant={
+                                                    plan.is_active
+                                                        ? 'default'
+                                                        : 'secondary'
+                                                }
                                                 data-testid={`plan-status-${plan.id}`}
                                             >
-                                                {plan.is_active ? 'Active' : 'Inactive'}
+                                                {plan.is_active
+                                                    ? 'Active'
+                                                    : 'Inactive'}
                                             </Badge>
                                         </div>
                                         <p className="text-sm text-muted-foreground">
-                                            {plan.slug} · {formatPrice(plan.price_cents)}/mo
-                                            {plan.resources_count !== undefined && (
-                                                <span> · {plan.resources_count} {plan.resources_count === 1 ? 'resource' : 'resources'}</span>
+                                            {plan.slug} ·{' '}
+                                            {formatPrice(plan.price_cents)}/mo
+                                            {plan.resources_count !==
+                                                undefined && (
+                                                <span>
+                                                    {' '}
+                                                    · {
+                                                        plan.resources_count
+                                                    }{' '}
+                                                    {plan.resources_count === 1
+                                                        ? 'resource'
+                                                        : 'resources'}
+                                                </span>
                                             )}
                                         </p>
                                         {plan.description && (
-                                            <p className="text-sm text-muted-foreground max-w-2xl">
+                                            <p className="max-w-2xl text-sm text-muted-foreground">
                                                 {plan.description}
                                             </p>
                                         )}
-                                        <div className="flex gap-1 flex-wrap pt-1">
+                                        <div className="flex flex-wrap gap-1 pt-1">
                                             {Object.entries(plan.features)
-                                                .filter(([, enabled]) => enabled)
+                                                .filter(
+                                                    ([, enabled]) => enabled,
+                                                )
                                                 .map(([feature]) => (
                                                     <Badge
                                                         key={feature}
@@ -129,7 +147,7 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                                                 ))}
                                         </div>
                                     </div>
-                                    <div className="flex gap-2 shrink-0">
+                                    <div className="flex shrink-0 gap-2">
                                         <Button
                                             variant="outline"
                                             size="sm"
@@ -149,12 +167,17 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                                                     data-testid={`toggle-plan-trigger-${plan.id}`}
                                                 >
                                                     <Power className="h-4 w-4" />
-                                                    {plan.is_active ? 'Deactivate' : 'Activate'}
+                                                    {plan.is_active
+                                                        ? 'Deactivate'
+                                                        : 'Activate'}
                                                 </Button>
                                             </DialogTrigger>
                                             <DialogContent>
                                                 <DialogTitle>
-                                                    {plan.is_active ? 'Deactivate' : 'Activate'} "{plan.name}"?
+                                                    {plan.is_active
+                                                        ? 'Deactivate'
+                                                        : 'Activate'}{' '}
+                                                    "{plan.name}"?
                                                 </DialogTitle>
                                                 <DialogDescription>
                                                     {plan.is_active
@@ -163,15 +186,22 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                                                 </DialogDescription>
                                                 <DialogFooter className="gap-2">
                                                     <DialogClose asChild>
-                                                        <Button variant="secondary">Cancel</Button>
+                                                        <Button variant="secondary">
+                                                            Cancel
+                                                        </Button>
                                                     </DialogClose>
                                                     <Button
                                                         onClick={() =>
-                                                            router.put(update(plan.id), {
-                                                                ...plan,
-                                                                features: plan.features,
-                                                                is_active: !plan.is_active,
-                                                            })
+                                                            router.put(
+                                                                update(plan.id),
+                                                                {
+                                                                    ...plan,
+                                                                    features:
+                                                                        plan.features,
+                                                                    is_active:
+                                                                        !plan.is_active,
+                                                                },
+                                                            )
                                                         }
                                                         data-testid={`confirm-toggle-plan-btn-${plan.id}`}
                                                     >

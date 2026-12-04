@@ -1,9 +1,9 @@
 import { Form, Link } from '@inertiajs/react';
 import { X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { ResourceForm } from '@/components/landlord/resource-form';
+import { Button } from '@/components/ui/button';
 import { index, update } from '@/routes/landlord/resources';
-import type {BreadcrumbItem, Plan, Resource} from '@/types';
+import type { BreadcrumbItem, Plan, Resource } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
@@ -18,16 +18,27 @@ const breadcrumbs: BreadcrumbItem[] = [
  * new file keeps the on-disk file intact. Submitting a new file
  * REPLACES the previous file on disk.
  */
-export default function ResourcesEdit({ resource, plans }: { resource: Resource; plans: Plan[] }) {
+export default function ResourcesEdit({
+    resource,
+    plans,
+}: {
+    resource: Resource;
+    plans: Plan[];
+}) {
     return (
-        <Form {...(update as any).form(resource.id)} options={{ forceFormData: true }}>
+        <Form
+            {...(update as any).form(resource.id)}
+            options={{ forceFormData: true }}
+        >
             {({ processing, errors }) => (
                 <ResourceForm
                     mode="edit"
                     processing={processing}
                     errors={errors}
                     plans={plans}
-                    selectedPlanIds={resource.plans?.map((p: Plan) => p.id) ?? []}
+                    selectedPlanIds={
+                        resource.plans?.map((p: Plan) => p.id) ?? []
+                    }
                     defaults={{
                         name: resource.name,
                         slug: resource.slug,

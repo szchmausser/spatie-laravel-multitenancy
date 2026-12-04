@@ -4,7 +4,13 @@ import { useState } from 'react';
 import { PaymentStatusBadge } from '@/components/payment-status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { formatPrice, formatDateTime } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
@@ -55,8 +61,12 @@ export default function OrdersPage({ orders }: OrdersPageProps) {
     const [filter, setFilter] = useState('');
 
     const filteredOrders = orders.filter((order) => {
-        if (!filter) return true;
+        if (!filter) {
+            return true;
+        }
+
         const search = filter.toLowerCase();
+
         return (
             order.tenant.name.toLowerCase().includes(search) ||
             order.plan?.name?.toLowerCase().includes(search) ||
@@ -69,7 +79,7 @@ export default function OrdersPage({ orders }: OrdersPageProps) {
         <>
             <Head title="Órdenes" />
 
-            <div className="p-6 space-y-6">
+            <div className="space-y-6 p-6">
                 <div>
                     <h1 className="text-2xl font-bold">Órdenes</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -97,17 +107,21 @@ export default function OrdersPage({ orders }: OrdersPageProps) {
                     <CardContent>
                         <div className="space-y-4">
                             {filteredOrders.length === 0 ? (
-                                <p className="text-center text-muted-foreground py-8">
+                                <p className="py-8 text-center text-muted-foreground">
                                     No hay órdenes registradas
                                 </p>
                             ) : (
                                 filteredOrders.map((order) => {
-                                    const hasPendingPayment = order.payments.some(
-                                        (p) => p.status === 'pending' && p.transaction_id,
-                                    );
-                                    const hasVerifiedPayment = order.payments.some(
-                                        (p) => p.status === 'verified',
-                                    );
+                                    const hasPendingPayment =
+                                        order.payments.some(
+                                            (p) =>
+                                                p.status === 'pending' &&
+                                                p.transaction_id,
+                                        );
+                                    const hasVerifiedPayment =
+                                        order.payments.some(
+                                            (p) => p.status === 'verified',
+                                        );
 
                                     return (
                                         <div
@@ -116,30 +130,56 @@ export default function OrdersPage({ orders }: OrdersPageProps) {
                                         >
                                             <div className="space-y-1">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="font-medium">{order.tenant.name}</span>
-                                                    <PaymentStatusBadge status={order.status} />
+                                                    <span className="font-medium">
+                                                        {order.tenant.name}
+                                                    </span>
+                                                    <PaymentStatusBadge
+                                                        status={order.status}
+                                                    />
                                                     {hasPendingPayment && (
-                                                        <Badge variant="secondary" className="ml-1">
+                                                        <Badge
+                                                            variant="secondary"
+                                                            className="ml-1"
+                                                        >
                                                             Pago reportado
                                                         </Badge>
                                                     )}
                                                     {hasVerifiedPayment && (
-                                                        <Badge variant="default" className="ml-1">
+                                                        <Badge
+                                                            variant="default"
+                                                            className="ml-1"
+                                                        >
                                                             Verificado
                                                         </Badge>
                                                     )}
                                                 </div>
                                                 <div className="text-sm text-muted-foreground">
-                                                    #{order.id} · {order.plan?.name ?? order.resource?.name ?? 'Unknown'} · {formatPrice(order.total_cents)}
+                                                    #{order.id} ·{' '}
+                                                    {order.plan?.name ??
+                                                        order.resource?.name ??
+                                                        'Unknown'}{' '}
+                                                    ·{' '}
+                                                    {formatPrice(
+                                                        order.total_cents,
+                                                    )}
                                                 </div>
                                                 <div className="text-xs text-muted-foreground">
-                                                    Creada: {formatDateTime(order.created_at)}
-                                                    {order.expires_at && ` · Expira: ${formatDateTime(order.expires_at)}`}
+                                                    Creada:{' '}
+                                                    {formatDateTime(
+                                                        order.created_at,
+                                                    )}
+                                                    {order.expires_at &&
+                                                        ` · Expira: ${formatDateTime(order.expires_at)}`}
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-2">
-                                                <Link href={`/admin/orders/${order.id}`}>
-                                                    <Button variant="outline" size="sm">
+                                                <Link
+                                                    href={`/admin/orders/${order.id}`}
+                                                >
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                    >
                                                         Ver detalle
                                                     </Button>
                                                 </Link>

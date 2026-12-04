@@ -30,9 +30,12 @@ export default function InviteCodeCreate() {
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold">Nuevo Código de Invitación</h1>
+                        <h1 className="text-2xl font-bold">
+                            Nuevo Código de Invitación
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Generar un código de un solo uso para registro de dispositivos Android.
+                            Generar un código de un solo uso para registro de
+                            dispositivos Android.
                         </p>
                     </div>
                     <Button variant="outline" asChild>
@@ -43,7 +46,7 @@ export default function InviteCodeCreate() {
                     </Button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-8 max-w-2xl">
+                <form onSubmit={handleSubmit} className="max-w-2xl space-y-8">
                     {/* Expiration */}
                     <div className="space-y-2">
                         <Label htmlFor="expires_days">Expiración (días)</Label>
@@ -53,13 +56,17 @@ export default function InviteCodeCreate() {
                             min={0}
                             max={365}
                             value={data.expires_days}
-                            onChange={(e) => setData('expires_days', e.target.value)}
+                            onChange={(e) =>
+                                setData('expires_days', e.target.value)
+                            }
                         />
                         <p className="text-xs text-muted-foreground">
                             Usá 0 para que el código no expire.
                         </p>
                         {errors.expires_days && (
-                            <p className="text-sm text-destructive">{errors.expires_days}</p>
+                            <p className="text-sm text-destructive">
+                                {errors.expires_days}
+                            </p>
                         )}
                     </div>
 

@@ -9,7 +9,6 @@ import {
     Globe,
     History,
     MessageSquare,
-    Minus,
     Monitor,
     RotateCcw,
     Sparkles,
@@ -66,7 +65,9 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'History', href: '#' },
 ];
 
-function eventTypeBadgeVariant(eventType: string): 'default' | 'secondary' | 'destructive' | 'outline' {
+function eventTypeBadgeVariant(
+    eventType: string,
+): 'default' | 'secondary' | 'destructive' | 'outline' {
     switch (eventType) {
         case 'subscription_created':
             return 'default';
@@ -106,9 +107,7 @@ function eventTypeIcon(eventType: string) {
 }
 
 function featureLabel(key: string): string {
-    return key
-        .replace(/-/g, ' ')
-        .replace(/\b\w/g, (c) => c.toUpperCase());
+    return key.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function featureDiff(
@@ -118,7 +117,10 @@ function featureDiff(
     if (!oldFeatures || !newFeatures) {
         return null;
     }
-    const allKeys = [...new Set([...Object.keys(oldFeatures), ...Object.keys(newFeatures)])].sort();
+
+    const allKeys = [
+        ...new Set([...Object.keys(oldFeatures), ...Object.keys(newFeatures)]),
+    ].sort();
     const added: string[] = [];
     const removed: string[] = [];
     const unchanged: string[] = [];
@@ -126,6 +128,7 @@ function featureDiff(
     for (const key of allKeys) {
         const wasOn = oldFeatures[key] === true;
         const isOn = newFeatures[key] === true;
+
         if (!wasOn && isOn) {
             added.push(key);
         } else if (wasOn && !isOn) {
@@ -138,6 +141,7 @@ function featureDiff(
     if (added.length === 0 && removed.length === 0) {
         return null;
     }
+
     return { added, removed, unchanged };
 }
 
@@ -156,7 +160,6 @@ function PlanCard({
 }) {
     const bg = variant === 'old' ? 'bg-muted/50' : 'bg-primary/5';
     const border = variant === 'old' ? 'border-muted' : 'border-primary/20';
-    const labelColor = variant === 'old' ? 'text-muted-foreground' : 'text-primary';
 
     if (!planName) {
         return null;
@@ -170,17 +173,19 @@ function PlanCard({
 
     return (
         <div
-            className={`rounded-lg border ${border} ${bg} p-4 space-y-3`}
+            className={`rounded-lg border ${border} ${bg} space-y-3 p-4`}
             data-testid={`plan-card-${variant}`}
         >
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 {label}
             </div>
             <div className="space-y-1">
                 <div className="text-lg font-bold">{planName}</div>
                 {priceCents !== null && (
                     <div className="text-sm text-muted-foreground">
-                        {priceCents === 0 ? 'Free' : `${formatPrice(priceCents)}/mo`}
+                        {priceCents === 0
+                            ? 'Free'
+                            : `${formatPrice(priceCents)}/mo`}
                     </div>
                 )}
             </div>
@@ -205,8 +210,15 @@ function PlanCard({
     );
 }
 
-function FeatureChanges({ oldFeatures, newFeatures }: { oldFeatures: Record<string, boolean> | null; newFeatures: Record<string, boolean> | null }) {
+function FeatureChanges({
+    oldFeatures,
+    newFeatures,
+}: {
+    oldFeatures: Record<string, boolean> | null;
+    newFeatures: Record<string, boolean> | null;
+}) {
     const diff = featureDiff(oldFeatures, newFeatures);
+
     if (!diff) {
         return null;
     }
@@ -217,13 +229,19 @@ function FeatureChanges({ oldFeatures, newFeatures }: { oldFeatures: Record<stri
                 <div className="flex flex-wrap items-center gap-1 text-xs">
                     <span className="text-muted-foreground">Features:</span>
                     {diff.added.map((f) => (
-                        <span key={f} className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                        <span
+                            key={f}
+                            className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+                        >
                             <Check className="h-2.5 w-2.5" />
                             {featureLabel(f)}
                         </span>
                     ))}
                     {diff.removed.map((f) => (
-                        <span key={f} className="inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-0.5 text-red-700 dark:bg-red-950 dark:text-red-300">
+                        <span
+                            key={f}
+                            className="inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-0.5 text-red-700 dark:bg-red-950 dark:text-red-300"
+                        >
                             <X className="h-2.5 w-2.5" />
                             {featureLabel(f)}
                         </span>
@@ -234,7 +252,10 @@ function FeatureChanges({ oldFeatures, newFeatures }: { oldFeatures: Record<stri
                 <div className="flex flex-wrap items-center gap-1 text-xs">
                     <span className="text-muted-foreground">Features:</span>
                     {diff.removed.map((f) => (
-                        <span key={f} className="inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-0.5 text-red-700 dark:bg-red-950 dark:text-red-300">
+                        <span
+                            key={f}
+                            className="inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-0.5 text-red-700 dark:bg-red-950 dark:text-red-300"
+                        >
                             <X className="h-2.5 w-2.5" />
                             {featureLabel(f)}
                         </span>
@@ -252,7 +273,9 @@ export default function SubscriptionHistory({
     tenant: Tenant;
     history: PaginatedHistory;
 }) {
-    const [expandedAudit, setExpandedAudit] = useState<Record<number, boolean>>({});
+    const [expandedAudit, setExpandedAudit] = useState<Record<number, boolean>>(
+        {},
+    );
 
     const handlePageChange = (page: number) => {
         router.get(
@@ -268,17 +291,17 @@ export default function SubscriptionHistory({
 
     return (
         <div className="p-6">
-            <div className="flex justify-between items-center mb-6">
+            <div className="mb-6 flex items-center justify-between">
                 <div>
                     <h1 className="text-2xl font-bold">
                         Subscription History — {tenant.name}
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        All recorded subscription events for this tenant,
-                        sorted by date.
+                        All recorded subscription events for this tenant, sorted
+                        by date.
                     </p>
                 </div>
-                <div className="flex gap-2 shrink-0">
+                <div className="flex shrink-0 gap-2">
                     <Button variant="outline" asChild>
                         <Link href={tenantShow(tenant.id).url}>
                             <ArrowLeft className="h-4 w-4" />
@@ -289,14 +312,18 @@ export default function SubscriptionHistory({
             </div>
 
             {history.data.length === 0 ? (
-                <p className="text-muted-foreground text-sm" data-testid="empty-history">
+                <p
+                    className="text-sm text-muted-foreground"
+                    data-testid="empty-history"
+                >
                     No subscription history entries yet.
                 </p>
             ) : (
                 <>
                     <div className="space-y-4" data-testid="history-list">
                         {history.data.map((entry) => {
-                            const isPlanChange = entry.event_type === 'plan_changed';
+                            const isPlanChange =
+                                entry.event_type === 'plan_changed';
 
                             return (
                                 <div
@@ -305,30 +332,44 @@ export default function SubscriptionHistory({
                                     data-testid={`history-entry-${entry.id}`}
                                 >
                                     {/* Header: event + date + actor */}
-                                    <div className="flex items-center justify-between px-4 py-3 border-b bg-muted/30">
+                                    <div className="flex items-center justify-between border-b bg-muted/30 px-4 py-3">
                                         <div className="flex items-center gap-2">
                                             {eventTypeIcon(entry.event_type)}
                                             <Badge
-                                                variant={eventTypeBadgeVariant(entry.event_type)}
+                                                variant={eventTypeBadgeVariant(
+                                                    entry.event_type,
+                                                )}
                                                 data-testid={`history-event-type-${entry.id}`}
                                             >
-                                                {eventTypeLabel(entry.event_type)}
+                                                {eventTypeLabel(
+                                                    entry.event_type,
+                                                )}
                                             </Badge>
-                                            <span className="text-sm text-muted-foreground flex items-center gap-1">
+                                            <span className="flex items-center gap-1 text-sm text-muted-foreground">
                                                 <Calendar className="h-3 w-3" />
-                                                {formatDateTime(entry.created_at)}
+                                                {formatDateTime(
+                                                    entry.created_at,
+                                                )}
                                             </span>
                                         </div>
                                         {entry.actor_name && (
                                             <span
-                                                className="text-sm text-muted-foreground flex items-center gap-1"
+                                                className="flex items-center gap-1 text-sm text-muted-foreground"
                                                 data-testid={`history-actor-${entry.id}`}
                                             >
                                                 <User className="h-3 w-3" />
                                                 {entry.actor_name}
                                                 {entry.actor_type && (
                                                     <span className="text-xs text-muted-foreground/60">
-                                                        ({entry.actor_type === 'landlord' ? 'Admin' : entry.actor_type === 'tenant' ? 'Self-service' : 'System'})
+                                                        (
+                                                        {entry.actor_type ===
+                                                        'landlord'
+                                                            ? 'Admin'
+                                                            : entry.actor_type ===
+                                                                'tenant'
+                                                              ? 'Self-service'
+                                                              : 'System'}
+                                                        )
                                                     </span>
                                                 )}
                                             </span>
@@ -338,12 +379,18 @@ export default function SubscriptionHistory({
                                     {/* Body: plan cards */}
                                     <div className="p-4">
                                         {isPlanChange && (
-                                            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-start">
+                                            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[1fr_auto_1fr]">
                                                 <PlanCard
                                                     label="Previous Plan"
-                                                    planName={entry.old_plan_name}
-                                                    priceCents={entry.old_plan_price_cents}
-                                                    features={entry.old_plan_features}
+                                                    planName={
+                                                        entry.old_plan_name
+                                                    }
+                                                    priceCents={
+                                                        entry.old_plan_price_cents
+                                                    }
+                                                    features={
+                                                        entry.old_plan_features
+                                                    }
                                                     variant="old"
                                                 />
                                                 <div className="flex items-center justify-center py-2">
@@ -351,37 +398,55 @@ export default function SubscriptionHistory({
                                                 </div>
                                                 <PlanCard
                                                     label="New Plan"
-                                                    planName={entry.new_plan_name}
-                                                    priceCents={entry.new_plan_price_cents}
-                                                    features={entry.new_plan_features}
+                                                    planName={
+                                                        entry.new_plan_name
+                                                    }
+                                                    priceCents={
+                                                        entry.new_plan_price_cents
+                                                    }
+                                                    features={
+                                                        entry.new_plan_features
+                                                    }
                                                     variant="new"
                                                 />
                                             </div>
                                         )}
 
-                                        {entry.event_type === 'subscription_created' && (
+                                        {entry.event_type ===
+                                            'subscription_created' && (
                                             <PlanCard
                                                 label="New Plan"
                                                 planName={entry.new_plan_name}
-                                                priceCents={entry.new_plan_price_cents}
-                                                features={entry.new_plan_features}
+                                                priceCents={
+                                                    entry.new_plan_price_cents
+                                                }
+                                                features={
+                                                    entry.new_plan_features
+                                                }
                                                 variant="new"
                                             />
                                         )}
 
-                                        {entry.event_type === 'subscription_expired' && (
-                                            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-start">
+                                        {entry.event_type ===
+                                            'subscription_expired' && (
+                                            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[1fr_auto]">
                                                 <PlanCard
                                                     label="Previous Plan"
-                                                    planName={entry.old_plan_name}
-                                                    priceCents={entry.old_plan_price_cents}
-                                                    features={entry.old_plan_features}
+                                                    planName={
+                                                        entry.old_plan_name
+                                                    }
+                                                    priceCents={
+                                                        entry.old_plan_price_cents
+                                                    }
+                                                    features={
+                                                        entry.old_plan_features
+                                                    }
                                                     variant="old"
                                                 />
                                                 <div className="flex items-center justify-center py-2">
                                                     <RotateCcw className="h-5 w-5 text-muted-foreground" />
                                                 </div>
-                                                <div className="rounded-lg border border-dashed border-muted p-4 flex items-center justify-center text-sm text-muted-foreground">
+                                                <div className="flex items-center justify-center rounded-lg border border-dashed border-muted p-4 text-sm text-muted-foreground">
                                                     Reset to free plan
                                                 </div>
                                             </div>
@@ -391,73 +456,104 @@ export default function SubscriptionHistory({
                                         {isPlanChange && (
                                             <div className="mt-3">
                                                 <FeatureChanges
-                                                    oldFeatures={entry.old_plan_features}
-                                                    newFeatures={entry.new_plan_features}
+                                                    oldFeatures={
+                                                        entry.old_plan_features
+                                                    }
+                                                    newFeatures={
+                                                        entry.new_plan_features
+                                                    }
                                                 />
                                             </div>
                                         )}
 
                                         {/* Footer: reason + billing + amount */}
-                                        <div className="mt-3 pt-3 border-t space-y-1">
+                                        <div className="mt-3 space-y-1 border-t pt-3">
                                             {entry.reason && (
                                                 <div
-                                                    className="text-sm text-muted-foreground flex items-center gap-1"
+                                                    className="flex items-center gap-1 text-sm text-muted-foreground"
                                                     data-testid={`history-reason-${entry.id}`}
                                                 >
                                                     <MessageSquare className="h-3 w-3 shrink-0" />
-                                                    <span className="italic">"{entry.reason}"</span>
+                                                    <span className="italic">
+                                                        "{entry.reason}"
+                                                    </span>
                                                 </div>
                                             )}
-                                            {entry.billing_period_start && entry.billing_period_end && (
-                                                <div
-                                                    className="text-xs text-muted-foreground"
-                                                    data-testid={`history-period-${entry.id}`}
-                                                >
-                                                    Billing period: {formatDate(entry.billing_period_start)} → {formatDate(entry.billing_period_end)}
-                                                </div>
-                                            )}
-                                            {entry.amount_cents !== null && entry.amount_cents > 0 && (
-                                                <div
-                                                    className="text-xs font-medium"
-                                                    data-testid={`history-amount-${entry.id}`}
-                                                >
-                                                    Amount: {formatPrice(entry.amount_cents)} {entry.currency}
-                                                </div>
-                                            )}
+                                            {entry.billing_period_start &&
+                                                entry.billing_period_end && (
+                                                    <div
+                                                        className="text-xs text-muted-foreground"
+                                                        data-testid={`history-period-${entry.id}`}
+                                                    >
+                                                        Billing period:{' '}
+                                                        {formatDate(
+                                                            entry.billing_period_start,
+                                                        )}{' '}
+                                                        →{' '}
+                                                        {formatDate(
+                                                            entry.billing_period_end,
+                                                        )}
+                                                    </div>
+                                                )}
+                                            {entry.amount_cents !== null &&
+                                                entry.amount_cents > 0 && (
+                                                    <div
+                                                        className="text-xs font-medium"
+                                                        data-testid={`history-amount-${entry.id}`}
+                                                    >
+                                                        Amount:{' '}
+                                                        {formatPrice(
+                                                            entry.amount_cents,
+                                                        )}{' '}
+                                                        {entry.currency}
+                                                    </div>
+                                                )}
                                         </div>
 
                                         {/* Audit toggle */}
-                                        {(entry.ip_address || entry.user_agent) && (
+                                        {(entry.ip_address ||
+                                            entry.user_agent) && (
                                             <div className="mt-2">
                                                 <button
                                                     type="button"
-                                                    className="text-xs text-muted-foreground/60 hover:text-muted-foreground flex items-center gap-1"
-                                                    onClick={() => toggleAudit(entry.id)}
+                                                    className="flex items-center gap-1 text-xs text-muted-foreground/60 hover:text-muted-foreground"
+                                                    onClick={() =>
+                                                        toggleAudit(entry.id)
+                                                    }
                                                     data-testid={`history-audit-toggle-${entry.id}`}
                                                 >
                                                     <Globe className="h-3 w-3" />
                                                     Audit info
                                                     <ChevronRight
                                                         className={`h-3 w-3 transition-transform ${
-                                                            expandedAudit[entry.id] ? 'rotate-90' : ''
+                                                            expandedAudit[
+                                                                entry.id
+                                                            ]
+                                                                ? 'rotate-90'
+                                                                : ''
                                                         }`}
                                                     />
                                                 </button>
                                                 {expandedAudit[entry.id] && (
                                                     <div
-                                                        className="mt-1 text-xs text-muted-foreground/60 space-y-0.5 pl-4"
+                                                        className="mt-1 space-y-0.5 pl-4 text-xs text-muted-foreground/60"
                                                         data-testid={`history-audit-${entry.id}`}
                                                     >
                                                         {entry.ip_address && (
                                                             <div className="flex items-center gap-1">
                                                                 <Globe className="h-3 w-3" />
-                                                                IP: {entry.ip_address}
+                                                                IP:{' '}
+                                                                {
+                                                                    entry.ip_address
+                                                                }
                                                             </div>
                                                         )}
                                                         {entry.user_agent && (
                                                             <div className="flex items-center gap-1">
                                                                 <Monitor className="h-3 w-3" />
-                                                                {entry.user_agent}
+                                                                {
+                                                                    entry.user_agent
+                                                                }
                                                             </div>
                                                         )}
                                                     </div>
@@ -471,16 +567,21 @@ export default function SubscriptionHistory({
                     </div>
 
                     {history.last_page > 1 && (
-                        <div className="flex items-center justify-between mt-4 pt-4 border-t">
+                        <div className="mt-4 flex items-center justify-between border-t pt-4">
                             <span className="text-sm text-muted-foreground">
-                                Page {history.current_page} of {history.last_page} ({history.total} entries)
+                                Page {history.current_page} of{' '}
+                                {history.last_page} ({history.total} entries)
                             </span>
                             <div className="flex gap-2">
                                 <Button
                                     variant="outline"
                                     size="sm"
                                     disabled={history.current_page <= 1}
-                                    onClick={() => handlePageChange(history.current_page - 1)}
+                                    onClick={() =>
+                                        handlePageChange(
+                                            history.current_page - 1,
+                                        )
+                                    }
                                     data-testid="prev-page-btn"
                                 >
                                     <ChevronLeft className="h-4 w-4" />
@@ -488,8 +589,15 @@ export default function SubscriptionHistory({
                                 <Button
                                     variant="outline"
                                     size="sm"
-                                    disabled={history.current_page >= history.last_page}
-                                    onClick={() => handlePageChange(history.current_page + 1)}
+                                    disabled={
+                                        history.current_page >=
+                                        history.last_page
+                                    }
+                                    onClick={() =>
+                                        handlePageChange(
+                                            history.current_page + 1,
+                                        )
+                                    }
                                     data-testid="next-page-btn"
                                 >
                                     <ChevronRight className="h-4 w-4" />

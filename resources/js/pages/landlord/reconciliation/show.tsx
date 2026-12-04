@@ -1,8 +1,8 @@
 import { Head } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
 import { Link } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
+import { ArrowLeft } from 'lucide-react';
 import { PaymentDetailsCard } from '@/components/payment-details-card';
+import { Button } from '@/components/ui/button';
 import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -26,13 +26,15 @@ export default function PaymentDetail({ payment }: PaymentShowProps) {
                             <ArrowLeft className="h-4 w-4" />
                         </Button>
                     </Link>
-                    <h1 className="text-2xl font-bold">
-                        Pago #{payment.id}
-                    </h1>
+                    <h1 className="text-2xl font-bold">Pago #{payment.id}</h1>
                 </div>
 
                 <PaymentDetailsCard
-                    payment={payment as Parameters<typeof PaymentDetailsCard>[0]['payment']}
+                    payment={
+                        payment as Parameters<
+                            typeof PaymentDetailsCard
+                        >[0]['payment']
+                    }
                     title={`Pago #${payment.id}`}
                 />
             </div>
