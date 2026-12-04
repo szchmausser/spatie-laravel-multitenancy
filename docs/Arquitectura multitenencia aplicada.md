@@ -899,7 +899,7 @@ Después de un `php artisan db:seed` completo, las credenciales disponibles para
 | `tenant9.spatie-laravel-multitenancy.test`    | `tenant9@tenant9.spatie-laravel-multitenancy.test` | `password` |
 | `tenant10.spatie-laravel-multitenancy.test`   | `tenant10@tenant10.spatie-laravel-multitenancy.test` | `password` |
 
-> **Recordá que cada tenant requiere su entrada en el archivo `hosts`** (ver §17.1) antes de poder acceder a su subdominio en el navegador. La entrada del landlord (`spatie-laravel-multitenancy.test`) la maneja Laragon automáticamente.
+> **Recordá que cada tenant `.test` requiere su entrada en el archivo `hosts`** (ver §17.1) antes de poder acceder a su subdominio en el navegador. La entrada del landlord (`spatie-laravel-multitenancy.test`) la maneja Laragon automáticamente. Para tenants creados con dominio `.localhost` no hace falta `hosts`: el email sigue el patrón `tenantN@tenantN.localhost` y se accede por `http://tenantN.localhost` (ver §17.3).
 
 ---
 
@@ -1844,6 +1844,7 @@ Editarlo para que quede así:
     DocumentRoot "C:/Desarrollo/spatie-laravel-multitenancy/public"
     ServerName spatie-laravel-multitenancy.test
     ServerAlias *.spatie-laravel-multitenancy.test
+    ServerAlias *.localhost
     <Directory "C:/Desarrollo/spatie-laravel-multitenancy/public">
         AllowOverride All
         Require all granted
@@ -1854,8 +1855,12 @@ Editarlo para que quede así:
 ```
 
 > `ServerAlias *.spatie-laravel-multitenancy.test` captura cualquier subdominio y lo dirige al mismo proyecto Laravel. Sin esta línea, solo el dominio principal funciona.
+>
+> `ServerAlias *.localhost` es opcional y habilita el método sin permisos de administrador descrito en §17.3: los navegadores resuelven cualquier `*.localhost` a `127.0.0.1` y Apache acepta ese Host. No reemplaza al alias `.test`; cada alias cubre su propio dominio.
 
 ### 17.2 Archivo hosts de Windows
+
+> **Alternativa sin administrador:** si no querés o no podés editar el `hosts`, podés crear tenants con dominio `tenantN.localhost` y acceder por `http://tenantN.localhost`. Ese método no requiere permisos elevados y se documenta en §17.3. Solo aplica a tenants creados con dominio `.localhost`; los tenants `.test` existentes siguen necesitando su entrada en `hosts`.
 
 El proyecto incluye dos scripts PHP standalone en `scripts/` que automatizan la edición del archivo `hosts` del sistema. Ambos detectan el OS (`PHP_OS`) y son idempotentes.
 
@@ -1988,9 +1993,66 @@ php scripts/add-host.php tenant1.spatie-laravel-multitenancy.test
 php scripts/remove-host.php tenant1.spatie-laravel-multitenancy.test
 ```
 
-> **Nota sobre el callback `creating` de `Tenant`:** el callback del modelo (ver código completo en §11) automatiza la creación de la BD física y la ejecución de migraciones en esa BD, además de incluir un guard que verifica que la tabla `tenants` exista antes de hacer cualquier cosa (evita BDs huérfanas). **No toca el archivo `hosts`** por la razón explicada arriba. Después de cada `Tenant::create()` (manual, seeder, o desde el panel admin) tenés que correr `add-host.php` con el dominio del nuevo tenant. La sección 18 incluye este paso en el flujo completo de reset.
+> **Nota sobre el callback `creating` de `Tenant`:** el callback del modelo (ver código completo en §11) automatiza la creación de la BD física y la ejecución de migraciones en esa BD, además de incluir un guard que verifica que la tabla `tenants` exista antes de hacer cualquier cosa (evita BDs huérfanas). **No toca el archivo `hosts`** por la razón explicada arriba. Después de cada `Tenant::create()` (manual, seeder, o desde el panel admin) tenés que correr `add-host.php` con el dominio del nuevo tenant, **salvo que el tenant use un dominio `.localhost`** (§17.3), en cuyo caso no hace falta editar `hosts`. La sección 18 incluye este paso en el flujo completo de reset.
 
-### 17.3 Reiniciar Laragon
+### 17.3 Acceso sin administrador: tenants con dominio `.localhost`
+
+Este método evita editar `C:\Windows\System32\drivers\etc\hosts` y, por lo tanto, evita abrir una terminal como Administrador. Es útil para agentes, pruebas rápidas y tenants efímeros.
+
+**Cómo funciona**
+
+1. El vhost del proyecto debe tener el alias (ver §17.1):
+   ```apache
+   ServerAlias *.localhost
+   ```
+2. El tenant se crea con un dominio `.localhost`, por ejemplo `tenant11.localhost`:
+   ```php
+   $tenant = new Tenant([
+       'name' => 'Demo Free',
+       'domain' => 'tenant11.localhost',
+       'database' => 'tenant11-spatie-laravel-multitenancy',
+   ]);
+   $tenant->assignPlanSlug = 'free';
+   $tenant->save();
+   ```
+3. Se ejecutan las migraciones y seeders del tenant:
+   ```bash
+   php artisan tenants:artisan "migrate --database=tenant --force"
+   php artisan tenants:artisan "db:seed --force"
+   ```
+4. Se accede desde el navegador:
+   ```text
+   http://tenant11.localhost
+   ```
+   Chrome, Edge y Firefox resuelven automáticamente cualquier `*.localhost` a `127.0.0.1`; no hace falta una entrada en `hosts`.
+
+**Credenciales y correlación dominio/email**
+
+El `TenantUsersSeeder` genera el usuario a partir del dominio del tenant:
+
+```text
+tenant11@tenant11.localhost
+password
+```
+
+El email es un identificador literal, no un alias dinámico. Debe existir en la base de datos de ese tenant. Un tenant creado con dominio `.test` **no** es accesible por `.localhost`, y viceversa: `DomainTenantFinder` resuelve el tenant por el Host exacto. Por eso `tenant1@tenant1.localhost` no funciona para `tenant1.spatie-laravel-multitenancy.test`; su usuario real es `tenant1@tenant1.spatie-laravel-multitenancy.test` y solo se resuelve cuando el Host es `tenant1.spatie-laravel-multitenancy.test`. Además, en `tenant1.localhost` no hay tenant actual y el provider de auth cae al modelo `Landlord`, que no contiene ese usuario.
+
+**Verificación rápida (sin navegador)**
+
+```bash
+curl -s -o NUL -w "%{http_code}" -H "Host: tenant11.localhost" http://127.0.0.1/login
+```
+
+Debe devolver `200`. Herramientas que no resuelven `.localhost` (curl, algunos clientes) necesitan el header `Host` o `--resolve`.
+
+**Limitaciones**
+
+- Solo sirve para dominios `.localhost`; los `.test` siguen requiriendo `hosts`/DNS.
+- `ServerAlias *.localhost` hace que cualquier `*.localhost` en el puerto 80 apunte a este proyecto. Es aceptable en local, pero no lo uses en entornos compartidos.
+- Laragon ejecuta Apache como proceso de consola, no como servicio de Windows. Por eso `httpd.exe -k restart` falla con `"No installed service named Apache2.4"`. Reinicia desde Laragon (Stop → Start All) o detén/inicia el proceso `httpd.exe` manualmente.
+- Al eliminar un tenant, borrá su registro y su base de datos; el alias del vhost puede quedar, no molesta.
+
+### 17.4 Reiniciar Laragon
 
 Detener y reiniciar Laragon (Stop → Start All).
 
@@ -2238,7 +2300,7 @@ php artisan config:clear
 | ... | ... | ... | owner |
 | `tenant10.spatie-laravel-multitenancy.test` | `tenant10@tenant10.spatie-laravel-multitenancy.test` | `password` | owner |
 
-> **Recordá:** cada tenant requiere su entrada en el archivo `hosts` antes de poder acceder a su subdominio en el navegador (ver §17.2 para los scripts `add-host.php` / `remove-host.php`).
+> **Recordá:** cada tenant `.test` requiere su entrada en el archivo `hosts` antes de poder acceder a su subdominio en el navegador (ver §17.2 para los scripts `add-host.php` / `remove-host.php`). Para tenants con dominio `.localhost` no hace falta editar `hosts`: usá `http://tenantN.localhost` y el email `tenantN@tenantN.localhost` (ver §17.3).
 
 ---
 

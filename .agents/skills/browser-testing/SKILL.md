@@ -522,6 +522,39 @@ abstract class BrowserTestCase extends TestCase
 
 ---
 
+### 2.3.1 Tenants locales: `.test` con hosts vs `.localhost` sin admin
+
+Este proyecto usa Spatie Multitenancy: **el Host de la request selecciona el tenant**. Cada tenant tiene un único `domain` y el `DomainTenantFinder` lo compara de forma exacta. El email del usuario es un identificador literal que debe existir en la BD de ese tenant; no hay alias de dominios.
+
+Hay dos formas de acceder a un tenant en local:
+
+**A. Dominio `.test` (tenants existentes)**
+
+- Requiere una entrada en `C:\Windows\System32\drivers\etc\hosts` (permisos de Administrador) y el `ServerAlias *.spatie-laravel-multitenancy.test` del vhost.
+- Credenciales: `tenantN@tenantN.spatie-laravel-multitenancy.test` / `password`.
+- URL: `http://tenantN.spatie-laravel-multitenancy.test`.
+
+**B. Dominio `.localhost` (recomendado para pruebas efímeras/agentes)**
+
+- Agregar al vhost de Laragon:
+  ```apache
+  ServerAlias *.localhost
+  ```
+- Crear el tenant con `domain` = `tenantN.localhost` y correr sus migraciones/seeders.
+- Abrir `http://tenantN.localhost`: Chrome, Edge y Firefox resuelven `*.localhost` a `127.0.0.1` **sin editar hosts**.
+- Credenciales para tenants sembrados con `TenantUsersSeeder`: `tenantN@tenantN.localhost` / `password`.
+- No requiere terminal de Administrador. Es el método preferido para crear y borrar tenants de prueba rápido.
+
+**Reglas que no se pueden saltar**
+
+- Un tenant `.test` **no** es accesible por `.localhost`, ni al revés. Si el Host no coincide, no hay tenant actual, el provider de auth usa `Landlord` y el login devuelve el genérico "These credentials do not match our records."
+- El email no es un alias: `tenant1@tenant1.localhost` no existe para tenant1; su usuario es `tenant1@tenant1.spatie-laravel-multitenancy.test`.
+- Herramientas que no resuelven `.localhost` (curl, algunos clientes) necesitan `-H "Host: tenantN.localhost"` contra `127.0.0.1`.
+- Laragon corre Apache como proceso de consola: `httpd -k restart` falla. Reiniciar desde Laragon (Stop → Start All) o detener/iniciar `httpd.exe`.
+- Usar nombres de tenant/BD únicos para pruebas efímeras y borrar el registro/BD al terminar. El alias `*.localhost` puede quedar en el vhost.
+
+---
+
 ### 2.4 Organización de archivos y nomenclatura
 
 ```
