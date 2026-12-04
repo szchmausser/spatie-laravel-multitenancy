@@ -4,6 +4,7 @@
 
 | Fecha | Decisión | Razón |
 |-------|----------|-------|
+| 2026-12-04 | **Integración Android sincronizada** — La app Android y los endpoints API ya están implementados: `/api/device/register` (invite code), `/api/device/heartbeat`, `/api/ingest/{bank-app,sms}`, `/api/device/test` y `/api/health`. Se marcan IC-8 y Fase 8 como completos y se enlaza el repo Android (`szchmausser/autovalidacion-pagomovil`). Se corrige el stack de tests (Pest 5 / PHPUnit 13) y el entorno local (Laragon). | El documento seguía marcando la integración Android como pendiente y describía rutas antiguas (`/api/device/notifications`). |
 | 2026-07-11 | **Sincronización doc vs codebase** — Documentación actualizada contra el código real. Se incorporan: parser con sourceType, regex por canal (`regex_{bank}_{sourceType}`), shadow mode por canales (`shadow_mode_channels` JSON array en vez de booleano), PaymentMatchGuard para validación multifield banco+teléfono, PaymentNotification con `source_type` y `computeDedupHash()` basado en normalización de campos, Device sin `bank_code` y con auto-desactivación en heartbeat timeout, BankCode enum, SourceType enum, PaymentMatch 4-step dedup. Se eliminan referencias a `config/payment.php`, `shadow_mode_enabled` booleano, y se refleja que CheckDeviceHeartbeats ya existe. Además: SystemAlert constructor corregido (type, message, severity — sin metadata), run() race condition resetea match_status a 'unmatched', forward flow mismatch linkea payment_id, reverse flow two-step matching (estricto + fallback solo ref), overpayment notification vía `notifyOverpayment()`, IC-8 request body actualizado (`{bank_code, raw_body}` + source_type via URL). | Documentación desactualizada por evolución del código durante implementación. |
 | 2026-06-23 | **S8f completado** — Reconciliation Dashboard: KPIs, match rate, orphan payments/notifications, shadow mode toggle. Route GET /admin/reconciliation + PATCH /admin/reconciliation/shadow-mode. Card en admin-panel. | Oversight UI del sistema de conciliación completo. Todas las fases 0-7 y S8a-S8f están implementadas. Pendiente solo Fase 8 (App Android) y endpoints API (S3). |
 | 2026-06-22 | **S8e completado + mejoras post-facto** — PaymentNotification viewer: controller con index (filtros por parse_status, bank_code como Select dinámico, reference en raw_text+parsed_data, fecha) + reprocess, página Inertia con tabla expandible, card renombrada a "Notificaciones Bancarias", factory con datos realistas de SMS bancarios. Cards de admin renombradas: "Notifications" → "Anuncios", "Notificaciones" → "Notificaciones Bancarias". 12 feature tests (101 assertions) + 10 browser tests, 120 landlord tests sin regresiones. | Interfaz para monitorear notificaciones bancarias entrantes y reprocesar fallidas. |
@@ -26,9 +27,9 @@
 | 2026-06-20 | **Fix: PagoMovilGateway::resolveReceivingAccount()** — Cambiado de retornar arreglo de error a usar `abort_if(422)`. | La versión anterior retornaba `['error' => '...']` que no era manejado por `PaymentService::recordPayment()`, causando SQL error por datos inválidos. |
 | 2026-06-19 | **S3 (Devices + API) postpone** — Se reordenan los slices. S3 se ejecuta cuando el Android esté más avanzado. | S3 crea endpoints que nadie usa aún. |
 
-> **Nuevo orden de slices**: S1 ✅ → S2 ✅ → **S3 deferred** → S4 ✅ → S5 ✅ → S6 ✅ → S7 ✅ → S8a ✅ → S8b ✅ → S8c ✅ → S8d ✅ → S8e ✅ → **S8f ✅**
+> **Estado de slices**: S1 ✅ → S2 ✅ → S3 ✅ → S4 ✅ → S5 ✅ → S6 ✅ → S7 ✅ → S8a ✅ → S8b ✅ → S8c ✅ → S8d ✅ → S8e ✅ → S8f ✅
 >
-> **Cuándo retomar S3**: Cuando el proyecto Android tenga el `NotificationListenerService` implementado y necesite enviar notificaciones al backend. Hasta entonces, las notificaciones se prueban con `SimulatePaymentNotification` (S2).
+> **S3 (Devices + API)** está implementado en `routes/api.php`. La app Android vive en un repositorio separado; ver IC-8 y Fase 8.
 
 ---
 
@@ -42,12 +43,12 @@ Sistema de reconciliación bancaria automática para pagos por PagoMóvil en Ven
 
 - **Backend**: Laravel 13, PHP 8.5, PostgreSQL
 - **Frontend**: Inertia.js v3 + React 19, Tailwind CSS v4
-- **Testing**: Pest v4, PHPUnit v12, 502+ tests, ~1900+ assertions
+- **Testing**: Pest v5, PHPUnit v13, 1000+ tests
 - **Multitenancy**: Spatie Laravel Multitenancy v4 (multi-database: landlord DB central para billing/suscripciones, tenant DB independiente para datos de cada tenant)
 - **Auth**: Laravel Fortify v1
 - **Code quality**: Laravel Pint v1
 - **Build**: Vite + Wayfinder
-- **Deployment**: Laravel Herd (local), configurable a Cloud/Heroku
+- **Deployment**: Laragon (local), configurable a Cloud/Heroku
 - **Plataforma objetivo**: SaaS genérico multi-tenant (barebone, no atado a dominio específico)
 
 ### Funcionalidad actual — Landlord (panel de administración)
@@ -121,21 +122,22 @@ Sistema de reconciliación bancaria automática para pagos por PagoMóvil en Ven
 | **SourceType Enum** | ✅ Completo | Casos: BankApp, Sms. Métodos: label(), values() |
 | **PaymentMatchFactory** | ✅ Completo | Factory con datos por defecto realistas |
 
-### Qué falta (no implementado aún)
+### Estado de la integración Android
 
-> **Todo el backend (Fases 0-7) y frontend operacional (S8a-S8f) están COMPLETOS e implementados.**
-> Lo que falta se limita a los componentes del ecosistema Android y endpoints API.
+> **Backend (Fases 0-7), frontend operacional (S8a-S8f), endpoints API (S3) y app Android están implementados.**
 
-- **Dispositivo Android** como capturador de notificaciones (app nativa con NotificationListenerService)
-- Tabla `devices` + modelo `Device` con autenticación por token (backend listo, falta app Android que lo use)
-- Comando `CheckDeviceHeartbeats` (backend ✅ listo, esperando dispositivos reales que reporten)
-- Endpoints API REST:
-  - `POST /api/device/notifications` — ingesta de notificaciones desde el teléfono
-  - `POST /api/device/heartbeat` — heartbeat del dispositivo
-  - Middleware `device.auth` — validación de `X-Device-Token`
-- Dashboard de dispositivos / heartbeat status en UI landlord
+- **App Android**: repo separado [szchmausser/autovalidacion-pagomovil](https://github.com/szchmausser/autovalidacion-pagomovil), Kotlin + Jetpack Compose + Room + Retrofit; captura notificaciones de apps bancarias y SMS.
+- **Dispositivos**: tablas `devices`, `device_heartbeats` y `device_invite_codes`; autenticación por token opaco (`X-Device-Token`).
+- **Endpoints API**:
+  - `POST /api/device/register` — registro con invite code de un solo uso.
+  - `POST /api/device/heartbeat` — heartbeat + intervalo configurado por el servidor.
+  - `POST /api/ingest/{source}` — ingesta de notificaciones (`bank-app` o `sms`).
+  - `GET /api/device/test` — verificación de token.
+  - `GET /api/health` — health check.
+- **Comando** `devices:check-heartbeats` — detecta y desactiva dispositivos sin heartbeat.
+- **Dashboard** de dispositivos / heartbeat status en la UI landlord.
 
-> **Nota**: Hasta que el proyecto Android implemente el `NotificationListenerService`, las notificaciones se prueban con `php artisan simulate:payment-notification` (Fase 0).
+> **Nota**: La app Android ya implementa el `NotificationListenerService` y el receptor SMS. Para pruebas locales sin dispositivo se puede seguir usando `php artisan simulate:payment-notification`.
 
 ### Qué queda deferred (no parte de este plan)
 
@@ -922,32 +924,52 @@ Badge en sidebar del panel landlord con conteo de no leídas.
 
 Todos los sub-slices S8a–S8f están COMPLETOS. Ver tabla de status al inicio del documento.
 
-**Excluido de S8** (postergado a S3 — App Android):
-- IC-8: API endpoints `/api/device/notifications` y `/api/device/heartbeat`
-- Middleware `device.auth`
-- Dashboard de dispositivos / heartbeat status
+**Fuera de S8** (implementado en S3 — App Android):
+- IC-8: API endpoints `/api/ingest/{source}`, `/api/device/register` y `/api/device/heartbeat` (✅)
+- Middleware `device.auth` (✅)
+- Dashboard de dispositivos / heartbeat status (✅)
 
 ---
 
-## IC-8: API Endpoints para App Android (PENDIENTE — S3)
+## IC-8: API Endpoints para App Android (✅ IMPLEMENTADO)
 
-| Método | Ruta | Auth | Request Body | Response |
-|--------|------|------|-------------|----------|
-| POST | `/api/device/notifications` | `X-Device-Token` header | `{bank_code, raw_body}` + source_type via URL segment | `{status: "created", id: N}` o `{status: "duplicate_ignored"}` (200) |
-| POST | `/api/device/heartbeat` | `X-Device-Token` header | `{battery_level, notifications_pending_count}` | `{status: "ok", heartbeat_interval_minutes: N}` |
+Implementado en `routes/api.php` y `bootstrap/app.php` (alias `device.auth`). La app Android vive en un repositorio separado: [szchmausser/autovalidacion-pagomovil](https://github.com/szchmausser/autovalidacion-pagomovil).
+
+| Método | Ruta | Auth | Request | Response |
+|--------|------|------|---------|----------|
+| POST | `/api/device/register` | Ninguna (invite code en el body) | `{name, android_device_id?, invite_code}` | `201 {device_id, token, name, is_active}` · `401` código inválido/usado/expirado · `422` validación |
+| POST | `/api/device/heartbeat` | `X-Device-Token` | `{android_device_id?, battery_level?, pending_count?}` | `200 {status:"ok", heartbeat_interval_minutes:N}` |
+| POST | `/api/ingest/{source}` | `X-Device-Token` | `{bank_code, raw_body}` | `201 {status:"created", id}` · `200 {status:"duplicate_ignored"}` · `422` source inválido |
+| GET | `/api/device/test` | `X-Device-Token` | — | `200 {status:"ok", message}` |
+| GET | `/api/health` | Ninguna | — | `200 {status:"ok"}` |
 
 > **Notas IC-8**:
-> - `source_type` se resuelve desde el segmento de la URL (ej. `/api/device/notifications/bank-app`), no desde el body del request.
-> - `dedup_hash` se calcula server-side vía `PaymentNotification::computeDedupHash()` — el dispositivo no lo envía.
-> - `received_at` no existe en el schema actual — los timestamps se manejan automáticamente.
-
-**Note**: Los controllers API (`IngestController`, `DeviceController`) existen en el codebase pero no están activos hasta que la app Android esté en producción. Las rutas están definidas en `routes/api.php`.
+> - `{source}` es un valor de `App\Enums\SourceType`: `bank-app` o `sms`. El backend elige el regex de parseo según `bank_code + source_type`.
+> - El `dedup_hash` se calcula **server-side** con `PaymentNotification::computeDedupHash()` (normalización semántica por banco/canal). La app puede enviar `dedup_hash`, `received_at` y `source_type`, pero el backend solo valida `bank_code` y `raw_body`; los campos extra se ignoran.
+> - El registro usa invite codes de un solo uso (`device_invite_codes`, formato `INV-XXXXXXXX`). El token es opaco de 64 caracteres (no JWT); se guarda en Room y se envía como `X-Device-Token`.
+> - El heartbeat registra historial en `device_heartbeats` (batería, pendientes, IP) y devuelve el intervalo configurado en `SystemConfig` (`device.heartbeat_interval_minutes`, seeded a 1 minuto).
+> - Re-registro con el mismo `android_device_id`: reutiliza el device, regenera token, lo reactiva y consume el nuevo invite code.
+> - Actualmente no hay rate limiting en las rutas API.
 
 ---
 
-## Fase 8 — App Android (PENDIENTE)
+## Fase 8 — App Android (✅ IMPLEMENTADA)
 
-Ver diseño original en la sección 8 del plan. Sin cambios sustanciales.
+La app vive en un repositorio separado y ya está integrada contra estos endpoints:
+
+- **Repo**: https://github.com/szchmausser/autovalidacion-pagomovil (rama `master`)
+- **Stack**: Kotlin + Jetpack Compose + Room + Retrofit/OkHttp + WorkManager
+- **Captura**: `NotificationListenerService` para notificaciones de apps bancarias + receptor SMS; dedup local SHA-256 y cola Room con reintentos.
+- **Registro**: invite code desde el panel admin, token opaco guardado en Room y `TokenInterceptor` que agrega `X-Device-Token`.
+- **Entrega**: heartbeat configurable por servidor + drenaje FIFO a `/api/ingest/bank-app` o `/api/ingest/sms`.
+- **UI**: pantalla de simulación, health check, registro pendiente y ajustes de heartbeat.
+
+Documentación mantenida en el repo Android:
+- `docs/android-living-architecture.md` — arquitectura viva y decisiones.
+- `docs/android-capture-flow.mmd` — flujo de captura/entrega/registro.
+- `docs/android-laravel-api-contract.md` — contrato API actualizado.
+
+Último estado verificado: commit `67771a4` (2026-07-07, "feat: add SMS payment channel support"). El backend de este repo ya tiene los endpoints activos; no queda trabajo pendiente de IC-8/Fase 8 en Laravel.
 
 ---
 
