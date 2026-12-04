@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__engram__mem_search",
+      "mcp__context7__resolve-library-id",
+      "mcp__engram__mem_context",
+      "mcp__laravel-boost__search-docs",
+      "mcp__laravel-boost__database-query",
+      "mcp__laravel-boost__read-log-entries",
+      "mcp__engram__mem_session_summary",
+      "mcp__engram__mem_judge_many",
+      "mcp__engram__mem_judge"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}
