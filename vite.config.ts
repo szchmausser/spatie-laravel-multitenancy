@@ -1,7 +1,8 @@
 import inertia from '@inertiajs/vite';
 import { wayfinder } from '@laravel/vite-plugin-wayfinder';
+import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig } from 'vite';
@@ -18,14 +19,38 @@ export default defineConfig({
             ],
         }),
         inertia(),
-        react({
-            babel: {
-                plugins: ['babel-plugin-react-compiler'],
-            },
+        react(),
+        babel({
+            presets: [reactCompilerPreset()],
         }),
         tailwindcss(),
         wayfinder({
             formVariants: true,
         }),
     ],
+    build: {
+        rolldownOptions: {
+            output: {
+                codeSplitting: {
+                    groups: [
+                        {
+                            name: 'react-vendor',
+                            test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                            priority: 20,
+                        },
+                        {
+                            name: 'ui-vendor',
+                            test: /node_modules[\\/](@radix-ui|@headlessui|lucide-react|sonner)[\\/]/,
+                            priority: 15,
+                        },
+                        {
+                            name: 'vendor',
+                            test: /node_modules/,
+                            priority: 10,
+                        },
+                    ],
+                },
+            },
+        },
+    },
 });
