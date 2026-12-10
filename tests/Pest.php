@@ -1,5 +1,7 @@
 <?php
 
+use Database\Seeders\TenantPermissionsSeeder;
+use Illuminate\Support\Facades\DB;
 use Tests\Browser\BrowserTestCase;
 use Tests\TestCase;
 
@@ -48,7 +50,65 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Point the `tenant` connection at the test physical database and
+ * purge the cached connection. The test environment cannot create
+ * per-tenant PostgreSQL databases inside a transaction, so the
+ * tenant connection is repointed at the same physical DB that
+ * `landlord` points to for the duration of the test.
+ */
+function pointTenantConnectionAtTestDatabase(): void
 {
-    // ..
+    $testDatabase = config('database.connections.landlord.database');
+
+    config(['database.connections.tenant.database' => $testDatabase]);
+    DB::purge('tenant');
+}
+
+/**
+ * Run the Spatie permission tables migration on the current tenant
+ * connection, bypassing the `migrate` command. This is necessary
+ * in tests because the `migrations` table is shared between the
+ * default and tenant connections in the test environment.
+ */
+function runSpatiePermissionMigration(): void
+{
+    $migration = require base_path('database/migrations/2026_06_06_132424_create_permission_tables.php');
+    $migration->up();
+}
+
+/**
+ * Set the default connection to `tenant` and return the previous
+ * default connection name so the caller can restore it. The Spatie
+ * migration guards itself with `DB::connection()->getName()` (the
+ * default connection), so we have to switch the default to `tenant`
+ * before invoking the migration manually.
+ *
+ * @return string the previous default connection name
+ */
+function setDefaultConnectionToTenant(): string
+{
+    $previous = config('database.default');
+
+    DB::setDefaultConnection('tenant');
+
+    return $previous;
+}
+
+function restoreDefaultConnection(string $previous): void
+{
+    DB::setDefaultConnection($previous);
+}
+
+/**
+ * Run the TenantPermissionsSeeder on the active tenant connection.
+ * Caller MUST have set the default connection to `tenant` first
+ * (use {@see setDefaultConnectionToTenant()}).
+ *
+ * Uses `runForCurrentConnection()` to avoid iterating over all landlord
+ * tenants (which in tests includes fake tenants with non-existent DBs).
+ */
+function runTenantPermissionsSeeder(): void
+{
+    (new TenantPermissionsSeeder)->runForCurrentConnection();
 }
