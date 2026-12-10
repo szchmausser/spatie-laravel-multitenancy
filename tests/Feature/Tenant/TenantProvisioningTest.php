@@ -5,6 +5,7 @@ use App\Models\Auth\Role;
 use App\Models\Plan;
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\TenantPermissionsSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
@@ -185,7 +186,8 @@ test('owner user is created automatically with the owner role', function () {
     $welcomeUrl = $tenant->sendWelcomeEmail('http');
 
     expect($welcomeUrl)->toContain('owner-test.test/welcome/accept/')
-        ->toContain('signature=');
+        ->toContain('signature=')
+        ->toMatch('#/welcome/accept/\d+/[a-f0-9]{40}\?#');
     Mail::assertQueued(TenantWelcomeMail::class, function (TenantWelcomeMail $mail) {
         return $mail->hasTo('owner@owner-test.test');
     });
@@ -200,6 +202,69 @@ test('owner user is created automatically with the owner role', function () {
     expect($tenantClass::$ownerCountAfterReprovision)->toBe(1);
     expect($tenantClass::$roleCountAfterReprovision)->toBe(3);
     Mail::assertQueuedCount(1, TenantWelcomeMail::class);
+});
+
+test('designated owner gets the owner role even when other users already exist', function () {
+    $testDatabase = config('database.connections.landlord.database');
+    config(['database.connections.tenant.database' => $testDatabase]);
+    DB::purge('tenant');
+
+    $previousDefault = config('database.default');
+    DB::setDefaultConnection('tenant');
+    try {
+        $migration = require base_path('database/migrations/2026_06_06_132424_create_permission_tables.php');
+        $migration->up();
+    } finally {
+        DB::setDefaultConnection($previousDefault);
+    }
+
+    (new TenantPermissionsSeeder)->runForCurrentConnection();
+
+    // The designated owner already registered as a plain member and
+    // another user exists too: the alta must still promote the
+    // designated account to owner, replacing the member role.
+    $preRegistered = User::on('tenant')->create([
+        'name' => 'Pre Registered',
+        'email' => 'designated-owner@test.test',
+        'password' => bcrypt('password'),
+    ]);
+    $preRegistered->assignRole('member');
+    User::on('tenant')->create([
+        'name' => 'Someone Else',
+        'email' => 'someone-else@test.test',
+        'password' => bcrypt('password'),
+    ]);
+
+    $tenant = new class extends Tenant
+    {
+        protected $table = 'tenants';
+
+        protected function assertTenantsTableExists(): void {}
+
+        protected function createDatabase(): void {}
+
+        protected function configureTenantConnection(): void {}
+
+        protected function runMigrations(): void {}
+
+        public function ensureDefaultSubscription(): void {}
+    };
+
+    $tenant->fill([
+        'name' => 'Designated Owner Tenant',
+        'domain' => 'designated-owner.test',
+        'database' => $testDatabase,
+    ]);
+    $tenant->ownerData = [
+        'name' => 'Designated Owner',
+        'email' => 'designated-owner@test.test',
+    ];
+    $tenant->save();
+
+    $owner = User::on('tenant')->where('email', 'designated-owner@test.test')->first();
+
+    expect($owner->hasRole('owner'))->toBeTrue();
+    expect($owner->hasRole('member'))->toBeFalse();
 });
 
 test('welcome accept link redirects to password reset with a broker token', function () {

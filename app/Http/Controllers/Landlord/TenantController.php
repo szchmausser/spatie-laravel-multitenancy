@@ -81,7 +81,7 @@ class TenantController extends Controller
         try {
             $tenant->save();
         } catch (\Exception $e) {
-            $this->dropDatabaseIfUnowned($validated['database']);
+            $this->rollbackFailedProvisioning($tenant, $validated['database']);
 
             Log::error(
                 'Tenant provisioning failed for '.$validated['domain'].': '.$e->getMessage()
@@ -186,6 +186,27 @@ class TenantController extends Controller
         $tenant->delete();
 
         return redirect()->route('landlord.tenants.index');
+    }
+
+    /**
+     * Roll back a failed alta: delete the tenant row when this request
+     * already inserted it (failure in the `created` callbacks), then
+     * drop its database unless another tenant owns that name.
+     */
+    protected function rollbackFailedProvisioning(Tenant $tenant, string $database): void
+    {
+        if ($tenant->exists) {
+            try {
+                $tenant->delete();
+            } catch (\Exception $e) {
+                // Never let compensation mask the original failure:
+                // the row still owns the database name, so the guarded
+                // drop below will (correctly) refuse to drop it.
+                Log::warning('Could not delete tenant row during rollback for '.$database.': '.$e->getMessage());
+            }
+        }
+
+        $this->dropDatabaseIfUnowned($database);
     }
 
     /**

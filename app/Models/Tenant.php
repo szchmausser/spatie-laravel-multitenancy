@@ -260,9 +260,10 @@ class Tenant extends SpatieTenant implements IsTenant
             ],
         );
 
-        if (User::on('tenant')->count() === 1) {
-            $user->syncRoles(['owner']);
-        }
+        // The account declared as owner at alta always carries the
+        // owner role, even if other users registered before a manual
+        // repair re-runs this step.
+        $user->syncRoles(['owner']);
     }
 
     /**

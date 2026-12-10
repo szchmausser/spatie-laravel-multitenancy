@@ -122,6 +122,72 @@ test('compensation drops an unowned orphan database', function () {
     $method->invoke($controller, 'orphan_db');
 });
 
+test('rollback deletes the tenant row created by a failed alta before dropping its database', function () {
+    $tenant = Tenant::factory()->createQuietly(['database' => 'rollback_db']);
+
+    $this->partialMock(TenantController::class, function ($mock) {
+        $mock->shouldAllowMockingProtectedMethods()
+            ->shouldReceive('dropDatabase')
+            ->once()
+            ->with('rollback_db')
+            ->andReturnNull();
+    });
+
+    $controller = app(TenantController::class);
+    $method = new ReflectionMethod(TenantController::class, 'rollbackFailedProvisioning');
+    $method->setAccessible(true);
+    $method->invoke($controller, $tenant, 'rollback_db');
+
+    expect(Tenant::where('id', $tenant->id)->exists())->toBeFalse();
+});
+
+test('rollback never drops a database owned by a different tenant', function () {
+    $winner = Tenant::factory()->createQuietly(['database' => 'winner_db']);
+    $loser = new Tenant(['name' => 'Loser', 'domain' => 'loser.test', 'database' => 'winner_db']);
+
+    $this->partialMock(TenantController::class, function ($mock) {
+        $mock->shouldAllowMockingProtectedMethods()
+            ->shouldReceive('dropDatabase')
+            ->never();
+    });
+
+    $controller = app(TenantController::class);
+    $method = new ReflectionMethod(TenantController::class, 'rollbackFailedProvisioning');
+    $method->setAccessible(true);
+    $method->invoke($controller, $loser, 'winner_db');
+
+    expect(Tenant::where('id', $winner->id)->exists())->toBeTrue();
+});
+
+test('rollback tolerates a tenant row that cannot be deleted', function () {
+    $tenant = Tenant::factory()->createQuietly(['database' => 'stuck_db']);
+
+    $this->partialMock(TenantController::class, function ($mock) {
+        $mock->shouldAllowMockingProtectedMethods()
+            ->shouldReceive('dropDatabase')
+            ->never();
+    });
+
+    // Simulate the delete failing under the same database fault that
+    // made the alta fail: rollback must not throw, must not drop the
+    // still-owned database, and must leave the handled-error path free
+    // to log and respond.
+    Tenant::deleting(function () {
+        throw new RuntimeException('delete failed');
+    });
+
+    try {
+        $controller = app(TenantController::class);
+        $method = new ReflectionMethod(TenantController::class, 'rollbackFailedProvisioning');
+        $method->setAccessible(true);
+        $method->invoke($controller, $tenant, 'stuck_db');
+    } finally {
+        app('events')->forget('eloquent.deleting: '.Tenant::class);
+    }
+
+    expect(Tenant::where('id', $tenant->id)->exists())->toBeTrue();
+});
+
 test('store validates required fields', function () {
     $admin = Landlord::factory()->createQuietly();
 
