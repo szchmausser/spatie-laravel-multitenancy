@@ -32,3 +32,4 @@ yarn-error.log
 /tests/Browser/Screenshots
 # Local AI runtime state
 .atl/
+.gentle-ai-default-agent.json
