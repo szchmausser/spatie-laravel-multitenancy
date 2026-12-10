@@ -33,3 +33,4 @@ yarn-error.log
 # Local AI runtime state
 .atl/
 .gentle-ai-default-agent.json
+/opencode.json
