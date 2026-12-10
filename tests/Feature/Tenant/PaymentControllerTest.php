@@ -643,3 +643,68 @@ test('pago_movil accepts sender_phone with exactly 11 digits', function () {
 
     $response->assertRedirect();
 });
+
+// ─── cross-tenant order access (IDOR) ───
+
+test('tenant cannot view another tenant order', function () {
+    $otherTenant = Tenant::factory()->createQuietly();
+    $otherOrder = Order::factory()->createQuietly([
+        'tenant_id' => $otherTenant->id,
+        'plan_id' => $this->plan->id,
+        'status' => OrderStatus::Pending,
+        'total_cents' => $this->plan->price_cents,
+    ]);
+
+    $this->get(route('billing.orders.show', $otherOrder))
+        ->assertNotFound();
+});
+
+test('tenant cannot report payment for another tenant order', function () {
+    $otherTenant = Tenant::factory()->createQuietly();
+    $otherOrder = Order::factory()->createQuietly([
+        'tenant_id' => $otherTenant->id,
+        'plan_id' => $this->plan->id,
+        'status' => OrderStatus::Pending,
+        'total_cents' => $this->plan->price_cents,
+    ]);
+
+    $this->post(route('billing.orders.payments.store', $otherOrder), array_merge([
+        'reference' => '1234567',
+        'payment_method' => 'pago_movil',
+        'payment_method_config_id' => $this->pagoMovilConfig->id,
+    ], $this->senderData))
+        ->assertNotFound();
+
+    expect(Payment::where('order_id', $otherOrder->id)->exists())->toBeFalse();
+});
+
+test('tenant can view its own order', function () {
+    $order = Order::factory()->createQuietly([
+        'tenant_id' => $this->tenant->id,
+        'plan_id' => $this->plan->id,
+        'status' => OrderStatus::Pending,
+        'total_cents' => $this->plan->price_cents,
+    ]);
+
+    $this->get(route('billing.orders.show', $order))
+        ->assertOk();
+});
+
+test('tenant gets 404 not validation errors for foreign non-pending order', function () {
+    $otherTenant = Tenant::factory()->createQuietly();
+    $otherOrder = Order::factory()->createQuietly([
+        'tenant_id' => $otherTenant->id,
+        'plan_id' => $this->plan->id,
+        'status' => OrderStatus::Paid,
+        'total_cents' => $this->plan->price_cents,
+    ]);
+
+    $this->post(route('billing.orders.payments.store', $otherOrder), array_merge([
+        'reference' => '1234567',
+        'payment_method' => 'pago_movil',
+        'payment_method_config_id' => $this->pagoMovilConfig->id,
+    ], $this->senderData))
+        ->assertNotFound();
+
+    expect(Payment::where('order_id', $otherOrder->id)->exists())->toBeFalse();
+});

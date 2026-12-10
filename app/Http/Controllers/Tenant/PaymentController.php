@@ -49,6 +49,8 @@ class PaymentController extends Controller
      */
     public function show(Order $order)
     {
+        $this->assertOrderBelongsToCurrentTenant($order);
+
         $order->load(['payments' => function ($q) {
             $q->orderByDesc('created_at');
         }, 'payments.pagoMovilDetail', 'payments.bankTransferDetail', 'plan', 'resource']);
@@ -73,6 +75,8 @@ class PaymentController extends Controller
      */
     public function store(Request $request, Order $order)
     {
+        $this->assertOrderBelongsToCurrentTenant($order);
+
         // Validate order is in a state that accepts payments
         if ($order->status !== OrderStatus::Pending) {
             return back()->withErrors([
@@ -206,5 +210,22 @@ class PaymentController extends Controller
         return redirect()
             ->route('billing.orders.show', $order)
             ->with('auto_verified', $autoVerified);
+    }
+
+    /**
+     * Fail closed with 404 when the order does not belong to the current tenant.
+     *
+     * Orders live on the landlord connection, so route model binding alone
+     * would resolve other tenants' orders by ID (IDOR). A 404 (rather than
+     * 403) keeps foreign and non-existent orders indistinguishable.
+     */
+    private function assertOrderBelongsToCurrentTenant(Order $order): void
+    {
+        $tenantId = Tenant::current()?->id;
+
+        abort_unless(
+            $tenantId !== null && (int) $order->tenant_id === (int) $tenantId,
+            404,
+        );
     }
 }
