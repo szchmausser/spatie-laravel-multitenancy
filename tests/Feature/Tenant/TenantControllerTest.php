@@ -48,6 +48,8 @@ test('store creates a tenant', function () {
                 'name' => 'New Tenant',
                 'domain' => 'newtenant.test',
                 'database' => 'new_tenant_db',
+                'owner_name' => 'Olivia Owner',
+                'owner_email' => 'owner@newtenant.test',
             ])
             ->assertRedirect(route('landlord.tenants.index'));
     } finally {
@@ -59,6 +61,65 @@ test('store creates a tenant', function () {
         'domain' => 'newtenant.test',
         'database' => 'new_tenant_db',
     ], 'landlord');
+});
+
+test('store validates owner fields', function () {
+    $admin = Landlord::factory()->createQuietly();
+
+    $this->actingAs($admin)
+        ->post(route('landlord.tenants.store'), [
+            'name' => 'New Tenant',
+            'domain' => 'newtenant.test',
+            'database' => 'new_tenant_db',
+        ])
+        ->assertSessionHasErrors(['owner_name', 'owner_email']);
+});
+
+test('failed provisioning returns a visible error instead of a 500', function () {
+    $admin = Landlord::factory()->createQuietly();
+
+    // Events stay enabled: creating the physical database cannot run
+    // inside the test transaction, so provisioning genuinely fails
+    // here — the store must surface that as a form error, not a 500.
+    $this->actingAs($admin)
+        ->post(route('landlord.tenants.store'), [
+            'name' => 'Failing Tenant',
+            'domain' => 'failing-tenant.test',
+            'database' => 'failing_tenant_db',
+            'owner_name' => 'Olivia Owner',
+            'owner_email' => 'owner@failing-tenant.test',
+        ])
+        ->assertSessionHasErrors('database');
+});
+
+test('compensation does not drop a database owned by a tenant row', function () {
+    Tenant::factory()->createQuietly(['database' => 'owned_db']);
+
+    $this->partialMock(TenantController::class, function ($mock) {
+        $mock->shouldAllowMockingProtectedMethods()
+            ->shouldReceive('dropDatabase')
+            ->never();
+    });
+
+    $controller = app(TenantController::class);
+    $method = new ReflectionMethod(TenantController::class, 'dropDatabaseIfUnowned');
+    $method->setAccessible(true);
+    $method->invoke($controller, 'owned_db');
+});
+
+test('compensation drops an unowned orphan database', function () {
+    $this->partialMock(TenantController::class, function ($mock) {
+        $mock->shouldAllowMockingProtectedMethods()
+            ->shouldReceive('dropDatabase')
+            ->once()
+            ->with('orphan_db')
+            ->andReturnNull();
+    });
+
+    $controller = app(TenantController::class);
+    $method = new ReflectionMethod(TenantController::class, 'dropDatabaseIfUnowned');
+    $method->setAccessible(true);
+    $method->invoke($controller, 'orphan_db');
 });
 
 test('store validates required fields', function () {

@@ -5,6 +5,7 @@ namespace App\Actions\Fortify;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Concerns\ResolvesUserModel;
+use App\Models\Auth\Role;
 use App\Models\Landlord;
 use Illuminate\Foundation\Auth\User as BaseUser;
 use Illuminate\Support\Facades\Validator;
@@ -52,16 +53,18 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $input['password'],
         ]);
 
-        // Assign tenant-admin role to the first user of each tenant.
-        // The permission catalog (change-plan permission + tenant-admin role)
-        // is seeded by Tenant::seedPermissions() when the tenant is created.
+        // Assign the owner role to the first user of each tenant
+        // (archived 1.5G.0 decision: first user is the owner).
+        // The full permission catalog (owner / tenant-admin / member
+        // roles) is seeded by Tenant::seedPermissions() when the
+        // tenant is created.
         $this->assignRoleToFirstUserIfTenant($user);
 
         return $user;
     }
 
     /**
-     * Assign the tenant-admin role to the first user of a tenant.
+     * Assign the owner role to the first user of a tenant.
      *
      * Only runs when the user model uses the HasRoles trait (i.e.,
      * tenant context — not landlord). Checks the user count on the
@@ -81,7 +84,13 @@ class CreateNewUser implements CreatesNewUsers
         $userCount = $user->on('tenant')->count();
 
         if ($userCount === 1) {
-            $user->assignRole('tenant-admin');
+            // Legacy tenants provisioned before the full catalog was
+            // seeded may only have tenant-admin; fall back to it rather
+            // than failing the registration.
+            $firstRole = Role::on('tenant')->where('name', 'owner')->exists()
+                ? 'owner'
+                : 'tenant-admin';
+            $user->assignRole($firstRole);
         } else {
             // All subsequent users get the member role by default
             $user->assignRole('member');

@@ -8,6 +8,7 @@ use App\Models\Plan;
 use App\Models\Tenant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 /**
@@ -54,7 +55,8 @@ class TenantController extends Controller
      * 2. Configuring the tenant connection
      * 3. Running migrations
      *
-     * If any step fails, the database is dropped and the exception is re-thrown.
+     * If any step fails, the orphaned database is dropped (unless a
+     * tenant row owns that name) and the admin sees a form error.
      */
     public function store(Request $request)
     {
@@ -62,16 +64,54 @@ class TenantController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'domain' => ['required', 'string', 'max:255', 'unique:tenants,domain'],
             'database' => ['required', 'string', 'max:63', 'regex:/^[a-zA-Z_][a-zA-Z0-9_-]*$/', 'unique:tenants,database'],
+            'owner_name' => ['required', 'string', 'max:255'],
+            'owner_email' => ['required', 'email', 'max:255'],
         ]);
 
+        $tenant = new Tenant([
+            'name' => $validated['name'],
+            'domain' => $validated['domain'],
+            'database' => $validated['database'],
+        ]);
+        $tenant->ownerData = [
+            'name' => $validated['owner_name'],
+            'email' => $validated['owner_email'],
+        ];
+
         try {
-            Tenant::create($validated);
+            $tenant->save();
         } catch (\Exception $e) {
-            $this->dropDatabase($validated['database']);
-            throw $e;
+            $this->dropDatabaseIfUnowned($validated['database']);
+
+            Log::error(
+                'Tenant provisioning failed for '.$validated['domain'].': '.$e->getMessage()
+            );
+
+            return redirect()->back()
+                ->withErrors(['database' => 'The tenant could not be provisioned. Please check the data and try again.'])
+                ->withInput();
         }
 
-        return redirect()->route('landlord.tenants.index');
+        // The welcome email is best-effort: a mail failure must not
+        // roll back a successfully provisioned tenant. Never log the
+        // signed URL — it is a credential.
+        $welcomeQueued = false;
+        try {
+            $welcomeQueued = $tenant->sendWelcomeEmail($request->getScheme()) !== null;
+        } catch (\Exception $e) {
+            Log::warning(
+                'Welcome email could not be queued for tenant '.$tenant->domain.': '.$e->getMessage()
+            );
+        }
+
+        return redirect()
+            ->route('landlord.tenants.index')
+            ->with(
+                $welcomeQueued ? 'success' : 'warning',
+                $welcomeQueued
+                    ? 'Tenant created. A welcome email was queued for '.$validated['owner_email'].'.'
+                    : 'Tenant created, but the welcome email could not be queued. Check the mail configuration and resend the invitation.',
+            );
     }
 
     /**
@@ -146,6 +186,29 @@ class TenantController extends Controller
         $tenant->delete();
 
         return redirect()->route('landlord.tenants.index');
+    }
+
+    /**
+     * Drop a database orphaned by a failed alta, unless a tenant row
+     * owns that name — the compensation of a losing concurrent request
+     * must never drop the winner's database. When ownership cannot be
+     * verified, do not drop (fail safe).
+     */
+    protected function dropDatabaseIfUnowned(string $database): void
+    {
+        try {
+            $owned = Tenant::where('database', $database)->exists();
+        } catch (\Exception) {
+            $owned = true;
+        }
+
+        if (! $owned) {
+            try {
+                $this->dropDatabase($database);
+            } catch (\Exception $e) {
+                Log::warning('Could not drop orphaned tenant database '.$database.': '.$e->getMessage());
+            }
+        }
     }
 
     /**

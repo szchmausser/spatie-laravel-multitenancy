@@ -3,18 +3,22 @@
 namespace App\Models;
 
 use App\Enums\SubscriptionStatus;
+use App\Mail\TenantWelcomeMail;
 use App\Models\Auth\Permission;
 use App\Models\Auth\Role;
+use Database\Seeders\TenantPermissionsSeeder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Spatie\Multitenancy\Contracts\IsTenant;
 use Spatie\Multitenancy\Models\Concerns\ImplementsTenant;
 use Spatie\Multitenancy\Models\Concerns\UsesLandlordConnection;
 use Spatie\Multitenancy\Models\Tenant as SpatieTenant;
-use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Tenant model with automatic provisioning.
@@ -26,9 +30,9 @@ use Spatie\Permission\PermissionRegistrar;
  * 0. assertTenantsTableExists() - Validates the landlords table exists
  * 1. createDatabase() - Creates the physical PostgreSQL database
  * 2. configureTenantConnection() - Points the 'tenant' connection to the new DB
+ * 3. runMigrations() - Runs Laravel migrations on the new tenant database
  *
- * Migrations are NOT run in the callback. Per the Spatie multitenancy
- * standard, tenant migrations are executed separately via:
+ * Migrations for EXISTING tenants are propagated separately via:
  *   php artisan tenants:artisan "migrate --database=tenant"
  *
  * After the INSERT, the `created` listener ensures every tenant has a
@@ -67,16 +71,27 @@ class Tenant extends SpatieTenant implements IsTenant
     public ?string $assignPlanSlug = null;
 
     /**
+     * Owner account to create automatically in the new tenant database.
+     * Set this property on a Tenant instance before calling save() to
+     * request automatic owner creation (created callback). The stored
+     * password is an unusable random secret: the owner sets their own
+     * password through the welcome link sent after alta.
+     *
+     * @var array{name: string, email: string}|null
+     */
+    public ?array $ownerData = null;
+
+    /**
      * Register lifecycle callbacks for automatic provisioning and
      * default-plan assignment.
      *
-     * The `creating` callback creates the physical database and points
-     * the tenant connection at it. Migrations are NOT run here — per
-     * the Spatie multitenancy standard, tenant migrations are executed
+     * The `creating` callback does the irreversible DB work (create
+     * database, configure connection, run migrations) before the INSERT,
+     * so a tenant row never exists without its database being ready. The
+     * `created` callback runs after the INSERT succeeds and ensures every
+     * tenant has exactly one subscription row and a seeded permission
+     * catalog. For EXISTING tenants, new migrations are propagated
      * separately via `php artisan tenants:artisan "migrate --database=tenant"`.
-     *
-     * The `created` callback runs after the INSERT succeeds and ensures
-     * every tenant has exactly one subscription row.
      */
     protected static function booted(): void
     {
@@ -84,10 +99,13 @@ class Tenant extends SpatieTenant implements IsTenant
             $tenant->assertTenantsTableExists();
             $tenant->createDatabase();
             $tenant->configureTenantConnection();
+            $tenant->runMigrations();
         });
 
         static::created(function (Tenant $tenant): void {
             $tenant->ensureDefaultSubscription();
+            $tenant->seedPermissions();
+            $tenant->ensureOwnerUser();
         });
     }
 
@@ -139,12 +157,14 @@ class Tenant extends SpatieTenant implements IsTenant
     /**
      * Seed the Spatie permission catalog for this tenant.
      *
-     * Creates the `change-plan` permission and the `tenant-admin` role
-     * (granted `change-plan`) in the tenant's database.
+     * Delegates to {@see TenantPermissionsSeeder::runForCurrentConnection()}
+     * so the callback and the seeder share one catalog definition
+     * (9 granular permissions; owner / tenant-admin / member roles)
+     * instead of drifting subsets.
      *
-     * NOTE: This method is no longer called automatically from the
-     * `created` callback. Per the Spatie multitenancy standard, seeding
-     * is done separately via `tenants:artisan` after migrations.
+     * Called by the `created` callback after `ensureDefaultSubscription()`,
+     * so every new tenant has the permission catalog ready before any user
+     * registers. Idempotent: safe to re-run when repairing a tenant.
      *
      * Uses the custom {@see Role} and {@see Permission} models that
      * are bound to the `tenant` connection, so the queries land in the
@@ -152,13 +172,97 @@ class Tenant extends SpatieTenant implements IsTenant
      */
     public function seedPermissions(): void
     {
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        (new TenantPermissionsSeeder)->runForCurrentConnection();
+    }
 
-        $permission = Permission::findOrCreate('change-plan', 'web');
-        $role = Role::findOrCreate('tenant-admin', 'web');
-        $role->givePermissionTo($permission);
+    /**
+     * Queue the welcome email with a signed set-password link for the
+     * owner declared in {@see $ownerData}. The URL is signed for this
+     * tenant's domain (the generator root is forced for signing, then
+     * restored) and expires in 7 days. Returns the URL, or null when
+     * there is no owner to notify.
+     */
+    public function sendWelcomeEmail(string $scheme = 'https'): ?string
+    {
+        if ($this->ownerData === null) {
+            return null;
+        }
 
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $owner = User::on('tenant')
+            ->where('email', $this->ownerData['email'])
+            ->first();
+
+        if ($owner === null) {
+            return null;
+        }
+
+        $url = app('url');
+        $url->forceRootUrl($scheme.'://'.$this->domain);
+
+        try {
+            $welcomeUrl = $url->temporarySignedRoute(
+                'tenant.welcome.accept',
+                now()->addDays(7),
+                [
+                    'user' => $owner->id,
+                    // Bind the link to the owner's current (random,
+                    // unusable) password hash: once the owner sets a
+                    // real password the hash changes and this signed
+                    // link stops working, even within its 7-day window.
+                    'hash' => sha1($owner->getAuthPassword()),
+                ],
+            );
+        } finally {
+            $url->forceRootUrl(null);
+        }
+
+        // Dispatch with this tenant as current so the queued job
+        // carries the tenant context Spatie's queue integration
+        // requires; from the landlord context the worker would
+        // fail with "current tenant could not be determined".
+        $previousTenant = Tenant::current();
+        $this->makeCurrent();
+
+        try {
+            Mail::to($owner->email)->send(new TenantWelcomeMail(
+                welcomeUrl: $welcomeUrl,
+                ownerName: $owner->name,
+                tenantName: $this->name,
+            ));
+        } finally {
+            $previousTenant && $previousTenant->id !== $this->id
+                ? $previousTenant->makeCurrent()
+                : Tenant::forgetCurrent();
+        }
+
+        return $welcomeUrl;
+    }
+
+    /**
+     * Create the owner user declared in {@see $ownerData}, if any.
+     *
+     * Idempotent: re-running against an existing tenant finds the owner
+     * by email instead of duplicating it. The first user of a tenant is
+     * the owner (archived 1.5G.0 decision; same rule in
+     * Tenant\UserController and TenantUsersSeeder).
+     */
+    protected function ensureOwnerUser(): void
+    {
+        if ($this->ownerData === null) {
+            return;
+        }
+
+        $user = User::on('tenant')->firstOrCreate(
+            ['email' => $this->ownerData['email']],
+            [
+                'name' => $this->ownerData['name'],
+                'password' => Hash::make(Str::random(32)),
+            ],
+        );
+
+        if (User::on('tenant')->count() === 1) {
+            $user->syncRoles(['owner']);
+        }
     }
 
     /**
@@ -319,9 +423,8 @@ class Tenant extends SpatieTenant implements IsTenant
     /**
      * Run all pending Laravel migrations on this tenant's database.
      *
-     * NOTE: This method is no longer called automatically from the
-     * `creating` callback. Per the Spatie multitenancy standard,
-     * tenant migrations are executed separately via:
+     * Called by the `creating` callback for brand-new tenants. For
+     * EXISTING tenants, new migrations are propagated separately via:
      *   php artisan tenants:artisan "migrate --database=tenant"
      *
      * Uses --database=tenant to target the tenant connection, and --force

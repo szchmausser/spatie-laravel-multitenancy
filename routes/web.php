@@ -10,6 +10,7 @@ use App\Http\Controllers\Tenant\PaymentController as TenantPaymentController;
 use App\Http\Controllers\Tenant\RoleController;
 use App\Http\Controllers\Tenant\ShopController;
 use App\Http\Controllers\Tenant\UserController;
+use App\Http\Controllers\Tenant\WelcomeController as TenantWelcomeController;
 use App\Models\Tenant;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +41,17 @@ Route::get('/', function () {
 | Definidas en settings.php.
 */
 require __DIR__.'/settings.php';
+
+/*
+|--------------------------------------------------------------------------
+| 2b. Welcome accept (signed onboarding link)
+|--------------------------------------------------------------------------
+| Tenant context + signed URL, without auth: the owner has no
+| password yet, so the signed link itself is the credential.
+*/
+Route::middleware(['tenant', 'signed'])
+    ->get('welcome/accept/{user}/{hash}', [TenantWelcomeController::class, 'accept'])
+    ->name('tenant.welcome.accept');
 
 /*
 |--------------------------------------------------------------------------

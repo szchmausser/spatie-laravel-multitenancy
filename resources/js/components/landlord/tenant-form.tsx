@@ -1,4 +1,12 @@
-import { Building, Globe, Database, Plus, Save } from 'lucide-react';
+import {
+    Building,
+    Globe,
+    Database,
+    Plus,
+    Save,
+    User,
+    Mail,
+} from 'lucide-react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -135,6 +143,55 @@ export function TenantForm({
                     </div>
                 </CardContent>
             </Card>
+            {mode === 'create' && (
+                <Card className="mt-6">
+                    <CardHeader>
+                        <CardTitle>Owner account</CardTitle>
+                        <CardDescription>
+                            The first user of the tenant will be created
+                            automatically as its owner and will receive a
+                            welcome email to set their password. The tenant
+                            starts on the free plan; paid plans are only
+                            activated after a verified payment.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="grid gap-2">
+                            <Label
+                                htmlFor="owner_name"
+                                className="flex items-center gap-2"
+                            >
+                                <User className="h-4 w-4" />
+                                Owner name
+                            </Label>
+                            <Input
+                                id="owner_name"
+                                name="owner_name"
+                                data-testid="input-owner-name"
+                                placeholder="Jane Doe"
+                            />
+                            <InputError message={errors.owner_name} />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label
+                                htmlFor="owner_email"
+                                className="flex items-center gap-2"
+                            >
+                                <Mail className="h-4 w-4" />
+                                Owner email
+                            </Label>
+                            <Input
+                                id="owner_email"
+                                type="email"
+                                name="owner_email"
+                                data-testid="input-owner-email"
+                                placeholder="owner@example.com"
+                            />
+                            <InputError message={errors.owner_email} />
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
         </div>
     );
 }

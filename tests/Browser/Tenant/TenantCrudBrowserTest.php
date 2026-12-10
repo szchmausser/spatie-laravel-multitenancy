@@ -58,7 +58,10 @@ test('tenant creation flow', function () {
         ->type('@input-name', $tenantName)
         ->type('@input-domain', $tenantDomain)
         ->type('@input-database', $tenantDatabase)
+        ->type('@input-owner-name', 'Browser Owner')
+        ->type('@input-owner-email', 'browser-owner@example.com')
         ->click('@submit-tenant-btn')
+        ->waitForText('welcome email was queued')
         ->waitForText($tenantName)
         ->assertNoJavaScriptErrors();
 });

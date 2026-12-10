@@ -32,6 +32,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'flash' => [
                 'success' => $request->session()->get('success'),
+                'warning' => $request->session()->get('warning'),
                 'error' => $request->session()->get('error'),
             ],
             'auth' => [

@@ -18,13 +18,15 @@ use Spatie\Multitenancy\Models\Tenant;
  * 2. Tenant context (php artisan tenants:artisan "db:seed"):
  *    - Seeds permissions and users for each tenant database
  *
- * Usage (Spatie standard flow):
- *   php artisan db:seed                                          # landlord only
- *   php artisan tenants:artisan "migrate --database=tenant --seed" # migrate + seed each tenant
+ * Usage:
+ *   php artisan db:seed                                          # landlord only; new tenants auto-provision (migrate + permissions) on creation
+ *   php artisan tenants:artisan "migrate --database=tenant --seed" # propagate new migrations to EXISTING tenants + seed users (idempotent no-op for migrations on new tenants)
  *
  * NOTE: We intentionally do NOT use the WithoutModelEvents trait here.
  * The Tenant model's `creating` lifecycle callback creates the physical
- * database for each tenant. Disabling model events would skip that side
+ * database for each tenant and runs its migrations; the `created`
+ * callback assigns the default subscription and seeds permissions.
+ * Disabling model events would skip those side
  * effect and leave the system in an inconsistent state (tenants in
  * the landlord table but no physical database).
  */

@@ -29,7 +29,13 @@ type TenantRow = {
     subscription?: Subscription;
 };
 
-export default function TenantIndex({ tenants }: { tenants: TenantRow[] }) {
+export default function TenantIndex({
+    tenants,
+    flash,
+}: {
+    tenants: TenantRow[];
+    flash?: { success?: string; warning?: string; error?: string };
+}) {
     return (
         <div className="p-6">
             <div className="mb-6 flex items-center justify-between">
@@ -41,6 +47,21 @@ export default function TenantIndex({ tenants }: { tenants: TenantRow[] }) {
                     </Link>
                 </Button>
             </div>
+            {flash?.success && (
+                <div className="mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+                    {flash.success}
+                </div>
+            )}
+            {flash?.warning && (
+                <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                    {flash.warning}
+                </div>
+            )}
+            {flash?.error && (
+                <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+                    {flash.error}
+                </div>
+            )}
             <div className="divide-y rounded-lg border">
                 {tenants.length === 0 ? (
                     <p className="p-4 text-gray-500">No tenants yet.</p>
