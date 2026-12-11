@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useNotificationPolling } from '@/hooks/use-notification-polling';
+import { ADMIN_NAV_GROUPS } from '@/lib/admin-nav';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
@@ -33,6 +34,8 @@ export function AppSidebar() {
     const { auth, tenant, polling_interval_seconds } = usePage<{
         auth: {
             unread_notifications_count?: number;
+            unread_payment_notifications_count?: number;
+            unread_system_alerts_count?: number;
             is_admin?: boolean;
             user?: unknown;
         };
@@ -95,6 +98,58 @@ export function AppSidebar() {
                     items={mainNavItems}
                     label={isAdmin ? 'Admin' : 'Platform'}
                 />
+                {isAdmin &&
+                    ADMIN_NAV_GROUPS.map((group) => (
+                        <SidebarGroup key={group.label} className="px-2 py-0">
+                            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+                            <SidebarMenu>
+                                {group.items.map((item) => {
+                                    const Icon = item.icon;
+                                    const paymentsCount =
+                                        item.attention === 'payments'
+                                            ? (auth?.unread_payment_notifications_count ??
+                                              0)
+                                            : 0;
+                                    const alertsCount =
+                                        item.attention === 'alerts'
+                                            ? (auth?.unread_system_alerts_count ??
+                                              0)
+                                            : 0;
+                                    const badgeCount =
+                                        paymentsCount + alertsCount;
+
+                                    return (
+                                        <SidebarMenuItem key={item.title}>
+                                            <SidebarMenuButton
+                                                asChild
+                                                isActive={isCurrentUrl(
+                                                    item.href,
+                                                )}
+                                                tooltip={{
+                                                    children: item.title,
+                                                }}
+                                            >
+                                                <Link
+                                                    href={item.href}
+                                                    prefetch={false}
+                                                >
+                                                    <Icon />
+                                                    <span>{item.title}</span>
+                                                    {badgeCount > 0 && (
+                                                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-medium text-white">
+                                                            {badgeCount > 99
+                                                                ? '99+'
+                                                                : badgeCount}
+                                                        </span>
+                                                    )}
+                                                </Link>
+                                            </SidebarMenuButton>
+                                        </SidebarMenuItem>
+                                    );
+                                })}
+                            </SidebarMenu>
+                        </SidebarGroup>
+                    ))}
                 {!isAdmin && (
                     <SidebarGroup className="px-2 py-0">
                         <SidebarGroupLabel>Account</SidebarGroupLabel>

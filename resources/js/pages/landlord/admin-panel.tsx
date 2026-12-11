@@ -1,19 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    Banknote,
-    Bell,
-    Building,
-    CreditCard,
-    Download,
-    KeyRound,
-    LayoutDashboard,
-    Settings,
-    ShoppingCart,
-    Smartphone,
-    TrendingUp,
-    Users,
-    Wallet,
-} from 'lucide-react';
+import { Banknote, Bell } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -23,11 +9,7 @@ import {
 } from '@/components/ui/card';
 import { useAlertPolling } from '@/hooks/use-alert-polling';
 import { usePaymentNotificationPolling } from '@/hooks/use-payment-notification-polling';
-import { create as notificationsIndex } from '@/routes/landlord/notifications';
-import { index as plansIndex } from '@/routes/landlord/plans';
-import { index as resourcesIndex } from '@/routes/landlord/resources';
-import { index as subscriptionsIndex } from '@/routes/landlord/subscriptions';
-import { index as tenantsIndex } from '@/routes/landlord/tenants';
+import { ADMIN_NAV_GROUPS, type AdminNavItem } from '@/lib/admin-nav';
 import type { Auth, BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Panel', href: '/admin' }];
@@ -54,176 +36,72 @@ export default function AdminPanel({
         polling_interval_seconds,
     );
 
-    const groups = [
-        {
-            label: 'SERVICE',
-            items: [
-                {
-                    title: 'Tenants',
-                    description: 'Create, edit and manage tenant databases.',
-                    href: tenantsIndex().url,
-                    icon: Building,
-                    testId: 'admin-card-tenants',
-                },
-                {
-                    title: 'Plans',
-                    description: 'Define pricing tiers and feature catalogues.',
-                    href: plansIndex().url,
-                    icon: CreditCard,
-                    testId: 'admin-card-plans',
-                },
-                {
-                    title: 'Resources',
-                    description: 'Downloadable files for paid tenants.',
-                    href: resourcesIndex().url,
-                    icon: Download,
-                    testId: 'admin-card-resources',
-                },
-            ],
-        },
-        {
-            label: 'BILLING',
-            items: [
-                {
-                    title: 'Subscriptions',
-                    description: 'Review every tenant subscription.',
-                    href: subscriptionsIndex().url,
-                    icon: Users,
-                    testId: 'admin-card-subscriptions',
-                },
-                {
-                    title: 'Sales',
-                    description: 'Revenue KPIs, orders, and payment trends.',
-                    href: '/admin/sales',
-                    icon: TrendingUp,
-                    testId: 'admin-card-sales',
-                },
-                {
-                    title: 'Orders',
-                    description: 'Purchase orders and payment verification.',
-                    href: '/admin/orders',
-                    icon: ShoppingCart,
-                    testId: 'admin-card-orders',
-                },
-                {
-                    title: 'Pagos',
-                    description: 'Pagos reportados por los tenants.',
-                    href: '/admin/payments',
-                    icon: Wallet,
-                    testId: 'admin-card-payments',
-                },
-                {
-                    title: 'Cuentas Bancarias',
-                    description:
-                        'Cuentas receptoras PagoMóvil y Transferencia.',
-                    href: '/admin/payment-configs',
-                    icon: CreditCard,
-                    testId: 'admin-card-payment-configs',
-                },
-            ],
-        },
-        {
-            label: 'PAGO MÓVIL',
-            items: [
-                {
-                    title: 'Notificaciones Bancarias',
-                    description:
-                        pendingCount > 0
-                            ? `${pendingCount} sin procesar`
-                            : 'SMS de pago entrantes de los bancos.',
-                    href: '/admin/payment-notifications',
-                    icon: Banknote,
-                    testId: 'admin-card-payment-notifications',
-                    badge:
-                        pendingCount > 0 ? (
-                            <Badge
-                                variant="default"
-                                className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-[10px] font-medium"
-                                data-testid="admin-card-payment-notifications-badge"
-                            >
-                                {pendingCount > 99 ? '99+' : pendingCount}
-                            </Badge>
-                        ) : undefined,
-                },
-                {
-                    title: 'Conciliación',
-                    description: 'KPIs, pagos huérfanos y timeline.',
-                    href: '/admin/reconciliation',
-                    icon: LayoutDashboard,
-                    testId: 'admin-card-reconciliation',
-                },
-                {
-                    title: 'Dispositivos',
-                    description: 'Teléfonos que capturan notificaciones.',
-                    href: '/admin/devices',
-                    icon: Smartphone,
-                    testId: 'admin-card-devices',
-                },
-                {
-                    title: 'Códigos de Invitación',
-                    description: 'Registro de dispositivos, scoped por tenant.',
-                    href: '/admin/invite-codes',
-                    icon: KeyRound,
-                    testId: 'admin-card-invite-codes',
-                },
-            ],
-        },
-        {
-            label: 'SYSTEM',
-            items: [
-                {
-                    title: 'Configuración',
-                    description: 'Configuraciones dinámicas del sistema.',
-                    href: '/admin/system-configs',
-                    icon: Settings,
-                    testId: 'admin-card-system-configs',
-                },
-                {
-                    title: 'Anuncios',
-                    description: 'Comunicados a los tenants.',
-                    href: notificationsIndex().url,
-                    icon: Bell,
-                    testId: 'admin-card-notifications',
-                },
-                {
-                    title: 'Alertas',
-                    description:
-                        newAlerts > 0
-                            ? `${newAlerts} nuevas`
-                            : unreadAlerts > 0
-                              ? `${unreadAlerts} sin leer`
-                              : 'Fallas y advertencias críticas.',
-                    href: '/admin/alerts',
-                    icon: Bell,
-                    testId: 'admin-card-alerts',
-                    badge: (
-                        <>
-                            {newAlerts > 0 && (
-                                <Badge
-                                    variant="destructive"
-                                    className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-[10px] font-medium"
-                                    data-testid="admin-card-alerts-new-badge"
-                                >
-                                    {newAlerts > 99 ? '99+' : `${newAlerts}n`}
-                                </Badge>
-                            )}
-                            {unreadAlerts > 0 && (
-                                <Badge
-                                    variant="outline"
-                                    className="ml-auto h-5 min-w-5 rounded-full border-amber-300 bg-amber-50 px-1.5 text-[10px] font-medium text-amber-700"
-                                    data-testid="admin-card-alerts-unread-badge"
-                                >
-                                    {unreadAlerts > 99
-                                        ? '99+'
-                                        : `${unreadAlerts}⚠`}
-                                </Badge>
-                            )}
-                        </>
-                    ),
-                },
-            ],
-        },
-    ];
+    const getItemDescription = (item: AdminNavItem): string => {
+        if (item.attention === 'payments') {
+            return pendingCount > 0
+                ? `${pendingCount} sin procesar`
+                : item.description;
+        }
+
+        if (item.attention === 'alerts') {
+            return newAlerts > 0
+                ? `${newAlerts} nuevas`
+                : unreadAlerts > 0
+                  ? `${unreadAlerts} sin leer`
+                  : item.description;
+        }
+
+        return item.description;
+    };
+
+    const getItemBadge = (item: AdminNavItem) => {
+        if (item.attention === 'payments' && pendingCount > 0) {
+            return (
+                <Badge
+                    variant="default"
+                    className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-[10px] font-medium"
+                    data-testid="admin-card-payment-notifications-badge"
+                >
+                    {pendingCount > 99 ? '99+' : pendingCount}
+                </Badge>
+            );
+        }
+
+        if (item.attention === 'alerts') {
+            return (
+                <>
+                    {newAlerts > 0 && (
+                        <Badge
+                            variant="destructive"
+                            className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-[10px] font-medium"
+                            data-testid="admin-card-alerts-new-badge"
+                        >
+                            {newAlerts > 99 ? '99+' : newAlerts}
+                        </Badge>
+                    )}
+                    {unreadAlerts > 0 && (
+                        <Badge
+                            variant="outline"
+                            className="ml-auto h-5 min-w-5 rounded-full border-amber-300 bg-amber-50 px-1.5 text-[10px] font-medium text-amber-700"
+                            data-testid="admin-card-alerts-unread-badge"
+                        >
+                            {unreadAlerts > 99 ? '99+' : unreadAlerts}
+                        </Badge>
+                    )}
+                </>
+            );
+        }
+
+        return undefined;
+    };
+
+    const alertsSummary =
+        [
+            newAlerts > 0 ? `${newAlerts} nuevas` : null,
+            unreadAlerts > 0 ? `${unreadAlerts} sin leer` : null,
+        ]
+            .filter((part): part is string => part !== null)
+            .join(' · ') || 'Sin alertas nuevas';
 
     return (
         <>
@@ -233,46 +111,146 @@ export default function AdminPanel({
                 <p className="mb-4 text-sm text-muted-foreground">
                     Manage tenants, plans and subscriptions from a single place.
                 </p>
+                <section
+                    data-testid="attention-section"
+                    className="mb-4 space-y-2"
+                >
+                    <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                        Necesita atención
+                    </h2>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                        <Link
+                            href="/admin/payment-notifications"
+                            data-testid="attention-payments"
+                            className={`block rounded-lg border p-3 transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+                                pendingCount > 0
+                                    ? 'border-destructive/40 bg-destructive/5'
+                                    : 'border-border bg-card'
+                            }`}
+                        >
+                            <div className="flex items-center gap-2">
+                                <Banknote className="h-4 w-4 shrink-0" />
+                                <span className="text-sm font-medium">
+                                    Pagos sin procesar
+                                </span>
+                                <Badge
+                                    variant={
+                                        pendingCount > 0 ? 'default' : 'outline'
+                                    }
+                                    className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-[10px] font-medium"
+                                >
+                                    {pendingCount > 99 ? '99+' : pendingCount}
+                                </Badge>
+                            </div>
+                            <p
+                                className={`mt-1 text-xs ${
+                                    pendingCount > 0
+                                        ? 'text-destructive'
+                                        : 'text-muted-foreground'
+                                }`}
+                            >
+                                {pendingCount > 0
+                                    ? `${pendingCount} sin procesar`
+                                    : 'Sin pagos pendientes'}
+                            </p>
+                        </Link>
+                        <Link
+                            href="/admin/alerts"
+                            data-testid="attention-alerts"
+                            className={`block rounded-lg border p-3 transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+                                newAlerts > 0
+                                    ? 'border-destructive/40 bg-destructive/5'
+                                    : 'border-border bg-card'
+                            }`}
+                        >
+                            <div className="flex items-center gap-2">
+                                <Bell className="h-4 w-4 shrink-0" />
+                                <span className="text-sm font-medium">
+                                    Alertas
+                                </span>
+                                <span className="ml-auto flex items-center gap-1">
+                                    {newAlerts > 0 && (
+                                        <Badge
+                                            variant="destructive"
+                                            className="h-5 min-w-5 rounded-full px-1.5 text-[10px] font-medium"
+                                        >
+                                            {newAlerts > 99
+                                                ? '99+'
+                                                : newAlerts}
+                                        </Badge>
+                                    )}
+                                    {unreadAlerts > 0 && (
+                                        <Badge
+                                            variant="outline"
+                                            className="h-5 min-w-5 rounded-full border-amber-300 bg-amber-50 px-1.5 text-[10px] font-medium text-amber-700"
+                                        >
+                                            {unreadAlerts > 99
+                                                ? '99+'
+                                                : unreadAlerts}
+                                        </Badge>
+                                    )}
+                                </span>
+                            </div>
+                            <p
+                                className={`mt-1 text-xs ${
+                                    newAlerts > 0
+                                        ? 'text-destructive'
+                                        : 'text-muted-foreground'
+                                }`}
+                            >
+                                {alertsSummary}
+                            </p>
+                        </Link>
+                    </div>
+                    {pendingCount === 0 && newAlerts === 0 && unreadAlerts === 0 && (
+                        <Link
+                            href="/admin/reconciliation/pending"
+                            data-testid="attention-clear"
+                            className="block text-sm text-emerald-700 hover:underline dark:text-emerald-400"
+                        >
+                            Todo está al día — sin pagos pendientes ni alertas
+                            nuevas.
+                        </Link>
+                    )}
+                </section>
                 <div className="grid gap-4 xl:grid-cols-2">
-                    {groups.map((group) => (
+                    {ADMIN_NAV_GROUPS.map((group) => (
                         <div key={group.label} className="space-y-2">
                             <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                                 {group.label}
                             </h2>
                             <div className="grid gap-2 sm:grid-cols-2">
-                                {group.items.map(
-                                    ({
-                                        title,
-                                        description,
-                                        href,
-                                        icon: Icon,
-                                        testId,
-                                        badge,
-                                    }) => (
+                                {group.items.map((item) => {
+                                    const Icon = item.icon;
+                                    const badge = getItemBadge(item);
+
+                                    return (
                                         <Link
-                                            key={title}
-                                            href={href}
-                                            data-testid={testId}
-                                            className="block rounded-lg focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                                            key={item.title}
+                                            href={item.href}
+                                            data-testid={item.testId}
+                                            className="block rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                         >
                                             <Card className="transition-colors hover:bg-muted/40">
                                                 <CardHeader className="p-3">
                                                     <div className="flex items-center gap-2">
                                                         <Icon className="h-4 w-4 shrink-0" />
                                                         <CardTitle className="text-sm">
-                                                            {title}
+                                                            {item.title}
                                                         </CardTitle>
                                                         {badge !== undefined &&
                                                             badge}
                                                     </div>
                                                     <CardDescription className="text-xs">
-                                                        {description}
+                                                        {getItemDescription(
+                                                            item,
+                                                        )}
                                                     </CardDescription>
                                                 </CardHeader>
                                             </Card>
                                         </Link>
-                                    ),
-                                )}
+                                    );
+                                })}
                             </div>
                         </div>
                     ))}
