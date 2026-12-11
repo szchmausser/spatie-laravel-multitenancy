@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { Copy, Check, Pencil } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -6,9 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { DeviceShowPageProps, DeviceHeartbeat } from '@/types/models';
 
-type Props = DeviceShowPageProps & {
-    flash?: { success?: string; warning?: string; error?: string };
-};
+type Props = DeviceShowPageProps;
 
 const OFFLINE_THRESHOLD_MINUTES = 15;
 
@@ -137,7 +135,6 @@ function HeartbeatRow({ hb }: { hb: DeviceHeartbeat }) {
 }
 
 export default function DeviceShow({ device, heartbeats }: Props) {
-    const { flash } = usePage<Props>().props;
     const lastHb = device.last_heartbeat_at;
     const online = isOnline(lastHb);
 
@@ -146,19 +143,6 @@ export default function DeviceShow({ device, heartbeats }: Props) {
             <Head title={`Dispositivo: ${device.name}`} />
 
             <div className="flex h-full flex-1 flex-col gap-6 p-6">
-                {/* Flash messages */}
-                {flash?.success && (
-                    <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
-                        {flash.success}
-                    </div>
-                )}
-
-                {flash?.warning && (
-                    <div className="rounded-md border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-800 dark:border-yellow-800 dark:bg-yellow-950 dark:text-yellow-200">
-                        {flash.warning}
-                    </div>
-                )}
-
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <div>

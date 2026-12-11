@@ -58,8 +58,8 @@ const TABS = [
 
 const BANK_OPTIONS = [
     { value: '_all', label: 'Todos los bancos' },
-    { value: 'BDV', label: 'Banco de Venezuela (BDV)' },
-    { value: 'BNC', label: 'Banco Nacional de Crédito (BNC)' },
+    { value: 'bdv', label: 'Banco de Venezuela (BDV)' },
+    { value: 'bnc', label: 'Banco Nacional de Crédito (BNC)' },
 ];
 
 type StatsPageProps = {

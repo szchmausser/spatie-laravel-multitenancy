@@ -39,10 +39,7 @@ export default function PaymentNotificationsIndex({
     notifications,
     filters,
     bank_codes,
-    flash,
-}: PaymentNotificationPageProps & {
-    flash?: { success?: string; error?: string };
-}) {
+}: PaymentNotificationPageProps) {
     const { auth, polling_interval_seconds } = usePage<{
         auth: Auth;
         polling_interval_seconds: number;
@@ -62,11 +59,11 @@ export default function PaymentNotificationsIndex({
     function applyFilters() {
         const params: Record<string, string> = {};
 
-        if (parseStatus) {
+        if (parseStatus && parseStatus !== 'all') {
             params.parse_status = parseStatus;
         }
 
-        if (bankCode) {
+        if (bankCode && bankCode !== 'all') {
             params.bank_code = bankCode;
         }
 
@@ -156,18 +153,6 @@ export default function PaymentNotificationsIndex({
                     Monitorear notificaciones bancarias entrantes del sistema de
                     conciliación.
                 </p>
-
-                {flash?.success && (
-                    <div className="rounded-md border border-green-200 bg-green-50 p-4 text-sm text-green-800">
-                        {flash.success}
-                    </div>
-                )}
-
-                {flash?.error && (
-                    <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-                        {flash.error}
-                    </div>
-                )}
 
                 {/* Filters */}
                 <Card>

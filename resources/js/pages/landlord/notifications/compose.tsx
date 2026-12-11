@@ -39,9 +39,6 @@ interface ComposeProps {
         roles?: string[];
         send_to_all?: boolean;
     };
-    flash?: {
-        success?: string;
-    };
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -58,7 +55,6 @@ export default function ComposeNotification({
     tenants,
     preview,
     form: initialForm,
-    flash,
 }: ComposeProps) {
     const [isPreviewMode, setIsPreviewMode] = useState(!!preview);
     const { data, setData, post, processing, errors } = useForm({
@@ -126,17 +122,15 @@ export default function ComposeNotification({
         setIsPreviewMode(false);
     };
 
+    const previewDisabledReason =
+        data.tenant_ids.length === 0
+            ? 'Select at least one tenant to preview.'
+            : !data.message
+              ? 'Write a message to preview.'
+              : null;
+
     return (
         <div className="p-6">
-            {flash?.success && (
-                <div
-                    className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-800"
-                    data-testid="success-banner"
-                >
-                    {flash.success}
-                </div>
-            )}
-
             <div className="mb-6">
                 <h1 className="text-2xl font-bold">
                     {isPreviewMode
@@ -298,6 +292,22 @@ export default function ComposeNotification({
                     </div>
 
                     {/* Action Buttons */}
+                    {isPreviewMode && (
+                        <div className="space-y-2">
+                            <p
+                                className="text-sm text-muted-foreground"
+                                data-testid="preview-total"
+                            >
+                                Total recipients: {totalRecipients}
+                            </p>
+                            {totalRecipients === 0 && (
+                                <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                                    No recipients will receive this
+                                    notification.
+                                </p>
+                            )}
+                        </div>
+                    )}
                     <div className="flex gap-3 border-t pt-4">
                         {!isPreviewMode ? (
                             <Button
@@ -316,7 +326,9 @@ export default function ComposeNotification({
                             <>
                                 <Button
                                     onClick={handleSend}
-                                    disabled={processing}
+                                    disabled={
+                                        processing || totalRecipients === 0
+                                    }
                                     data-testid="send-btn"
                                 >
                                     <Send className="mr-2 h-4 w-4" />
@@ -333,6 +345,11 @@ export default function ComposeNotification({
                             </>
                         )}
                     </div>
+                    {!isPreviewMode && previewDisabledReason && (
+                        <p className="text-xs text-muted-foreground">
+                            {previewDisabledReason}
+                        </p>
+                    )}
                 </CardContent>
             </Card>
 
@@ -384,10 +401,7 @@ export default function ComposeNotification({
                                 <tfoot>
                                     <tr className="bg-muted/30 font-medium">
                                         <td className="px-4 py-2">Total</td>
-                                        <td
-                                            className="px-4 py-2 text-right"
-                                            data-testid="preview-total"
-                                        >
+                                        <td className="px-4 py-2 text-right">
                                             {totalRecipients}
                                         </td>
                                     </tr>

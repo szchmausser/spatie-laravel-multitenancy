@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Landlord;
 
+use App\Enums\BankCode;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
@@ -171,7 +172,7 @@ class ReconciliationDashboardController extends Controller
         $validated = $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date'],
-            'bank_code' => ['nullable', 'string', 'max:20'],
+            'bank_code' => ['nullable', 'string', 'in:'.implode(',', array_column(BankCode::cases(), 'value'))],
             'tenant_id' => ['nullable', 'integer', 'exists:tenants,id'],
         ]);
 

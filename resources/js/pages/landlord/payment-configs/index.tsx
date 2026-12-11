@@ -1,4 +1,4 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -28,7 +28,6 @@ type ConfigsByType = {
 
 type PageProps = {
     configsByType: ConfigsByType;
-    flash?: { success?: string; warning?: string; error?: string };
 };
 
 const typeLabel: Record<string, string> = {
@@ -37,7 +36,6 @@ const typeLabel: Record<string, string> = {
 };
 
 export default function PaymentConfigIndex({ configsByType }: PageProps) {
-    const { flash } = usePage<PageProps>().props;
     const hasAnyConfig = Object.values(configsByType).some(
         (configs) => configs.length > 0,
     );
@@ -64,18 +62,6 @@ export default function PaymentConfigIndex({ configsByType }: PageProps) {
                         </Link>
                     </Button>
                 </div>
-
-                {flash?.success && (
-                    <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
-                        {flash.success}
-                    </div>
-                )}
-
-                {flash?.warning && (
-                    <div className="rounded-md border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-800 dark:border-yellow-800 dark:bg-yellow-950 dark:text-yellow-200">
-                        {flash.warning}
-                    </div>
-                )}
 
                 {!hasAnyConfig ? (
                     <Card>
@@ -170,6 +156,7 @@ export default function PaymentConfigIndex({ configsByType }: PageProps) {
                                                                 >
                                                                     <Link
                                                                         href={`/admin/payment-configs/${config.id}/edit`}
+                                                                        aria-label={`Editar cuenta ${config.label}`}
                                                                     >
                                                                         <Pencil className="h-4 w-4" />
                                                                     </Link>
@@ -216,6 +203,7 @@ function DeleteDialog({ config }: { config: PaymentMethodConfig }) {
                 <Button
                     variant="ghost"
                     size="sm"
+                    aria-label={`Eliminar cuenta ${config.label}`}
                     data-testid={`delete-config-${config.id}`}
                 >
                     <Trash2 className="h-4 w-4 text-destructive" />

@@ -43,7 +43,6 @@ type ChannelOption = {
 type PageProps = {
     groups: GroupedConfigs;
     availableChannels: ChannelOption[];
-    flash?: { success?: string; error?: string };
     errors?: Record<string, string>;
 };
 
@@ -177,6 +176,7 @@ function EditDialog({
             : [],
     );
     const [processing, setProcessing] = useState(false);
+    const [confirming, setConfirming] = useState(false);
 
     const toggleChannel = (value: string) => {
         setSelectedChannels((prev) =>
@@ -188,6 +188,11 @@ function EditDialog({
 
     function handleSubmit() {
         if (!config) {
+            return;
+        }
+
+        if (isRegex && stringValue !== config.value && !confirming) {
+            setConfirming(true);
             return;
         }
 
@@ -208,6 +213,7 @@ function EditDialog({
             {
                 preserveScroll: true,
                 onSuccess: () => {
+                    setConfirming(false);
                     onOpenChange(false);
                     setProcessing(false);
                 },
@@ -223,7 +229,15 @@ function EditDialog({
     }
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog
+            open={open}
+            onOpenChange={(nextOpen) => {
+                if (!nextOpen) {
+                    setConfirming(false);
+                }
+                onOpenChange(nextOpen);
+            }}
+        >
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Editar configuración</DialogTitle>
@@ -306,7 +320,7 @@ function EditDialog({
                                 data-testid="input-value"
                                 value={stringValue}
                                 onChange={(e) => setStringValue(e.target.value)}
-                                className="flex h-24 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 font-mono text-xs shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:ring-destructive/40"
+                                className="flex h-24 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 font-mono text-xs shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:ring-destructive/40"
                             />
                         ) : (
                             <Input
@@ -323,22 +337,79 @@ function EditDialog({
                             </p>
                         )}
                     </div>
+
+                    {confirming && (
+                        <div className="space-y-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                            <p className="font-medium">
+                                Confirmar cambio de expresión regular
+                            </p>
+                            <p>
+                                <span className="font-medium">Clave: </span>
+                                <code className="font-mono break-all">
+                                    {config.key}
+                                </code>
+                            </p>
+                            <p>
+                                <span className="font-medium">
+                                    Valor actual:{' '}
+                                </span>
+                                <code className="font-mono break-all">
+                                    {config.value}
+                                </code>
+                            </p>
+                            <p>
+                                <span className="font-medium">
+                                    Nuevo valor:{' '}
+                                </span>
+                                <code className="font-mono break-all">
+                                    {stringValue}
+                                </code>
+                            </p>
+                            <p>
+                                Advertencia: este cambio afecta el análisis
+                                de los SMS bancarios.
+                            </p>
+                        </div>
+                    )}
                 </div>
 
                 <DialogFooter>
-                    <Button
-                        variant="outline"
-                        onClick={() => onOpenChange(false)}
-                    >
-                        Cancelar
-                    </Button>
-                    <Button
-                        onClick={handleSubmit}
-                        disabled={processing}
-                        data-testid="save-config-btn"
-                    >
-                        {processing ? 'Guardando...' : 'Guardar'}
-                    </Button>
+                    {confirming ? (
+                        <>
+                            <Button
+                                variant="outline"
+                                onClick={() => setConfirming(false)}
+                                disabled={processing}
+                            >
+                                Back
+                            </Button>
+                            <Button
+                                onClick={handleSubmit}
+                                disabled={processing}
+                                data-testid="confirm-save-config-btn"
+                            >
+                                {processing
+                                    ? 'Guardando...'
+                                    : 'Confirmar guardar'}
+                            </Button>
+                        </>
+                    ) : (
+                        <>
+                            <Button
+                                variant="outline"
+                                onClick={() => onOpenChange(false)}
+                            >
+                                Cancelar
+                            </Button>
+                            <Button
+                                onClick={handleSubmit}
+                                disabled={processing}
+                                data-testid="save-config-btn"
+                            >
+                                {processing ? 'Guardando...' : 'Guardar'}
+                            </Button>
+                        </>
+                    )}
                 </DialogFooter>
             </DialogContent>
         </Dialog>
@@ -346,7 +417,6 @@ function EditDialog({
 }
 
 export default function SystemConfigsIndex({ groups }: PageProps) {
-    const { flash } = usePage<PageProps>().props;
     const [editConfig, setEditConfig] = useState<SystemConfig | null>(null);
     const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -375,12 +445,6 @@ export default function SystemConfigsIndex({ groups }: PageProps) {
                         </p>
                     </div>
                 </div>
-
-                {flash?.success && (
-                    <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
-                        {flash.success}
-                    </div>
-                )}
 
                 {groupKeys.length === 0 ? (
                     <Card>
@@ -481,6 +545,7 @@ export default function SystemConfigsIndex({ groups }: PageProps) {
                                                     <Button
                                                         variant="ghost"
                                                         size="sm"
+                                                        aria-label={`Editar ${config.key}`}
                                                         onClick={() =>
                                                             openEdit(config)
                                                         }

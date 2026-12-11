@@ -539,3 +539,35 @@ test('stats empty state', function () {
             ->where('stats.total_amount_cents', 0)
         );
 });
+
+test('stats filters by_bank by lowercase bank_code and rejects uppercase bank_code', function () {
+    $this->actingAs($this->admin);
+
+    $bdvPayment = createPaymentForTest(['status' => PaymentStatus::Verified]);
+    $bdvNotification = PaymentNotification::factory()->createQuietly(['bank_code' => 'bdv']);
+    PaymentMatch::factory()->createQuietly([
+        'payment_id' => $bdvPayment->id,
+        'payment_notification_id' => $bdvNotification->id,
+        'match_status' => 'matched',
+    ]);
+
+    $bncPayment = createPaymentForTest(['status' => PaymentStatus::Verified]);
+    $bncNotification = PaymentNotification::factory()->createQuietly(['bank_code' => 'bnc']);
+    PaymentMatch::factory()->createQuietly([
+        'payment_id' => $bncPayment->id,
+        'payment_notification_id' => $bncNotification->id,
+        'match_status' => 'matched',
+    ]);
+
+    $this->get(route('landlord.reconciliation.stats', ['bank_code' => 'bdv']))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('landlord/reconciliation/stats')
+            ->has('stats.by_bank', 1)
+            ->where('stats.by_bank.0.bank_code', 'bdv')
+        );
+
+    $this->from(route('landlord.reconciliation.stats'))
+        ->get(route('landlord.reconciliation.stats', ['bank_code' => 'BDV']))
+        ->assertSessionHasErrors('bank_code');
+});

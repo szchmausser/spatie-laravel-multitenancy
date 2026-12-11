@@ -112,11 +112,11 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
     function applyFilters() {
         const params: Record<string, string> = {};
 
-        if (severity) {
+        if (severity && severity !== 'all') {
             params.severity = severity;
         }
 
-        if (readFilter) {
+        if (readFilter && readFilter !== 'all') {
             params.read = readFilter;
         }
 
@@ -129,6 +129,18 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
         }
 
         router.get('/admin/alerts', params, {
+            preserveState: true,
+            preserveScroll: true,
+        });
+    }
+
+    function clearFilters() {
+        setSeverity('');
+        setReadFilter('');
+        setFrom('');
+        setTo('');
+
+        router.get('/admin/alerts', {}, {
             preserveState: true,
             preserveScroll: true,
         });
@@ -283,6 +295,13 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                             </div>
 
                             <Button onClick={applyFilters}>Filtrar</Button>
+                            <Button
+                                variant="outline"
+                                onClick={clearFilters}
+                                data-testid="clear-filters-btn"
+                            >
+                                Limpiar
+                            </Button>
                         </div>
                     </CardContent>
                 </Card>

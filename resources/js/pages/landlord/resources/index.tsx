@@ -10,6 +10,7 @@ import {
     Globe,
 } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -103,6 +104,8 @@ export default function ResourcesIndex({
     resources: Resource[];
 }) {
     const [search, setSearch] = useState('');
+    const [processingResourceId, setProcessingResourceId] =
+        useState<number | null>(null);
 
     const filtered = resources.filter((resource) => {
         const term = search.toLowerCase();
@@ -345,7 +348,31 @@ export default function ResourcesIndex({
                                                                     destroy(
                                                                         resource.id,
                                                                     ).url,
+                                                                    {
+                                                                        onStart: () =>
+                                                                            setProcessingResourceId(
+                                                                                resource.id,
+                                                                            ),
+                                                                        onError: (
+                                                                            errors,
+                                                                        ) => {
+                                                                            toast.error(
+                                                                                Object.values(
+                                                                                    errors,
+                                                                                )[0] ??
+                                                                                    'Failed to retire resource.',
+                                                                            );
+                                                                        },
+                                                                        onFinish: () =>
+                                                                            setProcessingResourceId(
+                                                                                null,
+                                                                            ),
+                                                                    },
                                                                 )
+                                                            }
+                                                            disabled={
+                                                                processingResourceId ===
+                                                                resource.id
                                                             }
                                                             data-testid={`confirm-retire-resource-btn-${resource.id}`}
                                                         >

@@ -27,13 +27,32 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
 
+        $flashSuccess = $request->session()->get('success');
+        $flashWarning = $request->session()->get('warning');
+        $flashError = $request->session()->get('error');
+
+        // Landlord-only toast derived from session flash (success > warning > error).
+        // Tenant pages keep their own banners and must not double-toast.
+        $flashToast = null;
+
+        if ($user instanceof Landlord) {
+            if ($flashSuccess) {
+                $flashToast = ['type' => 'success', 'message' => (string) $flashSuccess];
+            } elseif ($flashWarning) {
+                $flashToast = ['type' => 'warning', 'message' => (string) $flashWarning];
+            } elseif ($flashError) {
+                $flashToast = ['type' => 'error', 'message' => (string) $flashError];
+            }
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'flash' => [
-                'success' => $request->session()->get('success'),
-                'warning' => $request->session()->get('warning'),
-                'error' => $request->session()->get('error'),
+                'success' => $flashSuccess,
+                'warning' => $flashWarning,
+                'error' => $flashError,
+                'toast' => $flashToast,
             ],
             'auth' => [
                 'user' => $this->resolveUserProp($user),

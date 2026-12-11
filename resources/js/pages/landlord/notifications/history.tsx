@@ -30,9 +30,6 @@ interface PaginatedLogs {
 
 interface HistoryProps {
     logs: PaginatedLogs;
-    flash?: {
-        success?: string;
-    };
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -40,7 +37,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Anuncios', href: '#' },
 ];
 
-export default function NotificationHistory({ logs, flash }: HistoryProps) {
+export default function NotificationHistory({ logs }: HistoryProps) {
     const handlePageChange = (page: number) => {
         router.get(
             '/admin/notifications/history',
@@ -51,15 +48,6 @@ export default function NotificationHistory({ logs, flash }: HistoryProps) {
 
     return (
         <div className="p-6">
-            {flash?.success && (
-                <div
-                    className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-800"
-                    data-testid="success-banner"
-                >
-                    {flash.success}
-                </div>
-            )}
-
             <div className="mb-6 flex items-center justify-between">
                 <div>
                     <h1 className="text-2xl font-bold">Notification History</h1>
@@ -177,6 +165,7 @@ export default function NotificationHistory({ logs, flash }: HistoryProps) {
                                         handlePageChange(logs.current_page - 1)
                                     }
                                     data-testid="prev-page-btn"
+                                    aria-label="Página anterior"
                                 >
                                     <ChevronLeft className="h-4 w-4" />
                                 </Button>
@@ -190,6 +179,7 @@ export default function NotificationHistory({ logs, flash }: HistoryProps) {
                                         handlePageChange(logs.current_page + 1)
                                     }
                                     data-testid="next-page-btn"
+                                    aria-label="Página siguiente"
                                 >
                                     <ChevronRight className="h-4 w-4" />
                                 </Button>

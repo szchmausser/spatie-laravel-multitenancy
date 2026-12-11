@@ -1,4 +1,4 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Check, Copy, Eye, Plus, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -23,7 +23,6 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 type PageProps = {
     devices: Device[];
-    flash?: { success?: string; warning?: string; error?: string };
 };
 
 const OFFLINE_THRESHOLD_MINUTES = 15;
@@ -76,22 +75,26 @@ function TokenCell({ token }: { token: string }) {
             <button
                 type="button"
                 onClick={handleCopy}
-                className="text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-foreground"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 title="Copiar token"
+                aria-label="Copiar token"
             >
                 {copied ? (
-                    <Check className="h-3.5 w-3.5 text-green-500" />
+                    <Check className="h-4 w-4 text-green-500" />
                 ) : (
-                    <Copy className="h-3.5 w-3.5" />
+                    <Copy className="h-4 w-4" />
                 )}
             </button>
+            {copied && (
+                <span className="sr-only" aria-live="polite">
+                    Copiado
+                </span>
+            )}
         </div>
     );
 }
 
 export default function DeviceIndex({ devices }: PageProps) {
-    const { flash } = usePage<PageProps>().props;
-
     return (
         <>
             <Head title="Dispositivos" />
@@ -112,18 +115,6 @@ export default function DeviceIndex({ devices }: PageProps) {
                         </Link>
                     </Button>
                 </div>
-
-                {flash?.success && (
-                    <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
-                        {flash.success}
-                    </div>
-                )}
-
-                {flash?.warning && (
-                    <div className="rounded-md border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-800 dark:border-yellow-800 dark:bg-yellow-950 dark:text-yellow-200">
-                        {flash.warning}
-                    </div>
-                )}
 
                 {devices.length === 0 ? (
                     <Card>
@@ -243,6 +234,7 @@ export default function DeviceIndex({ devices }: PageProps) {
                                                         >
                                                             <Link
                                                                 href={`/admin/devices/${device.id}`}
+                                                                aria-label={`Ver dispositivo ${device.name}`}
                                                             >
                                                                 <Eye className="h-4 w-4" />
                                                             </Link>
@@ -254,6 +246,7 @@ export default function DeviceIndex({ devices }: PageProps) {
                                                         >
                                                             <Link
                                                                 href={`/admin/devices/${device.id}/edit`}
+                                                                aria-label={`Editar dispositivo ${device.name}`}
                                                             >
                                                                 <Pencil className="h-4 w-4" />
                                                             </Link>

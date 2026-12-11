@@ -1,6 +1,7 @@
 import { router, Link } from '@inertiajs/react';
 import { Plus, Pencil, Power, Package, Search } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,6 +32,9 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function PlansIndex({ plans }: { plans: Plan[] }) {
     const [search, setSearch] = useState('');
+    const [processingPlanId, setProcessingPlanId] = useState<number | null>(
+        null,
+    );
 
     const filtered = plans.filter((plan) => {
         const term = search.toLowerCase();
@@ -201,7 +205,31 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                                                                     is_active:
                                                                         !plan.is_active,
                                                                 },
+                                                                {
+                                                                    onStart: () =>
+                                                                        setProcessingPlanId(
+                                                                            plan.id,
+                                                                        ),
+                                                                    onError: (
+                                                                        errors,
+                                                                    ) => {
+                                                                        toast.error(
+                                                                            Object.values(
+                                                                                errors,
+                                                                            )[0] ??
+                                                                                'Failed to update plan.',
+                                                                        );
+                                                                    },
+                                                                    onFinish: () =>
+                                                                        setProcessingPlanId(
+                                                                            null,
+                                                                        ),
+                                                                },
                                                             )
+                                                        }
+                                                        disabled={
+                                                            processingPlanId ===
+                                                            plan.id
                                                         }
                                                         data-testid={`confirm-toggle-plan-btn-${plan.id}`}
                                                     >

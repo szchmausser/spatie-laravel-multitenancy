@@ -13,6 +13,7 @@ import {
     ShoppingCart,
 } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -68,16 +69,48 @@ export default function TenantShow({
     }>;
 }) {
     const [selectedPlanId, setSelectedPlanId] = useState<number>(
-        subscription?.plan_id ?? availablePlans[0]?.id ?? 0,
+        subscription?.plan_id ?? 0,
     );
+    const [assignOpen, setAssignOpen] = useState(false);
+    const [assignProcessing, setAssignProcessing] = useState(false);
+    const [deleteProcessing, setDeleteProcessing] = useState(false);
 
     const handleAssign = (): void => {
         if (!selectedPlanId) {
             return;
         }
 
-        router.post(assign(tenant.id).url, { plan_id: selectedPlanId });
+        router.post(assign(tenant.id).url, { plan_id: selectedPlanId }, {
+            onStart: () => setAssignProcessing(true),
+            onSuccess: () => {
+                setAssignOpen(false);
+                setAssignProcessing(false);
+            },
+            onError: (errors) => {
+                setAssignProcessing(false);
+                toast.error(
+                    Object.values(errors)[0] ?? 'Failed to assign plan.',
+                );
+            },
+            onFinish: () => setAssignProcessing(false),
+        });
     };
+
+    const handleDelete = (): void => {
+        router.delete(destroy(tenant.id).url, {
+            onStart: () => setDeleteProcessing(true),
+            onError: (errors) => {
+                toast.error(
+                    Object.values(errors)[0] ?? 'Failed to delete tenant.',
+                );
+            },
+            onFinish: () => setDeleteProcessing(false),
+        });
+    };
+
+    const selectedPlan = availablePlans.find(
+        (p) => p.id === selectedPlanId,
+    );
 
     const currentPlan = subscription?.plan;
     const enabledFeatures = currentPlan
@@ -136,9 +169,8 @@ export default function TenantShow({
                                 <Button
                                     variant="destructive"
                                     data-testid="confirm-delete-btn"
-                                    onClick={() =>
-                                        router.delete(destroy(tenant.id).url)
-                                    }
+                                    disabled={deleteProcessing}
+                                    onClick={handleDelete}
                                 >
                                     <Trash2 className="h-4 w-4" />
                                     Delete
@@ -312,11 +344,13 @@ export default function TenantShow({
                                 onChange={(e) =>
                                     setSelectedPlanId(Number(e.target.value))
                                 }
-                                className="flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                                className="flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                             >
-                                {availablePlans.length === 0 && (
-                                    <option value={0}>
-                                        No active plans available
+                                {selectedPlanId === 0 && (
+                                    <option value={0} disabled>
+                                        {availablePlans.length === 0
+                                            ? 'No active plans available'
+                                            : 'Select a plan'}
                                     </option>
                                 )}
                                 {availablePlans.map((p) => (
@@ -326,13 +360,62 @@ export default function TenantShow({
                                     </option>
                                 ))}
                             </select>
-                            <Button
-                                onClick={handleAssign}
-                                disabled={!selectedPlanId}
-                                data-testid="assign-plan-btn"
+                            <Dialog
+                                open={assignOpen}
+                                onOpenChange={setAssignOpen}
                             >
-                                Assign
-                            </Button>
+                                <DialogTrigger asChild>
+                                    <Button
+                                        disabled={!selectedPlanId}
+                                        data-testid="assign-plan-btn"
+                                    >
+                                        Assign
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogTitle>Assign plan?</DialogTitle>
+                                    <DialogDescription>
+                                        Assigning a new plan activates it
+                                        immediately and ends any previous
+                                        subscription.
+                                    </DialogDescription>
+                                    <div className="space-y-2 text-sm">
+                                        <p>
+                                            <span className="text-muted-foreground">
+                                                Current plan:{' '}
+                                            </span>
+                                            {currentPlan
+                                                ? `${currentPlan.name} — ${formatPrice(currentPlan.price_cents)}`
+                                                : 'No current plan'}
+                                        </p>
+                                        <p>
+                                            <span className="text-muted-foreground">
+                                                New plan:{' '}
+                                            </span>
+                                            {selectedPlan
+                                                ? `${selectedPlan.name} — ${formatPrice(selectedPlan.price_cents)}`
+                                                : 'Select a plan'}
+                                        </p>
+                                    </div>
+                                    <DialogFooter className="gap-2">
+                                        <DialogClose asChild>
+                                            <Button variant="secondary">
+                                                Cancel
+                                            </Button>
+                                        </DialogClose>
+                                        <Button
+                                            onClick={handleAssign}
+                                            disabled={
+                                                assignProcessing ||
+                                                !selectedPlanId
+                                            }
+                                            data-testid="confirm-assign-plan-btn"
+                                        >
+                                            Assign
+                                        </Button>
+                                    </DialogFooter>
+                                </DialogContent>
+                            </Dialog>
                         </div>
                     </div>
                 </CardContent>

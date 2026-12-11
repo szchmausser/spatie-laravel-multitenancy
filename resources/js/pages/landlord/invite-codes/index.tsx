@@ -1,4 +1,4 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { PenLine, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -23,7 +23,6 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 type PageProps = {
     codes: DeviceInviteCode[];
-    flash?: { success?: string; warning?: string; error?: string };
 };
 
 function formatDateTime(dateStr: string | null): string {
@@ -44,8 +43,6 @@ function formatDateTime(dateStr: string | null): string {
 }
 
 export default function InviteCodeIndex({ codes }: PageProps) {
-    const { flash } = usePage<PageProps>().props;
-
     return (
         <>
             <Head title="Códigos de Invitación" />
@@ -68,12 +65,6 @@ export default function InviteCodeIndex({ codes }: PageProps) {
                         </Link>
                     </Button>
                 </div>
-
-                {flash?.success && (
-                    <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
-                        {flash.success}
-                    </div>
-                )}
 
                 {codes.length === 0 ? (
                     <Card>
@@ -173,6 +164,7 @@ export default function InviteCodeIndex({ codes }: PageProps) {
                                                         >
                                                             <Link
                                                                 href={`/admin/invite-codes/${code.id}/edit`}
+                                                                aria-label={`Editar código ${code.code}`}
                                                             >
                                                                 <PenLine className="h-4 w-4" />
                                                             </Link>
@@ -213,7 +205,11 @@ function DeleteDialog({ code }: { code: DeviceInviteCode }) {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="ghost" size="sm">
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Eliminar código ${code.code}`}
+                >
                     <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
             </DialogTrigger>
