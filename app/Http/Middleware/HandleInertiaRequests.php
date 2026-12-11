@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -31,17 +32,22 @@ class HandleInertiaRequests extends Middleware
         $flashWarning = $request->session()->get('warning');
         $flashError = $request->session()->get('error');
 
-        // Landlord-only toast derived from session flash (success > warning > error).
+        // Landlord-only toasts derived from session flash, most severe
+        // first (error, warning, success); every present message is kept.
         // Tenant pages keep their own banners and must not double-toast.
-        $flashToast = null;
+        $flashToasts = [];
 
         if ($user instanceof Landlord) {
+            if ($flashError) {
+                $flashToasts[] = ['id' => (string) Str::uuid(), 'type' => 'error', 'message' => (string) $flashError];
+            }
+
+            if ($flashWarning) {
+                $flashToasts[] = ['id' => (string) Str::uuid(), 'type' => 'warning', 'message' => (string) $flashWarning];
+            }
+
             if ($flashSuccess) {
-                $flashToast = ['type' => 'success', 'message' => (string) $flashSuccess];
-            } elseif ($flashWarning) {
-                $flashToast = ['type' => 'warning', 'message' => (string) $flashWarning];
-            } elseif ($flashError) {
-                $flashToast = ['type' => 'error', 'message' => (string) $flashError];
+                $flashToasts[] = ['id' => (string) Str::uuid(), 'type' => 'success', 'message' => (string) $flashSuccess];
             }
         }
 
@@ -52,7 +58,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => $flashSuccess,
                 'warning' => $flashWarning,
                 'error' => $flashError,
-                'toast' => $flashToast,
+                'toasts' => $flashToasts,
             ],
             'auth' => [
                 'user' => $this->resolveUserProp($user),

@@ -5,7 +5,9 @@ import type { FlashToast } from '@/types/ui';
 
 type ToastPageProps = {
     auth?: { is_admin?: boolean };
-    flash?: { toast?: FlashToast | null };
+    flash?: {
+        toasts?: (FlashToast & { id?: string })[] | null;
+    };
 };
 
 /**
@@ -29,21 +31,23 @@ export function useFlashToast(): void {
 }
 
 /**
- * Shared flash.toast page prop (landlord only, derived in
- * HandleInertiaRequests from session success > warning > error).
+ * Shared flash.toasts page prop (landlord only, derived in
+ * HandleInertiaRequests from session error/warning/success flash).
  * Must be rendered inside the Inertia page context (AppLayout);
  * gated to landlord admins so tenant pages do not double-toast
- * alongside their own flash handling.
+ * alongside their own flash handling. Each toast carries a
+ * per-response id from the middleware, so repeating the same
+ * action toasts again while unchanged props do not re-fire.
  */
 export function SharedFlashToastListener(): null {
     const { auth, flash } = usePage<ToastPageProps>().props;
-    const sharedToast = flash?.toast;
+    const sharedToasts = flash?.toasts;
     const isAdmin = auth?.is_admin ?? false;
-    const lastSharedToastRef = useRef<string | null>(null);
+    const lastSharedToastsRef = useRef<string | null>(null);
 
     useEffect(() => {
-        if (!sharedToast) {
-            lastSharedToastRef.current = null;
+        if (!sharedToasts?.length) {
+            lastSharedToastsRef.current = null;
             return;
         }
 
@@ -51,15 +55,22 @@ export function SharedFlashToastListener(): null {
             return;
         }
 
-        const key = `${sharedToast.type}:${sharedToast.message}`;
+        const key = sharedToasts
+            .map(
+                (toastItem) =>
+                    toastItem.id ?? `${toastItem.type}:${toastItem.message}`,
+            )
+            .join('|');
 
-        if (lastSharedToastRef.current === key) {
+        if (lastSharedToastsRef.current === key) {
             return;
         }
 
-        lastSharedToastRef.current = key;
-        toast[sharedToast.type](sharedToast.message);
-    }, [isAdmin, sharedToast]);
+        lastSharedToastsRef.current = key;
+        sharedToasts.forEach((toastItem) =>
+            toast[toastItem.type](toastItem.message),
+        );
+    }, [isAdmin, sharedToasts]);
 
     return null;
 }
