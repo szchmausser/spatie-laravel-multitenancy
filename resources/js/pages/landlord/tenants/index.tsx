@@ -18,8 +18,15 @@ import type { BreadcrumbItem, Subscription } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
-    { title: 'Tenants', href: '/admin/tenants' },
+    { title: 'Inquilinos', href: '/admin/tenants' },
 ];
+
+const STATUS_LABELS: Record<string, string> = {
+    active: 'activo',
+    expired: 'expirado',
+    cancelled: 'cancelado',
+    trialing: 'en prueba',
+};
 
 type TenantRow = {
     id: number;
@@ -37,17 +44,17 @@ export default function TenantIndex({
     return (
         <div className="p-6">
             <div className="mb-6 flex items-center justify-between">
-                <h1 className="text-2xl font-bold">Tenants</h1>
+                <h1 className="text-2xl font-bold">Inquilinos</h1>
                 <Button asChild data-testid="create-tenant-btn">
                     <Link href={create().url}>
                         <Plus className="h-4 w-4" />
-                        Create Tenant
+                        Crear inquilino
                     </Link>
                 </Button>
             </div>
             <div className="divide-y rounded-lg border">
                 {tenants.length === 0 ? (
-                    <p className="p-4 text-gray-500">No tenants yet.</p>
+                    <p className="p-4 text-gray-500">Todavía no hay inquilinos.</p>
                 ) : (
                     tenants.map((tenant) => {
                         const sub = tenant.subscription ?? null;
@@ -94,7 +101,7 @@ export default function TenantIndex({
                                         <span
                                             data-testid={`tenant-plan-${tenant.id}`}
                                         >
-                                            {plan ? plan.name : 'No plan'}
+                                            {plan ? plan.name : 'Sin plan'}
                                         </span>
                                     </span>
                                     {sub ? (
@@ -102,11 +109,11 @@ export default function TenantIndex({
                                             variant={variant}
                                             data-testid={`tenant-sub-status-${tenant.id}`}
                                         >
-                                            {status}
+                                            {STATUS_LABELS[status] ?? status}
                                         </Badge>
                                     ) : (
                                         <Badge variant="outline">
-                                            no subscription
+                                            sin suscripción
                                         </Badge>
                                     )}
                                     <span
@@ -129,7 +136,7 @@ export default function TenantIndex({
                                     >
                                         <Link href={edit(tenant.id).url}>
                                             <Pencil className="h-4 w-4" />
-                                            Edit
+                                            Editar
                                         </Link>
                                     </Button>
                                     <Button
@@ -140,7 +147,7 @@ export default function TenantIndex({
                                     >
                                         <Link href={show(tenant.id).url}>
                                             <Eye className="h-4 w-4" />
-                                            View
+                                            Ver
                                         </Link>
                                     </Button>
                                 </div>

@@ -42,7 +42,7 @@ export function TenantForm({
         <div className="p-6">
             <div className="mb-6 flex items-center justify-between">
                 <h1 className="w-[200px] truncate text-2xl font-bold">
-                    {mode === 'create' ? 'Create Tenant' : 'Edit Tenant'}
+                    {mode === 'create' ? 'Crear inquilino' : 'Editar inquilino'}
                 </h1>
                 <div className="flex shrink-0 gap-2">
                     {onCancel}
@@ -62,21 +62,21 @@ export function TenantForm({
                         )}
                         {mode === 'create'
                             ? processing
-                                ? 'Creating...'
-                                : 'Create Tenant'
+                                ? 'Creando...'
+                                : 'Crear inquilino'
                             : processing
-                              ? 'Saving...'
-                              : 'Save'}
+                              ? 'Guardando...'
+                              : 'Guardar'}
                     </Button>
                 </div>
             </div>
             <Card>
                 <CardHeader>
-                    <CardTitle>Tenant details</CardTitle>
+                    <CardTitle>Datos del inquilino</CardTitle>
                     <CardDescription>
                         {mode === 'create'
-                            ? 'Configure the basic information for the new tenant. The database will be created and migrated automatically.'
-                            : 'Update the tenant information. The database structure is not affected by these changes.'}
+                            ? 'Configura la información básica del nuevo inquilino. La base de datos se creará y migrará automáticamente.'
+                            : 'Actualiza la información del inquilino. La estructura de la base de datos no se ve afectada por estos cambios.'}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -86,7 +86,7 @@ export function TenantForm({
                             className="flex items-center gap-2"
                         >
                             <Building className="h-4 w-4" />
-                            Name
+                            Nombre
                         </Label>
                         <Input
                             id="name"
@@ -109,7 +109,7 @@ export function TenantForm({
                             className="flex items-center gap-2"
                         >
                             <Globe className="h-4 w-4" />
-                            Domain
+                            Dominio
                         </Label>
                         <Input
                             id="domain"
@@ -128,7 +128,7 @@ export function TenantForm({
                             className="flex items-center gap-2"
                         >
                             <Database className="h-4 w-4" />
-                            Database
+                            Base de datos
                         </Label>
                         <Input
                             id="database"
@@ -146,13 +146,13 @@ export function TenantForm({
             {mode === 'create' && (
                 <Card className="mt-6">
                     <CardHeader>
-                        <CardTitle>Owner account</CardTitle>
+                        <CardTitle>Cuenta del propietario</CardTitle>
                         <CardDescription>
-                            The first user of the tenant will be created
-                            automatically as its owner and will receive a
-                            welcome email to set their password. The tenant
-                            starts on the free plan; paid plans are only
-                            activated after a verified payment.
+                            El primer usuario del inquilino se creará
+                            automáticamente como propietario y recibirá un
+                            correo de bienvenida para fijar su contraseña. El
+                            inquilino empieza en el plan gratuito; los planes
+                            pagos solo se activan tras un pago verificado.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -162,7 +162,7 @@ export function TenantForm({
                                 className="flex items-center gap-2"
                             >
                                 <User className="h-4 w-4" />
-                                Owner name
+                                Nombre del propietario
                             </Label>
                             <Input
                                 id="owner_name"
@@ -178,7 +178,7 @@ export function TenantForm({
                                 className="flex items-center gap-2"
                             >
                                 <Mail className="h-4 w-4" />
-                                Owner email
+                                Correo del propietario
                             </Label>
                             <Input
                                 id="owner_email"

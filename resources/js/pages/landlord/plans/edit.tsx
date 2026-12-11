@@ -7,8 +7,8 @@ import type { BreadcrumbItem, Plan, Resource } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
-    { title: 'Plans', href: '/admin/plans' },
-    { title: 'Edit', href: '#' },
+    { title: 'Planes', href: '/admin/plans' },
+    { title: 'Editar', href: '#' },
 ];
 
 export default function PlansEdit({
@@ -41,7 +41,7 @@ export default function PlansEdit({
                         <Button variant="outline" asChild>
                             <Link href={index().url}>
                                 <X className="h-4 w-4" />
-                                Cancel
+                                Cancelar
                             </Link>
                         </Button>
                     }

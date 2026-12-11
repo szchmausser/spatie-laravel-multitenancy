@@ -44,6 +44,20 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Details', href: '#' },
 ];
 
+const STATUS_LABELS: Record<string, string> = {
+    active: 'activo',
+    expired: 'expirado',
+    cancelled: 'cancelado',
+    trialing: 'en prueba',
+};
+
+const ORDER_STATUS_LABELS: Record<string, string> = {
+    pending: 'pendiente',
+    paid: 'pagada',
+    cancelled: 'cancelada',
+    failed: 'fallida',
+};
+
 export default function TenantShow({
     tenant,
     subscription,
@@ -89,7 +103,7 @@ export default function TenantShow({
             onError: (errors) => {
                 setAssignProcessing(false);
                 toast.error(
-                    Object.values(errors)[0] ?? 'Failed to assign plan.',
+                    Object.values(errors)[0] ?? 'No se pudo asignar el plan.',
                 );
             },
             onFinish: () => setAssignProcessing(false),
@@ -101,7 +115,7 @@ export default function TenantShow({
             onStart: () => setDeleteProcessing(true),
             onError: (errors) => {
                 toast.error(
-                    Object.values(errors)[0] ?? 'Failed to delete tenant.',
+                    Object.values(errors)[0] ?? 'No se pudo eliminar el inquilino.',
                 );
             },
             onFinish: () => setDeleteProcessing(false),
@@ -129,13 +143,13 @@ export default function TenantShow({
                     <Button variant="outline" asChild>
                         <Link href={index().url}>
                             <ArrowLeft className="h-4 w-4" />
-                            Back
+                            Volver
                         </Link>
                     </Button>
                     <Button variant="outline" asChild>
                         <Link href={edit(tenant.id).url}>
                             <Pencil className="h-4 w-4" />
-                            Edit
+                            Editar
                         </Link>
                     </Button>
                     <Button variant="outline" asChild>
@@ -143,7 +157,7 @@ export default function TenantShow({
                             href={`/admin/tenants/${tenant.id}/subscription-history`}
                         >
                             <History className="h-4 w-4" />
-                            History
+                            Historial
                         </Link>
                     </Button>
                     <Dialog>
@@ -153,18 +167,19 @@ export default function TenantShow({
                                 data-testid="delete-tenant-trigger"
                             >
                                 <Trash2 className="h-4 w-4" />
-                                Delete
+                                Eliminar
                             </Button>
                         </DialogTrigger>
                         <DialogContent>
-                            <DialogTitle>Delete "{tenant.name}"?</DialogTitle>
+                            <DialogTitle>Eliminar "{tenant.name}"?</DialogTitle>
                             <DialogDescription>
-                                This will permanently delete the tenant and drop
-                                its database. This action cannot be undone.
+                                Esto eliminará permanentemente el inquilino y
+                                borrará su base de datos. Esta acción no se
+                                puede deshacer.
                             </DialogDescription>
                             <DialogFooter className="gap-2">
                                 <DialogClose asChild>
-                                    <Button variant="secondary">Cancel</Button>
+                                    <Button variant="secondary">Cancelar</Button>
                                 </DialogClose>
                                 <Button
                                     variant="destructive"
@@ -173,7 +188,7 @@ export default function TenantShow({
                                     onClick={handleDelete}
                                 >
                                     <Trash2 className="h-4 w-4" />
-                                    Delete
+                                    Eliminar
                                 </Button>
                             </DialogFooter>
                         </DialogContent>
@@ -182,10 +197,10 @@ export default function TenantShow({
             </div>
             <Card>
                 <CardHeader>
-                    <CardTitle>Tenant details</CardTitle>
+                    <CardTitle>Datos del inquilino</CardTitle>
                     <CardDescription>
-                        The tenant's current configuration and database
-                        information.
+                        Configuración actual del inquilino e información
+                        de su base de datos.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -195,7 +210,7 @@ export default function TenantShow({
                             className="flex items-center gap-2"
                         >
                             <Building className="h-4 w-4" />
-                            Name
+                            Nombre
                         </Label>
                         <div
                             id="name"
@@ -210,7 +225,7 @@ export default function TenantShow({
                             className="flex items-center gap-2"
                         >
                             <Globe className="h-4 w-4" />
-                            Domain
+                            Dominio
                         </Label>
                         <div
                             id="domain"
@@ -225,7 +240,7 @@ export default function TenantShow({
                             className="flex items-center gap-2"
                         >
                             <Database className="h-4 w-4" />
-                            Database
+                            Base de datos
                         </Label>
                         <div
                             id="database"
@@ -240,7 +255,7 @@ export default function TenantShow({
                             className="flex items-center gap-2"
                         >
                             <Calendar className="h-4 w-4" />
-                            Created
+                            Creado
                         </Label>
                         <div
                             id="created_at"
@@ -256,12 +271,12 @@ export default function TenantShow({
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <CreditCard className="h-4 w-4" />
-                        Subscription
+                        Suscripción
                     </CardTitle>
                     <CardDescription>
-                        The plan currently assigned to this tenant. Assigning a
-                        new plan activates it immediately and ends any previous
-                        subscription.
+                        El plan asignado actualmente a este inquilino.
+                        Asignar un plan nuevo lo activa de inmediato y
+                        termina cualquier suscripción anterior.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -273,7 +288,7 @@ export default function TenantShow({
                             <div className="flex items-center justify-between gap-3">
                                 <div>
                                     <div className="text-sm text-muted-foreground">
-                                        Current plan
+                                        Plan actual
                                     </div>
                                     <div
                                         className="text-lg font-semibold"
@@ -290,12 +305,13 @@ export default function TenantShow({
                                     }
                                     data-testid="subscription-status"
                                 >
-                                    {subscription?.status}
+                                    {STATUS_LABELS[subscription?.status ?? ''] ??
+                                        subscription?.status}
                                 </Badge>
                             </div>
                             <div>
                                 <div className="mb-1 text-sm text-muted-foreground">
-                                    Enabled features
+                                    Funciones habilitadas
                                 </div>
                                 {enabledFeatures.length > 0 ? (
                                     <ul className="flex flex-wrap gap-2">
@@ -313,7 +329,7 @@ export default function TenantShow({
                                     </ul>
                                 ) : (
                                     <div className="text-sm text-muted-foreground">
-                                        No features enabled
+                                        Sin funciones habilitadas
                                     </div>
                                 )}
                             </div>
@@ -323,8 +339,8 @@ export default function TenantShow({
                             className="text-sm text-muted-foreground"
                             data-testid="no-subscription"
                         >
-                            This tenant has no plan assigned. Pick one below to
-                            activate.
+                            Este inquilino no tiene un plan asignado. Elige
+                            uno abajo para activarlo.
                         </div>
                     )}
 
@@ -334,7 +350,7 @@ export default function TenantShow({
                             className="flex items-center gap-2"
                         >
                             <CreditCard className="h-4 w-4" />
-                            Assign / change plan
+                            Asignar / cambiar plan
                         </Label>
                         <div className="flex gap-2">
                             <select
@@ -349,8 +365,8 @@ export default function TenantShow({
                                 {selectedPlanId === 0 && (
                                     <option value={0} disabled>
                                         {availablePlans.length === 0
-                                            ? 'No active plans available'
-                                            : 'Select a plan'}
+                                            ? 'No hay planes activos disponibles'
+                                            : 'Selecciona un plan'}
                                     </option>
                                 )}
                                 {availablePlans.map((p) => (
@@ -369,38 +385,38 @@ export default function TenantShow({
                                         disabled={!selectedPlanId}
                                         data-testid="assign-plan-btn"
                                     >
-                                        Assign
+                                        Asignar
                                     </Button>
                                 </DialogTrigger>
                                 <DialogContent>
-                                    <DialogTitle>Assign plan?</DialogTitle>
+                                    <DialogTitle>¿Asignar plan?</DialogTitle>
                                     <DialogDescription>
-                                        Assigning a new plan activates it
-                                        immediately and ends any previous
-                                        subscription.
+                                        Asignar un plan nuevo lo activa de
+                                        inmediato y termina cualquier
+                                        suscripción anterior.
                                     </DialogDescription>
                                     <div className="space-y-2 text-sm">
                                         <p>
                                             <span className="text-muted-foreground">
-                                                Current plan:{' '}
+                                                Plan actual:{' '}
                                             </span>
                                             {currentPlan
                                                 ? `${currentPlan.name} — ${formatPrice(currentPlan.price_cents)}`
-                                                : 'No current plan'}
+                                                : 'Sin plan actual'}
                                         </p>
                                         <p>
                                             <span className="text-muted-foreground">
-                                                New plan:{' '}
+                                                Plan nuevo:{' '}
                                             </span>
                                             {selectedPlan
                                                 ? `${selectedPlan.name} — ${formatPrice(selectedPlan.price_cents)}`
-                                                : 'Select a plan'}
+                                                : 'Selecciona un plan'}
                                         </p>
                                     </div>
                                     <DialogFooter className="gap-2">
                                         <DialogClose asChild>
                                             <Button variant="secondary">
-                                                Cancel
+                                                Cancelar
                                             </Button>
                                         </DialogClose>
                                         <Button
@@ -411,7 +427,7 @@ export default function TenantShow({
                                             }
                                             data-testid="confirm-assign-plan-btn"
                                         >
-                                            Assign
+                                            Asignar
                                         </Button>
                                     </DialogFooter>
                                 </DialogContent>
@@ -425,10 +441,10 @@ export default function TenantShow({
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <ShoppingCart className="h-4 w-4" />
-                        Orders
+                        Órdenes
                     </CardTitle>
                     <CardDescription>
-                        Purchase orders created by this tenant.
+                        Órdenes de compra creadas por este inquilino.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -437,7 +453,7 @@ export default function TenantShow({
                             className="text-sm text-muted-foreground"
                             data-testid="no-orders"
                         >
-                            This tenant has no orders yet.
+                            Este inquilino todavía no tiene órdenes.
                         </p>
                     ) : (
                         <div className="space-y-3" data-testid="orders-list">
@@ -450,7 +466,7 @@ export default function TenantShow({
                                         <div className="flex items-center gap-2">
                                             <span className="font-medium">
                                                 {order.buyable?.name ??
-                                                    'Unknown'}
+                                                    'Desconocido'}
                                             </span>
                                             <Badge
                                                 variant={
@@ -462,7 +478,8 @@ export default function TenantShow({
                                                           : 'secondary'
                                                 }
                                             >
-                                                {order.status}
+                                                {ORDER_STATUS_LABELS[order.status] ??
+                                                    order.status}
                                             </Badge>
                                         </div>
                                         <div className="text-sm text-muted-foreground">

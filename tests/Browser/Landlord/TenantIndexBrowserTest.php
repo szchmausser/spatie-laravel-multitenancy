@@ -42,12 +42,12 @@ test('tenants index page lists every tenant with its plan and status', function 
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.tenants.index'))
-        ->assertSee('Tenants')
+        ->assertSee('Inquilinos')
         // Plan name shows up next to every tenant
         ->assertSee('Basic Plan')
         // Status badges are rendered for both subscriptions
-        ->assertSeeIn("@tenant-sub-status-{$tenant1->id}", 'active')
-        ->assertSeeIn("@tenant-sub-status-{$tenant2->id}", 'cancelled')
+        ->assertSeeIn("@tenant-sub-status-{$tenant1->id}", 'activo')
+        ->assertSeeIn("@tenant-sub-status-{$tenant2->id}", 'cancelado')
         // Expiration date is human-readable (Jan 15, 2027) for tenant1,
         // and the "No expiry" fallback is shown for tenant2
         ->assertSeeIn("@tenant-sub-ends-{$tenant1->id}", 'Jan 15, 2027')

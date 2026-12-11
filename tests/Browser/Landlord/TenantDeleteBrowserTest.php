@@ -33,7 +33,7 @@ test('tenant delete removes tenant from list', function () {
         // Confirm the deletion in the dialog
         ->click('[data-testid="confirm-delete-btn"]')
         // After deletion, redirected to index — verify tenant is gone
-        ->waitForText('Tenants')
+        ->waitForText('Inquilinos')
         ->assertDontSee($tenant->name)
         ->assertNoJavaScriptErrors();
 });
@@ -45,6 +45,6 @@ test('tenant detail page shows delete button', function () {
         ->visit(route('landlord.tenants.show', $tenant->id))
         ->waitForText($tenant->name)
         ->assertVisible('[data-testid="delete-tenant-trigger"]')
-        ->assertSee('Delete')
+        ->assertSee('Eliminar')
         ->assertNoJavaScriptErrors();
 });

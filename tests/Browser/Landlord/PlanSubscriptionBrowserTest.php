@@ -26,7 +26,7 @@ test('plans list renders and shows plans', function () {
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.plans.index'))
-        ->assertSee('Plans')
+        ->assertSee('Planes')
         ->assertSee('Premium Plan')
         ->assertNoJavaScriptErrors();
 });
@@ -34,7 +34,7 @@ test('plans list renders and shows plans', function () {
 test('admin can create a plan with features', function () {
     $this->actingAs($this->admin)
         ->visit(route('landlord.plans.create'))
-        ->assertSee('Create Plan')
+        ->assertSee('Crear plan')
         ->type('@input-name', 'Pro')
         ->type('@input-slug', 'pro')
         ->type('@input-description', 'Pro tier with premium access')
@@ -58,9 +58,10 @@ test('admin can assign a plan to a tenant from the tenant detail page', function
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.tenants.show', $tenant))
-        ->assertSee('No plan assigned')
+        ->assertSee('no tiene un plan asignado')
         ->select('@plan-select', (string) $plan->id)
         ->click('@assign-plan-btn')
+        ->click('@confirm-assign-plan-btn')
         ->waitForText('Assigned Plan')
         ->assertNoJavaScriptErrors();
 

@@ -60,9 +60,9 @@ interface AlertPageProps {
 }
 
 const SEVERITY_CONFIG: Record<string, { label: string; class: string }> = {
-    critical: { label: 'Critical', class: 'bg-red-500 hover:bg-red-600' },
-    warning: { label: 'Warning', class: 'bg-yellow-500 hover:bg-yellow-600' },
-    info: { label: 'Info', class: 'bg-blue-500 hover:bg-blue-600' },
+    critical: { label: 'Crítica', class: 'bg-red-500 hover:bg-red-600' },
+    warning: { label: 'Advertencia', class: 'bg-yellow-500 hover:bg-yellow-600' },
+    info: { label: 'Información', class: 'bg-blue-500 hover:bg-blue-600' },
 };
 
 function timeAgo(dateStr: string): string {
@@ -217,13 +217,13 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                                             Todas
                                         </SelectItem>
                                         <SelectItem value="critical">
-                                            Critical
+                                            Crítica
                                         </SelectItem>
                                         <SelectItem value="warning">
-                                            Warning
+                                            Advertencia
                                         </SelectItem>
                                         <SelectItem value="info">
-                                            Info
+                                            Información
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>

@@ -69,7 +69,7 @@ export function PlanForm({
         <div className="p-6">
             <div className="mb-6 flex items-center justify-between">
                 <h1 className="text-2xl font-bold">
-                    {mode === 'create' ? 'Create Plan' : 'Edit Plan'}
+                    {mode === 'create' ? 'Crear plan' : 'Editar plan'}
                 </h1>
                 <div className="flex shrink-0 gap-2">
                     {onCancel}
@@ -85,11 +85,11 @@ export function PlanForm({
                         )}
                         {mode === 'create'
                             ? processing
-                                ? 'Creating...'
-                                : 'Create Plan'
+                                ? 'Creando...'
+                                : 'Crear plan'
                             : processing
-                              ? 'Saving...'
-                              : 'Save Changes'}
+                              ? 'Guardando...'
+                              : 'Guardar cambios'}
                     </Button>
                 </div>
             </div>
@@ -113,16 +113,16 @@ export function PlanForm({
             <div className="space-y-4">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Plan details</CardTitle>
+                        <CardTitle>Datos del plan</CardTitle>
                         <CardDescription>
-                            Basic information about the plan and its pricing.
+                            Información básica del plan y sus precios.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="grid gap-2">
                             <Label htmlFor="name">
                                 <Package className="mr-1 inline h-4 w-4" />
-                                Name
+                                Nombre
                             </Label>
                             <Input
                                 id="name"
@@ -149,7 +149,7 @@ export function PlanForm({
                             <InputError message={errors.slug} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="description">Description</Label>
+                            <Label htmlFor="description">Descripción</Label>
                             <Input
                                 id="description"
                                 name="description"
@@ -157,14 +157,14 @@ export function PlanForm({
                                 defaultValue={defaults?.description}
                                 placeholder={
                                     mode === 'create'
-                                        ? 'For growing teams that need more power'
+                                        ? 'Para equipos en crecimiento que necesitan más potencia'
                                         : undefined
                                 }
                             />
                             <InputError message={errors.description} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="price_bs">Price (Bs.)</Label>
+                            <Label htmlFor="price_bs">Precio (Bs.)</Label>
                             <Input
                                 id="price_bs"
                                 data-testid="input-price"
@@ -180,8 +180,8 @@ export function PlanForm({
                                 }
                             />
                             <p className="text-xs text-muted-foreground">
-                                Ingresá el precio en bolívares (e.g. 29 = Bs.
-                                29.00/month).
+                                Ingresa el precio en bolívares (p. ej. 29 =
+                                Bs. 29,00/mes).
                             </p>
                             <InputError message={errors.price_cents} />
                         </div>
@@ -195,7 +195,7 @@ export function PlanForm({
                                 }
                             />
                             <Label htmlFor="is_active">
-                                Active (available for assignment)
+                                Activo (disponible para asignar)
                             </Label>
                         </div>
                     </CardContent>
@@ -203,11 +203,11 @@ export function PlanForm({
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Features</CardTitle>
+                        <CardTitle>Funciones</CardTitle>
                         <CardDescription>
                             {mode === 'create'
-                                ? 'Select which features are included in this plan. Tenants assigned to this plan will inherit these features.'
-                                : 'Select which features are included in this plan.'}
+                                ? 'Selecciona qué funciones incluye este plan. Los inquilinos asignados a este plan heredarán estas funciones.'
+                                : 'Selecciona qué funciones incluye este plan.'}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3">
@@ -253,11 +253,11 @@ export function PlanForm({
                 {resources.length > 0 && (
                     <Card>
                         <CardHeader>
-                            <CardTitle>Included Resources</CardTitle>
+                            <CardTitle>Recursos incluidos</CardTitle>
                             <CardDescription>
-                                Select premium resources that tenants on this
-                                plan can download without purchasing
-                                individually.
+                                Selecciona los recursos premium que los
+                                inquilinos de este plan pueden descargar sin
+                                comprarlos individualmente.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-3">

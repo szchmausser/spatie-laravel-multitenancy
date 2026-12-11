@@ -27,7 +27,7 @@ import type { BreadcrumbItem, Plan } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
-    { title: 'Plans', href: '/admin/plans' },
+    { title: 'Planes', href: '/admin/plans' },
 ];
 
 export default function PlansIndex({ plans }: { plans: Plan[] }) {
@@ -48,13 +48,13 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
     return (
         <div className="p-6">
             <div className="mb-6 flex items-center justify-between gap-4">
-                <h1 className="text-2xl font-bold">Plans</h1>
+                <h1 className="text-2xl font-bold">Planes</h1>
                 <div className="flex shrink-0 gap-2">
                     <div className="relative">
                         <Search className="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             data-testid="search-plans-input"
-                            placeholder="Search plans..."
+                            placeholder="Buscar planes..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             className="w-[200px] pl-8"
@@ -63,7 +63,7 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                     <Button asChild data-testid="create-plan-btn">
                         <Link href={create().url}>
                             <Plus className="h-4 w-4" />
-                            Create Plan
+                            Crear plan
                         </Link>
                     </Button>
                 </div>
@@ -71,18 +71,19 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Subscription plans</CardTitle>
+                    <CardTitle>Planes de suscripción</CardTitle>
                     <CardDescription>
-                        Manage the plans available to tenants. Each plan defines
-                        a set of features and a price.
+                        Gestiona los planes disponibles para inquilinos.
+                        Cada plan define un conjunto de funciones y un
+                        precio.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     {filtered.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
                             {plans.length === 0
-                                ? 'No plans yet. Create your first plan to start assigning subscriptions.'
-                                : 'No plans match your search.'}
+                                ? 'Todavía no hay planes. Crea tu primer plan para empezar a asignar suscripciones.'
+                                : 'Ningún plan coincide con tu búsqueda.'}
                         </p>
                     ) : (
                         <div className="divide-y" data-testid="plans-list">
@@ -110,13 +111,13 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                                                 data-testid={`plan-status-${plan.id}`}
                                             >
                                                 {plan.is_active
-                                                    ? 'Active'
-                                                    : 'Inactive'}
+                                                    ? 'Activo'
+                                                    : 'Inactivo'}
                                             </Badge>
                                         </div>
                                         <p className="text-sm text-muted-foreground">
                                             {plan.slug} ·{' '}
-                                            {formatPrice(plan.price_cents)}/mo
+                                            {formatPrice(plan.price_cents)}/mes
                                             {plan.resources_count !==
                                                 undefined && (
                                                 <span>
@@ -125,8 +126,8 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                                                         plan.resources_count
                                                     }{' '}
                                                     {plan.resources_count === 1
-                                                        ? 'resource'
-                                                        : 'resources'}
+                                                        ? 'recurso'
+                                                        : 'recursos'}
                                                 </span>
                                             )}
                                         </p>
@@ -160,7 +161,7 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                                         >
                                             <Link href={edit(plan.id).url}>
                                                 <Pencil className="h-4 w-4" />
-                                                Edit
+                                                Editar
                                             </Link>
                                         </Button>
                                         <Dialog>
@@ -172,26 +173,26 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                                                 >
                                                     <Power className="h-4 w-4" />
                                                     {plan.is_active
-                                                        ? 'Deactivate'
-                                                        : 'Activate'}
+                                                        ? 'Desactivar'
+                                                        : 'Activar'}
                                                 </Button>
                                             </DialogTrigger>
                                             <DialogContent>
                                                 <DialogTitle>
                                                     {plan.is_active
-                                                        ? 'Deactivate'
-                                                        : 'Activate'}{' '}
+                                                        ? 'Desactivar'
+                                                        : 'Activar'}{' '}
                                                     "{plan.name}"?
                                                 </DialogTitle>
                                                 <DialogDescription>
                                                     {plan.is_active
-                                                        ? 'The plan will no longer be available for new subscriptions. Existing subscriptions are not affected.'
-                                                        : 'The plan will become available for new subscriptions again.'}
+                                                        ? 'El plan dejará de estar disponible para suscripciones nuevas. Las suscripciones existentes no se ven afectadas.'
+                                                        : 'El plan volverá a estar disponible para suscripciones nuevas.'}
                                                 </DialogDescription>
                                                 <DialogFooter className="gap-2">
                                                     <DialogClose asChild>
                                                         <Button variant="secondary">
-                                                            Cancel
+                                                            Cancelar
                                                         </Button>
                                                     </DialogClose>
                                                     <Button
@@ -217,7 +218,7 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                                                                             Object.values(
                                                                                 errors,
                                                                             )[0] ??
-                                                                                'Failed to update plan.',
+                                                                                'No se pudo actualizar el plan.',
                                                                         );
                                                                     },
                                                                     onFinish: () =>
@@ -233,7 +234,7 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                                                         }
                                                         data-testid={`confirm-toggle-plan-btn-${plan.id}`}
                                                     >
-                                                        Confirm
+                                                        Confirmar
                                                     </Button>
                                                 </DialogFooter>
                                             </DialogContent>

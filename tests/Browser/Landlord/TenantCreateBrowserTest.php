@@ -50,11 +50,11 @@ afterEach(function () {
 test('create tenant page loads with form fields', function () {
     $this->actingAs($this->admin)
         ->visit(route('landlord.tenants.create'))
-        ->waitForText('Create Tenant')
-        ->assertSee('Create Tenant')
-        ->assertSee('Name')
-        ->assertSee('Domain')
-        ->assertSee('Database')
+        ->waitForText('Crear inquilino')
+        ->assertSee('Crear inquilino')
+        ->assertSee('Nombre')
+        ->assertSee('Dominio')
+        ->assertSee('Base de datos')
         ->assertVisible('input[name="name"]')
         ->assertVisible('input[name="domain"]')
         ->assertVisible('input[name="database"]')
@@ -72,13 +72,13 @@ test('creating a new tenant fills form and submits', function () {
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.tenants.create'))
-        ->waitForText('Create Tenant')
+        ->waitForText('Crear inquilino')
         ->type('input[name="name"]', $tenantName)
         ->type('input[name="domain"]', $tenantDomain)
         ->type('input[name="database"]', $tenantDatabase)
         ->click('[data-testid="submit-tenant-btn"]')
         // After successful creation, user is redirected to tenant index
-        ->waitForText('Tenants')
+        ->waitForText('Inquilinos')
         ->assertSee($tenantName)
         ->assertNoJavaScriptErrors();
 });
@@ -86,7 +86,7 @@ test('creating a new tenant fills form and submits', function () {
 test('create tenant shows validation errors when fields are empty', function () {
     $this->actingAs($this->admin)
         ->visit(route('landlord.tenants.create'))
-        ->waitForText('Create Tenant')
+        ->waitForText('Crear inquilino')
         ->click('[data-testid="submit-tenant-btn"]')
         ->waitForText('required')
         ->assertSee('required')

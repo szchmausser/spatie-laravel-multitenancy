@@ -107,9 +107,9 @@ export default function AdminPanel({
         <>
             <Head title="Panel" />
             <div className="flex h-full flex-1 flex-col overflow-auto rounded-xl p-4">
-                <h1 className="mb-1 text-2xl font-bold">Landlord admin</h1>
+                <h1 className="mb-1 text-2xl font-bold">Panel del landlord</h1>
                 <p className="mb-4 text-sm text-muted-foreground">
-                    Manage tenants, plans and subscriptions from a single place.
+                    Gestiona inquilinos, planes y suscripciones desde un solo lugar.
                 </p>
                 <section
                     data-testid="attention-section"

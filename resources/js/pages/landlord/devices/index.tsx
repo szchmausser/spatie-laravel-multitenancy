@@ -203,8 +203,8 @@ export default function DeviceIndex({ devices }: PageProps) {
                                                         {isOnline(
                                                             device.last_heartbeat_at,
                                                         )
-                                                            ? 'Online'
-                                                            : 'Offline'}
+                                                            ? 'En línea'
+                                                            : 'Sin conexión'}
                                                     </Badge>
                                                 </td>
                                                 <td className="px-6 py-4">

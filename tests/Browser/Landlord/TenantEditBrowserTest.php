@@ -19,11 +19,11 @@ test('edit tenant page loads with pre-filled data', function () {
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.tenants.edit', $tenant->id))
-        ->waitForText('Edit Tenant')
-        ->assertSee('Edit Tenant')
-        ->assertSee('Name')
-        ->assertSee('Domain')
-        ->assertSee('Database')
+        ->waitForText('Editar inquilino')
+        ->assertSee('Editar inquilino')
+        ->assertSee('Nombre')
+        ->assertSee('Dominio')
+        ->assertSee('Base de datos')
         ->assertValue('[data-testid="edit-input-name"]', $tenant->name)
         ->assertVisible('[data-testid="edit-tenant-submit-btn"]')
         ->assertNoJavaScriptErrors();
@@ -35,13 +35,13 @@ test('edit tenant flow updates name', function () {
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.tenants.edit', $tenant->id))
-        ->waitForText('Edit Tenant')
+        ->waitForText('Editar inquilino')
         // Clear and type new name
         ->clear('[data-testid="edit-input-name"]')
         ->type('[data-testid="edit-input-name"]', $updatedName)
         ->click('[data-testid="edit-tenant-submit-btn"]')
         // After successful update, user is redirected to tenant index
-        ->waitForText('Tenants')
+        ->waitForText('Inquilinos')
         ->assertSee($updatedName)
         ->assertNoJavaScriptErrors();
 });
