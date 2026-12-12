@@ -45,7 +45,10 @@ export default function TenantIndex({ tenants }: { tenants: TenantRow[] }) {
             tenant.database,
             tenant.subscription?.plan?.name ?? '',
             tenant.subscription?.status ?? '',
-            SUBSCRIPTION_STATUS_LABELS[tenant.subscription?.status ?? ''] ?? '',
+            SUBSCRIPTION_STATUS_LABELS[
+                tenant.subscription?.status ?? 'unknown'
+            ] ?? '',
+            tenant.subscription ? '' : 'sin suscripción',
         ].some((value) => value.toLowerCase().includes(term)),
     );
     return (

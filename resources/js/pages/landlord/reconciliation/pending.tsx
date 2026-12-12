@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { PaymentDetailsCard } from '@/components/payment-details-card';
 import { Button } from '@/components/ui/button';
 import { ReconTabs } from '@/components/landlord/recon-tabs';
+import { ExpandToggleButton } from '@/components/landlord/expand-toggle-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
@@ -397,31 +398,20 @@ export default function PendingPayments({
                                                     className="border-b last:border-0"
                                                 >
                                                     <td className="py-3 pr-4">
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            className="h-9 w-9"
-                                                            onClick={() =>
+                                                        <ExpandToggleButton
+                                                            expanded={expanded}
+                                                            onToggle={() =>
                                                                 toggleExpand(
                                                                     payment.id,
                                                                 )
                                                             }
-                                                            data-testid={`expand-${payment.id}`}
-                                                            aria-label={
+                                                            ariaLabel={
                                                                 expanded
                                                                     ? `Contraer detalle del pago ${payment.id}`
                                                                     : `Expandir detalle del pago ${payment.id}`
                                                             }
-                                                            aria-expanded={
-                                                                expanded
-                                                            }
-                                                        >
-                                                            {expanded ? (
-                                                                <ChevronUp className="h-4 w-4" />
-                                                            ) : (
-                                                                <ChevronDown className="h-4 w-4" />
-                                                            )}
-                                                        </Button>
+                                                            testId={`expand-${payment.id}`}
+                                                        />
                                                     </td>
                                                     <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
                                                         #{payment.id}

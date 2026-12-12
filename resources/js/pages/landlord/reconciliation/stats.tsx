@@ -155,6 +155,7 @@ export default function ReconciliationStatsPage({
                                     Desde
                                 </label>
                                 <Input
+                                    id="filter-from"
                                     type="date"
                                     value={from}
                                     onChange={(e) => setFrom(e.target.value)}
@@ -168,6 +169,7 @@ export default function ReconciliationStatsPage({
                                     Hasta
                                 </label>
                                 <Input
+                                    id="filter-to"
                                     type="date"
                                     value={to}
                                     onChange={(e) => setTo(e.target.value)}

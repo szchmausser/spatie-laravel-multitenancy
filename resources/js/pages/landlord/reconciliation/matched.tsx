@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/landlord/status-badge';
 import { Button } from '@/components/ui/button';
 import { ReconTabs } from '@/components/landlord/recon-tabs';
+import { ExpandToggleButton } from '@/components/landlord/expand-toggle-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
@@ -42,7 +43,7 @@ const MATCH_STATUS_LABELS: Record<string, string> = {
 
 const MATCH_STATUS_OPTIONS = [
     { value: 'all', label: 'Todos' },
-    { value: 'matched', label: 'Matcheado' },
+    { value: 'matched', label: 'Conciliado' },
     { value: 'unmatched', label: 'Sin coincidencia' },
     { value: 'pending', label: 'Pendiente' },
     { value: 'duplicate_attempt', label: 'Duplicado' },
@@ -315,6 +316,9 @@ export default function MatchedPayments({
                                             const expanded = expandedIds.has(
                                                 payment.id,
                                             );
+                                            const matchStatus =
+                                                payment.payment_match
+                                                    ?.match_status;
 
                                             return (
                                                 <tr
@@ -322,31 +326,20 @@ export default function MatchedPayments({
                                                     className="border-b last:border-0"
                                                 >
                                                     <td className="py-3 pr-4">
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            className="h-9 w-9"
-                                                            onClick={() =>
+                                                        <ExpandToggleButton
+                                                            expanded={expanded}
+                                                            onToggle={() =>
                                                                 toggleExpand(
                                                                     payment.id,
                                                                 )
                                                             }
-                                                            data-testid={`expand-${payment.id}`}
-                                                            aria-label={
+                                                            ariaLabel={
                                                                 expanded
                                                                     ? `Contraer detalle del pago ${payment.id}`
                                                                     : `Expandir detalle del pago ${payment.id}`
                                                             }
-                                                            aria-expanded={
-                                                                expanded
-                                                            }
-                                                        >
-                                                            {expanded ? (
-                                                                <ChevronUp className="h-4 w-4" />
-                                                            ) : (
-                                                                <ChevronDown className="h-4 w-4" />
-                                                            )}
-                                                        </Button>
+                                                            testId={`expand-${payment.id}`}
+                                                        />
                                                     </td>
                                                     <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
                                                         #{payment.id}
@@ -375,16 +368,11 @@ export default function MatchedPayments({
                                                         </StatusBadge>
                                                     </td>
                                                     <td className="py-3 pr-4 text-xs text-muted-foreground capitalize">
-                                                        {MATCH_STATUS_LABELS[
-                                                            payment
-                                                                .payment_match
-                                                                ?.match_status ??
-                                                                ''
-                                                        ] ??
-                                                            payment
-                                                                .payment_match
-                                                                ?.match_status ??
-                                                            '—'}
+                                                        {matchStatus
+                                                            ? (MATCH_STATUS_LABELS[
+                                                                  matchStatus
+                                                              ] ?? matchStatus)
+                                                            : '—'}
                                                     </td>
                                                     <td className="py-3 pr-4 text-xs text-muted-foreground">
                                                         {payment.payment_match

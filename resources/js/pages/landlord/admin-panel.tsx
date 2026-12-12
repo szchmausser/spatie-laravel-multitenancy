@@ -218,6 +218,8 @@ export default function AdminPanel({
                             </Link>
                         )}
                 </section>
+                {/* Attention destinations live in the queue above;
+                    this grid shows the remaining destinations. */}
                 <div className="grid gap-4 xl:grid-cols-2">
                     {ADMIN_NAV_GROUPS.map((group) => (
                         <div key={group.label} className="space-y-2">
