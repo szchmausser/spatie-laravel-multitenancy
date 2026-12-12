@@ -1,10 +1,5 @@
 import { Head, router, usePoll } from '@inertiajs/react';
-import {
-    Banknote,
-    BarChart3,
-    RefreshCw,
-    X,
-} from 'lucide-react';
+import { Banknote, BarChart3, RefreshCw, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ReconTabs } from '@/components/landlord/recon-tabs';
@@ -120,9 +115,7 @@ export default function ReconciliationStatsPage({
         <>
             <Head title="Estadísticas de Conciliación" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-lg p-4">
-                <h1 className="text-2xl font-bold">
-                    Dashboard de Conciliación
-                </h1>
+                <p className="text-2xl font-bold">Dashboard de Conciliación</p>
                 <p className="text-sm text-muted-foreground">
                     KPIs de conciliación, pagos pendientes, matcheados y
                     estadísticas.
@@ -155,7 +148,10 @@ export default function ReconciliationStatsPage({
                     <CardContent>
                         <div className="flex flex-wrap items-end gap-3">
                             <div className="w-[160px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">
+                                <label
+                                    htmlFor="filter-from"
+                                    className="mb-1 block text-xs text-muted-foreground"
+                                >
                                     Desde
                                 </label>
                                 <Input
@@ -165,7 +161,10 @@ export default function ReconciliationStatsPage({
                                 />
                             </div>
                             <div className="w-[160px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">
+                                <label
+                                    htmlFor="filter-to"
+                                    className="mb-1 block text-xs text-muted-foreground"
+                                >
                                     Hasta
                                 </label>
                                 <Input
@@ -175,14 +174,17 @@ export default function ReconciliationStatsPage({
                                 />
                             </div>
                             <div className="w-[180px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">
+                                <label
+                                    htmlFor="filter-bank"
+                                    className="mb-1 block text-xs text-muted-foreground"
+                                >
                                     Banco
                                 </label>
                                 <Select
                                     value={bankCode}
                                     onValueChange={setBankCode}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger id="filter-bank">
                                         <SelectValue placeholder="Todos los bancos" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -198,14 +200,17 @@ export default function ReconciliationStatsPage({
                                 </Select>
                             </div>
                             <div className="w-[180px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">
+                                <label
+                                    htmlFor="filter-tenant"
+                                    className="mb-1 block text-xs text-muted-foreground"
+                                >
                                     Cliente
                                 </label>
                                 <Select
                                     value={tenantId}
                                     onValueChange={setTenantId}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger id="filter-tenant">
                                         <SelectValue placeholder="Todos los clientes" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -291,7 +296,9 @@ export default function ReconciliationStatsPage({
                                                     key={status}
                                                     className="flex items-center justify-between"
                                                 >
-                                                    <StatusBadge tone={cfg.tone}>
+                                                    <StatusBadge
+                                                        tone={cfg.tone}
+                                                    >
                                                         {cfg.label}
                                                     </StatusBadge>
                                                     <span className="font-semibold">

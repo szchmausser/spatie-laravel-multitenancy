@@ -570,8 +570,8 @@ export default function SubscriptionHistory({
                     {history.last_page > 1 && (
                         <div className="mt-4 flex items-center justify-between border-t pt-4">
                             <span className="text-sm text-muted-foreground">
-                                Page {history.current_page} of{' '}
-                                {history.last_page} ({history.total} entries)
+                                Página {history.current_page} de{' '}
+                                {history.last_page} ({history.total} registros)
                             </span>
                             <div className="flex gap-2">
                                 <Button
@@ -584,6 +584,7 @@ export default function SubscriptionHistory({
                                         )
                                     }
                                     data-testid="prev-page-btn"
+                                    aria-label="Página anterior"
                                 >
                                     <ChevronLeft className="h-4 w-4" />
                                 </Button>
@@ -600,6 +601,7 @@ export default function SubscriptionHistory({
                                         )
                                     }
                                     data-testid="next-page-btn"
+                                    aria-label="Página siguiente"
                                 >
                                     <ChevronRight className="h-4 w-4" />
                                 </Button>

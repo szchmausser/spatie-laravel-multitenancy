@@ -144,9 +144,7 @@ export default function MatchedPayments({
         <>
             <Head title="Pagos Matcheados" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-lg p-4">
-                <h1 className="text-2xl font-bold">
-                    Dashboard de Conciliación
-                </h1>
+                <p className="text-2xl font-bold">Dashboard de Conciliación</p>
                 <p className="text-sm text-muted-foreground">
                     KPIs de conciliación, pagos pendientes, matcheados y
                     estadísticas.
@@ -180,7 +178,14 @@ export default function MatchedPayments({
                     <CardContent>
                         <div className="flex flex-wrap items-end gap-3">
                             <div className="min-w-[200px] flex-1">
+                                <label
+                                    htmlFor="matched-search"
+                                    className="sr-only"
+                                >
+                                    Buscar
+                                </label>
                                 <Input
+                                    id="matched-search"
                                     placeholder="Buscar por cliente o referencia..."
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
@@ -188,11 +193,17 @@ export default function MatchedPayments({
                                 />
                             </div>
                             <div className="w-[160px]">
+                                <label
+                                    htmlFor="matched-status"
+                                    className="sr-only"
+                                >
+                                    Estado
+                                </label>
                                 <Select
                                     value={matchStatus}
                                     onValueChange={setMatchStatus}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger id="matched-status">
                                         <SelectValue placeholder="Estado" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -208,14 +219,25 @@ export default function MatchedPayments({
                                 </Select>
                             </div>
                             <div className="w-[140px]">
+                                <label
+                                    htmlFor="matched-from"
+                                    className="sr-only"
+                                >
+                                    Desde
+                                </label>
                                 <Input
+                                    id="matched-from"
                                     type="date"
                                     value={from}
                                     onChange={(e) => setFrom(e.target.value)}
                                 />
                             </div>
                             <div className="w-[140px]">
+                                <label htmlFor="matched-to" className="sr-only">
+                                    Hasta
+                                </label>
                                 <Input
+                                    id="matched-to"
                                     type="date"
                                     value={to}
                                     onChange={(e) => setTo(e.target.value)}
@@ -296,13 +318,21 @@ export default function MatchedPayments({
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
-                                                            className="h-6 w-6"
+                                                            className="h-9 w-9"
                                                             onClick={() =>
                                                                 toggleExpand(
                                                                     payment.id,
                                                                 )
                                                             }
                                                             data-testid={`expand-${payment.id}`}
+                                                            aria-label={
+                                                                expanded
+                                                                    ? `Contraer detalle del pago ${payment.id}`
+                                                                    : `Expandir detalle del pago ${payment.id}`
+                                                            }
+                                                            aria-expanded={
+                                                                expanded
+                                                            }
                                                         >
                                                             {expanded ? (
                                                                 <ChevronUp className="h-4 w-4" />

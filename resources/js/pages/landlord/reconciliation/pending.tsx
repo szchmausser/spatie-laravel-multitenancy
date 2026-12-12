@@ -139,9 +139,7 @@ export default function PendingPayments({
         <>
             <Head title="Pagos Pendientes" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-lg p-4">
-                <h1 className="text-2xl font-bold">
-                    Dashboard de Conciliación
-                </h1>
+                <p className="text-2xl font-bold">Dashboard de Conciliación</p>
                 <p className="text-sm text-muted-foreground">
                     KPIs de conciliación, pagos pendientes, matcheados y
                     estadísticas.
@@ -175,12 +173,16 @@ export default function PendingPayments({
                     <CardContent>
                         <div className="flex flex-wrap items-end gap-3">
                             <div className="min-w-[200px] flex-1">
-                                <label className="mb-1 block text-xs text-muted-foreground">
+                                <label
+                                    htmlFor="pending-search"
+                                    className="mb-1 block text-xs text-muted-foreground"
+                                >
                                     Buscar
                                 </label>
                                 <div className="relative">
                                     <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
                                     <Input
+                                        id="pending-search"
                                         placeholder="Cliente o referencia..."
                                         value={search}
                                         onChange={(e) =>
@@ -192,14 +194,17 @@ export default function PendingPayments({
                                 </div>
                             </div>
                             <div className="w-[180px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">
+                                <label
+                                    htmlFor="pending-tenant"
+                                    className="mb-1 block text-xs text-muted-foreground"
+                                >
                                     Cliente
                                 </label>
                                 <Select
                                     value={tenantId}
                                     onValueChange={setTenantId}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger id="pending-tenant">
                                         <SelectValue placeholder="Todos los clientes" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -217,20 +222,28 @@ export default function PendingPayments({
                                 </Select>
                             </div>
                             <div className="w-[160px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">
+                                <label
+                                    htmlFor="pending-from"
+                                    className="mb-1 block text-xs text-muted-foreground"
+                                >
                                     Desde
                                 </label>
                                 <Input
+                                    id="pending-from"
                                     type="date"
                                     value={from}
                                     onChange={(e) => setFrom(e.target.value)}
                                 />
                             </div>
                             <div className="w-[160px]">
-                                <label className="mb-1 block text-xs text-muted-foreground">
+                                <label
+                                    htmlFor="pending-to"
+                                    className="mb-1 block text-xs text-muted-foreground"
+                                >
                                     Hasta
                                 </label>
                                 <Input
+                                    id="pending-to"
                                     type="date"
                                     value={to}
                                     onChange={(e) => setTo(e.target.value)}
@@ -387,13 +400,21 @@ export default function PendingPayments({
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
-                                                            className="h-6 w-6"
+                                                            className="h-9 w-9"
                                                             onClick={() =>
                                                                 toggleExpand(
                                                                     payment.id,
                                                                 )
                                                             }
                                                             data-testid={`expand-${payment.id}`}
+                                                            aria-label={
+                                                                expanded
+                                                                    ? `Contraer detalle del pago ${payment.id}`
+                                                                    : `Expandir detalle del pago ${payment.id}`
+                                                            }
+                                                            aria-expanded={
+                                                                expanded
+                                                            }
                                                         >
                                                             {expanded ? (
                                                                 <ChevronUp className="h-4 w-4" />

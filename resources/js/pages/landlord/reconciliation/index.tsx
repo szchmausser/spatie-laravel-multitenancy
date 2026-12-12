@@ -1,9 +1,5 @@
-import { Head, router } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    Ban,
-    ShieldCheck,
-} from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import { AlertTriangle, Ban, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ReconTabs } from '@/components/landlord/recon-tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -39,122 +35,158 @@ export default function ReconciliationDashboard({
                 {/* ───── KPI Cards ───── */}
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                     {/* Match Rate */}
-                    <Card data-testid="kpi-match-rate">
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Match Rate
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            {matchRate.total > 0 ? (
-                                <>
-                                    <p className="text-3xl font-bold">
-                                        {matchRate.percentage}%
-                                    </p>
-                                    <p className="mt-1 text-xs font-semibold text-muted-foreground">
-                                        {matchRate.matched} de {matchRate.total}{' '}
-                                        conciliados
-                                    </p>
-                                    <div className="mt-3 space-y-1.5 text-xs">
-                                        <div className="flex items-center justify-between text-muted-foreground">
-                                            <span className="flex items-center gap-1.5">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                                                Conciliados
-                                            </span>
-                                            <span className="font-medium text-foreground">
-                                                {matchRate.by_status.matched}
-                                            </span>
+                    <Link
+                        href="/admin/reconciliation/stats"
+                        className="block rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                        aria-label="Ver estadísticas de conciliación"
+                    >
+                        <Card data-testid="kpi-match-rate">
+                            <CardHeader className="pb-2">
+                                <CardTitle className="text-sm font-medium text-muted-foreground">
+                                    Match Rate
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                {matchRate.total > 0 ? (
+                                    <>
+                                        <p className="text-3xl font-bold">
+                                            {matchRate.percentage}%
+                                        </p>
+                                        <p className="mt-1 text-xs font-semibold text-muted-foreground">
+                                            {matchRate.matched} de{' '}
+                                            {matchRate.total} conciliados
+                                        </p>
+                                        <div className="mt-3 space-y-1.5 text-xs">
+                                            <div className="flex items-center justify-between text-muted-foreground">
+                                                <span className="flex items-center gap-1.5">
+                                                    <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                                                    Conciliados
+                                                </span>
+                                                <span className="font-medium text-foreground">
+                                                    {
+                                                        matchRate.by_status
+                                                            .matched
+                                                    }
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center justify-between text-muted-foreground">
+                                                <span className="flex items-center gap-1.5">
+                                                    <span className="h-1.5 w-1.5 rounded-full bg-destructive" />
+                                                    Sin coincidencia
+                                                </span>
+                                                <span className="font-medium text-foreground">
+                                                    {
+                                                        matchRate.by_status
+                                                            .unmatched
+                                                    }
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center justify-between text-muted-foreground">
+                                                <span className="flex items-center gap-1.5">
+                                                    <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                                                    Pendientes
+                                                </span>
+                                                <span className="font-medium text-foreground">
+                                                    {
+                                                        matchRate.by_status
+                                                            .pending
+                                                    }
+                                                </span>
+                                            </div>
+                                            <div className="flex items-center justify-between text-muted-foreground">
+                                                <span className="flex items-center gap-1.5">
+                                                    <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
+                                                    Duplicados
+                                                </span>
+                                                <span className="font-medium text-foreground">
+                                                    {
+                                                        matchRate.by_status
+                                                            .duplicate
+                                                    }
+                                                </span>
+                                            </div>
                                         </div>
-                                        <div className="flex items-center justify-between text-muted-foreground">
-                                            <span className="flex items-center gap-1.5">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-destructive" />
-                                                Sin coincidencia
-                                            </span>
-                                            <span className="font-medium text-foreground">
-                                                {matchRate.by_status.unmatched}
-                                            </span>
-                                        </div>
-                                        <div className="flex items-center justify-between text-muted-foreground">
-                                            <span className="flex items-center gap-1.5">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                                                Pendientes
-                                            </span>
-                                            <span className="font-medium text-foreground">
-                                                {matchRate.by_status.pending}
-                                            </span>
-                                        </div>
-                                        <div className="flex items-center justify-between text-muted-foreground">
-                                            <span className="flex items-center gap-1.5">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
-                                                Duplicados
-                                            </span>
-                                            <span className="font-medium text-foreground">
-                                                {matchRate.by_status.duplicate}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </>
-                            ) : (
-                                <p className="text-3xl font-bold">N/A</p>
-                            )}
-                        </CardContent>
-                    </Card>
+                                    </>
+                                ) : (
+                                    <p className="text-3xl font-bold">N/A</p>
+                                )}
+                            </CardContent>
+                        </Card>
+                    </Link>
 
                     {/* Autoverificados hoy */}
-                    <Card data-testid="kpi-autoverified">
-                        <CardHeader className="pb-2">
-                            <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                                <ShieldCheck className="h-4 w-4" />
-                                Autoverificados hoy
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-3xl font-bold">
-                                {autoverifiedToday}
-                            </p>
-                        </CardContent>
-                    </Card>
+                    <Link
+                        href="/admin/reconciliation/matched"
+                        className="block rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                        aria-label="Ver pagos matcheados"
+                    >
+                        <Card data-testid="kpi-autoverified">
+                            <CardHeader className="pb-2">
+                                <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+                                    <ShieldCheck className="h-4 w-4" />
+                                    Autoverificados hoy
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-3xl font-bold">
+                                    {autoverifiedToday}
+                                </p>
+                            </CardContent>
+                        </Card>
+                    </Link>
 
                     {/* Alertas activas */}
-                    <Card data-testid="kpi-alerts">
-                        <CardHeader className="pb-2">
-                            <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                                <AlertTriangle className="h-4 w-4" />
-                                Alertas activas
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p
-                                className={cn(
-                                    'text-3xl font-bold',
-                                    activeAlerts > 0 && 'text-red-500',
-                                )}
-                            >
-                                {activeAlerts}
-                            </p>
-                        </CardContent>
-                    </Card>
+                    <Link
+                        href="/admin/alerts"
+                        className="block rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                        aria-label="Ver alertas activas"
+                    >
+                        <Card data-testid="kpi-alerts">
+                            <CardHeader className="pb-2">
+                                <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+                                    <AlertTriangle className="h-4 w-4" />
+                                    Alertas activas
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <p
+                                    className={cn(
+                                        'text-3xl font-bold',
+                                        activeAlerts > 0 && 'text-red-500',
+                                    )}
+                                >
+                                    {activeAlerts}
+                                </p>
+                            </CardContent>
+                        </Card>
+                    </Link>
 
                     {/* Notificaciones fallidas */}
-                    <Card data-testid="kpi-failed">
-                        <CardHeader className="pb-2">
-                            <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                                <Ban className="h-4 w-4" />
-                                Notificaciones fallidas
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p
-                                className={cn(
-                                    'text-3xl font-bold',
-                                    failedNotifications > 0 &&
-                                        'text-yellow-500',
-                                )}
-                            >
-                                {failedNotifications}
-                            </p>
-                        </CardContent>
-                    </Card>
+                    <Link
+                        href="/admin/payment-notifications?parse_status=failed"
+                        className="block rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                        aria-label="Ver notificaciones fallidas"
+                    >
+                        <Card data-testid="kpi-failed">
+                            <CardHeader className="pb-2">
+                                <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+                                    <Ban className="h-4 w-4" />
+                                    Notificaciones fallidas
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <p
+                                    className={cn(
+                                        'text-3xl font-bold',
+                                        failedNotifications > 0 &&
+                                            'text-yellow-500',
+                                    )}
+                                >
+                                    {failedNotifications}
+                                </p>
+                            </CardContent>
+                        </Card>
+                    </Link>
                 </div>
             </div>
         </>

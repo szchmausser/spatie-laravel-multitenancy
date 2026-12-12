@@ -56,6 +56,7 @@ export default function SubscriptionsIndex({
                     <Search className="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         data-testid="search-subscriptions-input"
+                        aria-label="Buscar suscripciones"
                         placeholder="Buscar por inquilino, plan o estado..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}

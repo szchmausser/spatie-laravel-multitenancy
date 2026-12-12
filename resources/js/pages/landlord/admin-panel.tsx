@@ -109,7 +109,8 @@ export default function AdminPanel({
             <div className="flex h-full flex-1 flex-col overflow-auto rounded-lg p-4">
                 <h1 className="mb-1 text-2xl font-bold">Panel del landlord</h1>
                 <p className="mb-4 text-sm text-muted-foreground">
-                    Gestiona inquilinos, planes y suscripciones desde un solo lugar.
+                    Gestiona inquilinos, planes y suscripciones desde un solo
+                    lugar.
                 </p>
                 <section
                     data-testid="attention-section"
@@ -135,7 +136,9 @@ export default function AdminPanel({
                                 </span>
                                 <Badge
                                     variant={
-                                        pendingCount > 0 ? 'destructive' : 'outline'
+                                        pendingCount > 0
+                                            ? 'destructive'
+                                            : 'outline'
                                     }
                                     className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-xs font-medium"
                                 >
@@ -176,9 +179,7 @@ export default function AdminPanel({
                                             variant="destructive"
                                             className="h-5 min-w-5 rounded-full px-1.5 text-xs font-medium"
                                         >
-                                            {newAlerts > 99
-                                                ? '99+'
-                                                : newAlerts}
+                                            {newAlerts > 99 ? '99+' : newAlerts}
                                         </Badge>
                                     )}
                                     {unreadAlerts > 0 && (
@@ -204,16 +205,18 @@ export default function AdminPanel({
                             </p>
                         </Link>
                     </div>
-                    {pendingCount === 0 && newAlerts === 0 && unreadAlerts === 0 && (
-                        <Link
-                            href="/admin/reconciliation/pending"
-                            data-testid="attention-clear"
-                            className="block text-sm text-emerald-700 hover:underline dark:text-emerald-400"
-                        >
-                            Todo está al día — sin pagos pendientes ni alertas
-                            nuevas.
-                        </Link>
-                    )}
+                    {pendingCount === 0 &&
+                        newAlerts === 0 &&
+                        unreadAlerts === 0 && (
+                            <Link
+                                href="/admin/reconciliation/pending"
+                                data-testid="attention-clear"
+                                className="block text-sm text-emerald-700 hover:underline dark:text-emerald-400"
+                            >
+                                Todo está al día — sin pagos pendientes ni
+                                alertas nuevas.
+                            </Link>
+                        )}
                 </section>
                 <div className="grid gap-4 xl:grid-cols-2">
                     {ADMIN_NAV_GROUPS.map((group) => (
@@ -222,37 +225,40 @@ export default function AdminPanel({
                                 {group.label}
                             </h2>
                             <div className="grid gap-2 sm:grid-cols-2">
-                                {group.items.map((item) => {
-                                    const Icon = item.icon;
-                                    const badge = getItemBadge(item);
+                                {group.items
+                                    .filter((item) => !item.attention)
+                                    .map((item) => {
+                                        const Icon = item.icon;
+                                        const badge = getItemBadge(item);
 
-                                    return (
-                                        <Link
-                                            key={item.title}
-                                            href={item.href}
-                                            data-testid={item.testId}
-                                            className="block rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
-                                        >
-                                            <Card className="transition-colors hover:bg-muted/40">
-                                                <CardHeader className="p-3">
-                                                    <div className="flex items-center gap-2">
-                                                        <Icon className="h-4 w-4 shrink-0" />
-                                                        <CardTitle className="text-sm">
-                                                            {item.title}
-                                                        </CardTitle>
-                                                        {badge !== undefined &&
-                                                            badge}
-                                                    </div>
-                                                    <CardDescription className="text-xs">
-                                                        {getItemDescription(
-                                                            item,
-                                                        )}
-                                                    </CardDescription>
-                                                </CardHeader>
-                                            </Card>
-                                        </Link>
-                                    );
-                                })}
+                                        return (
+                                            <Link
+                                                key={item.title}
+                                                href={item.href}
+                                                data-testid={item.testId}
+                                                className="block rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                                            >
+                                                <Card className="transition-colors hover:bg-muted/40">
+                                                    <CardHeader className="p-3">
+                                                        <div className="flex items-center gap-2">
+                                                            <Icon className="h-4 w-4 shrink-0" />
+                                                            <CardTitle className="text-sm">
+                                                                {item.title}
+                                                            </CardTitle>
+                                                            {badge !==
+                                                                undefined &&
+                                                                badge}
+                                                        </div>
+                                                        <CardDescription className="text-xs">
+                                                            {getItemDescription(
+                                                                item,
+                                                            )}
+                                                        </CardDescription>
+                                                    </CardHeader>
+                                                </Card>
+                                            </Link>
+                                        );
+                                    })}
                             </div>
                         </div>
                     ))}
