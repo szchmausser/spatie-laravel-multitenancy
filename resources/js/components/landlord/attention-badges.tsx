@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 export const ATTENTION_COUNT_CAP = 99;
 
 export const ATTENTION_AMBER_BADGE_CLASS =
-    'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300';
+    'border border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300';
 
 export function formatAttentionCount(count: number): string {
     return count > ATTENTION_COUNT_CAP ? '99+' : String(count);
