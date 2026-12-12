@@ -180,8 +180,8 @@ export function PlanForm({
                                 }
                             />
                             <p className="text-xs text-muted-foreground">
-                                Ingresa el precio en bolívares (p. ej. 29 =
-                                Bs. 29,00/mes).
+                                Ingresa el precio en bolívares (p. ej. 29 = Bs.
+                                29,00/mes).
                             </p>
                             <InputError message={errors.price_cents} />
                         </div>
@@ -237,10 +237,10 @@ export function PlanForm({
                                         className="flex-1 cursor-pointer"
                                     >
                                         <div className="font-medium">
-                                            {feature.label}
+                                            {feature.labelEs}
                                         </div>
                                         <div className="text-sm text-muted-foreground">
-                                            {feature.description}
+                                            {feature.descriptionEs}
                                         </div>
                                     </label>
                                 </div>

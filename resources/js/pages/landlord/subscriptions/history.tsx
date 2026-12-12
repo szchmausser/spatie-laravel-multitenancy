@@ -19,6 +19,7 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDateTime, formatDate, formatPrice } from '@/lib/utils';
+import { featureDisplayLabel } from '@/lib/features';
 import { show as tenantShow } from '@/routes/landlord/tenants';
 import type { BreadcrumbItem } from '@/types';
 
@@ -107,7 +108,7 @@ function eventTypeIcon(eventType: string) {
 }
 
 function featureLabel(key: string): string {
-    return key.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    return featureDisplayLabel(key);
 }
 
 function featureDiff(

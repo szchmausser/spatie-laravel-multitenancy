@@ -1,14 +1,11 @@
 import { Head, router } from '@inertiajs/react';
 import {
-    Activity,
     AlertTriangle,
     Ban,
-    BarChart3,
-    CheckCircle2,
-    ListChecks,
     ShieldCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ReconTabs } from '@/components/landlord/recon-tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
@@ -17,33 +14,6 @@ import type { ReconciliationPageProps } from '@/types/models';
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
     { title: 'Dashboard de Conciliación', href: '/admin/reconciliation' },
-];
-
-const TABS = [
-    {
-        key: 'kpis',
-        label: 'Dashboard',
-        icon: Activity,
-        href: '/admin/reconciliation',
-    },
-    {
-        key: 'pending',
-        label: 'Pendientes',
-        icon: ListChecks,
-        href: '/admin/reconciliation/pending',
-    },
-    {
-        key: 'matched',
-        label: 'Matcheados',
-        icon: CheckCircle2,
-        href: '/admin/reconciliation/matched',
-    },
-    {
-        key: 'stats',
-        label: 'Estadísticas',
-        icon: BarChart3,
-        href: '/admin/reconciliation/stats',
-    },
 ];
 
 export default function ReconciliationDashboard({
@@ -64,26 +34,7 @@ export default function ReconciliationDashboard({
                     estadísticas.
                 </p>
 
-                {/* ───── Tab Navigation ───── */}
-                <div className="flex flex-wrap gap-2 border-b pb-2">
-                    {TABS.map((tab) => {
-                        const Icon = tab.icon;
-                        const isActive = tab.key === 'kpis';
-
-                        return (
-                            <Button
-                                key={tab.key}
-                                variant={isActive ? 'default' : 'ghost'}
-                                size="sm"
-                                className="gap-2"
-                                onClick={() => router.get(tab.href)}
-                            >
-                                <Icon className="h-4 w-4" />
-                                {tab.label}
-                            </Button>
-                        );
-                    })}
-                </div>
+                <ReconTabs active="kpis" />
 
                 {/* ───── KPI Cards ───── */}
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

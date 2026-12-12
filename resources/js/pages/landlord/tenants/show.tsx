@@ -38,6 +38,7 @@ import {
     ORDER_STATUS_LABELS,
 } from '@/lib/subscription-utils';
 import { formatPrice, formatDateTime } from '@/lib/utils';
+import { featureDisplayLabel } from '@/lib/features';
 import { assign } from '@/routes/landlord/subscriptions';
 import { destroy, edit, index } from '@/routes/landlord/tenants';
 import type { BreadcrumbItem, Plan, Subscription } from '@/types';
@@ -318,9 +319,9 @@ export default function TenantShow({
                                                 className="flex items-center gap-1 text-sm"
                                             >
                                                 <Check className="h-3.5 w-3.5 text-green-600" />
-                                                <code className="text-xs">
-                                                    {f}
-                                                </code>
+                                                <span>
+                                                    {featureDisplayLabel(f)}
+                                                </span>
                                             </li>
                                         ))}
                                     </ul>

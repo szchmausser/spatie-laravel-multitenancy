@@ -1,13 +1,10 @@
 import { Head, Link, router, usePoll } from '@inertiajs/react';
 import {
-    Activity,
-    BarChart3,
     CheckCircle2,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
     ChevronUp,
-    ListChecks,
     RefreshCw,
     X,
 } from 'lucide-react';
@@ -15,6 +12,7 @@ import { useState } from 'react';
 import { PaymentDetailsCard } from '@/components/payment-details-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ReconTabs } from '@/components/landlord/recon-tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
@@ -32,33 +30,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
     { title: 'Dashboard de Conciliación', href: '/admin/reconciliation' },
     { title: 'Pagos Matcheados', href: '/admin/reconciliation/matched' },
-];
-
-const TABS = [
-    {
-        key: 'kpis',
-        label: 'Dashboard',
-        icon: Activity,
-        href: '/admin/reconciliation',
-    },
-    {
-        key: 'pending',
-        label: 'Pendientes',
-        icon: ListChecks,
-        href: '/admin/reconciliation/pending',
-    },
-    {
-        key: 'matched',
-        label: 'Matcheados',
-        icon: CheckCircle2,
-        href: '/admin/reconciliation/matched',
-    },
-    {
-        key: 'stats',
-        label: 'Estadísticas',
-        icon: BarChart3,
-        href: '/admin/reconciliation/stats',
-    },
 ];
 
 const MATCH_STATUS_OPTIONS = [
@@ -180,26 +151,7 @@ export default function MatchedPayments({
                     estadísticas.
                 </p>
 
-                {/* ───── Tab Navigation ───── */}
-                <div className="flex flex-wrap gap-2 border-b pb-2">
-                    {TABS.map((tab) => {
-                        const Icon = tab.icon;
-                        const isActive = tab.key === 'matched';
-
-                        return (
-                            <Button
-                                key={tab.key}
-                                variant={isActive ? 'default' : 'ghost'}
-                                size="sm"
-                                className="gap-2"
-                                onClick={() => router.get(tab.href)}
-                            >
-                                <Icon className="h-4 w-4" />
-                                {tab.label}
-                            </Button>
-                        );
-                    })}
-                </div>
+                <ReconTabs active="matched" />
 
                 <div className="flex items-center justify-between">
                     <div>

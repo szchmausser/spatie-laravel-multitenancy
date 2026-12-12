@@ -23,6 +23,7 @@ import {
     SUBSCRIPTION_STATUS_LABELS,
 } from '@/lib/subscription-utils';
 import { formatPrice, formatDateTime, formatDate } from '@/lib/utils';
+import { featureDisplayLabel } from '@/lib/features';
 import { index as subscriptionsIndex } from '@/routes/landlord/subscriptions';
 import { show as tenantShow } from '@/routes/landlord/tenants';
 import type { BreadcrumbItem, Subscription } from '@/types';
@@ -196,7 +197,9 @@ export default function SubscriptionShow({
                                                     className="flex items-center gap-2 text-sm"
                                                 >
                                                     <CheckCircle2 className="h-4 w-4 text-green-600" />
-                                                    {feature}
+                                                    {featureDisplayLabel(
+                                                        feature,
+                                                    )}
                                                 </li>
                                             ))}
                                         </ul>

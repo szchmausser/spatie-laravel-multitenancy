@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { formatPrice } from '@/lib/utils';
+import { featureDisplayLabel } from '@/lib/features';
 import { create, edit, update } from '@/routes/landlord/plans';
 import type { BreadcrumbItem, Plan } from '@/types';
 
@@ -73,9 +74,8 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                 <CardHeader>
                     <CardTitle>Planes de suscripción</CardTitle>
                     <CardDescription>
-                        Gestiona los planes disponibles para inquilinos.
-                        Cada plan define un conjunto de funciones y un
-                        precio.
+                        Gestiona los planes disponibles para inquilinos. Cada
+                        plan define un conjunto de funciones y un precio.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -147,7 +147,9 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                                                         variant="outline"
                                                         className="text-xs"
                                                     >
-                                                        {feature}
+                                                        {featureDisplayLabel(
+                                                            feature,
+                                                        )}
                                                     </Badge>
                                                 ))}
                                         </div>
@@ -207,10 +209,11 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                                                                         !plan.is_active,
                                                                 },
                                                                 {
-                                                                    onStart: () =>
-                                                                        setProcessingPlanId(
-                                                                            plan.id,
-                                                                        ),
+                                                                    onStart:
+                                                                        () =>
+                                                                            setProcessingPlanId(
+                                                                                plan.id,
+                                                                            ),
                                                                     onError: (
                                                                         errors,
                                                                     ) => {
@@ -221,10 +224,11 @@ export default function PlansIndex({ plans }: { plans: Plan[] }) {
                                                                                 'No se pudo actualizar el plan.',
                                                                         );
                                                                     },
-                                                                    onFinish: () =>
-                                                                        setProcessingPlanId(
-                                                                            null,
-                                                                        ),
+                                                                    onFinish:
+                                                                        () =>
+                                                                            setProcessingPlanId(
+                                                                                null,
+                                                                            ),
                                                                 },
                                                             )
                                                         }
