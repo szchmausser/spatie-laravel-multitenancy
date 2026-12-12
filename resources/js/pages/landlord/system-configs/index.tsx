@@ -62,7 +62,7 @@ const groupMeta: Record<
     },
     reconciliation: {
         label: 'Conciliación',
-        description: 'Matching de notificaciones bancarias con pagos',
+        description: 'Conciliación de notificaciones bancarias con pagos',
         icon: Banknote,
     },
     regex: {
@@ -72,7 +72,7 @@ const groupMeta: Record<
     },
     device: {
         label: 'Dispositivos',
-        description: 'Heartbeats y retención de datos del dispositivo Android',
+        description: 'Latidos y retención de datos del dispositivo Android',
         icon: Smartphone,
     },
 };
@@ -91,7 +91,7 @@ const typeVariant: Record<
     string: 'secondary',
     integer: 'default',
     boolean: 'outline',
-    json: 'destructive',
+    json: 'secondary',
 };
 
 function formatValue(config: SystemConfig): string {
@@ -366,8 +366,8 @@ function EditDialog({
                                 </code>
                             </p>
                             <p>
-                                Advertencia: este cambio afecta el análisis
-                                de los SMS bancarios.
+                                Advertencia: este cambio afecta el análisis de
+                                los SMS bancarios.
                             </p>
                         </div>
                     )}

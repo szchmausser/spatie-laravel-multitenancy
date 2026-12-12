@@ -31,6 +31,7 @@ export const SUBSCRIPTION_STATUS_LABELS: Record<string, string> = {
     expired: 'expirado',
     cancelled: 'cancelado',
     trialing: 'en prueba',
+    unknown: 'desconocido',
 };
 
 /**

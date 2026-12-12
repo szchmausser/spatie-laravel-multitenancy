@@ -185,8 +185,8 @@ function PlanCard({
                 {priceCents !== null && (
                     <div className="text-sm text-muted-foreground">
                         {priceCents === 0
-                            ? 'Free'
-                            : `${formatPrice(priceCents)}/mo`}
+                            ? 'Gratuito'
+                            : `${formatPrice(priceCents)}/mes`}
                     </div>
                 )}
             </div>

@@ -139,7 +139,7 @@ export default function DeviceIndex({ devices }: PageProps) {
                                                 Android ID
                                             </th>
                                             <th className="px-6 py-3 font-medium">
-                                                Último Heartbeat
+                                                Último latido
                                             </th>
                                             <th className="px-6 py-3 font-medium">
                                                 IP

@@ -204,18 +204,18 @@ export default function ReconciliationStatsPage({
                                     htmlFor="filter-tenant"
                                     className="mb-1 block text-xs text-muted-foreground"
                                 >
-                                    Cliente
+                                    Inquilino
                                 </label>
                                 <Select
                                     value={tenantId}
                                     onValueChange={setTenantId}
                                 >
                                     <SelectTrigger id="filter-tenant">
-                                        <SelectValue placeholder="Todos los clientes" />
+                                        <SelectValue placeholder="Todos los inquilinos" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="_all">
-                                            Todos los clientes
+                                            Todos los inquilinos
                                         </SelectItem>
                                         {Object.entries(tenants).map(
                                             ([id, name]) => (

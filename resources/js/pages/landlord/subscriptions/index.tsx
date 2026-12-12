@@ -44,7 +44,10 @@ export default function SubscriptionsIndex({
         return (
             (sub.tenant?.name ?? '').toLowerCase().includes(term) ||
             (sub.plan?.name ?? '').toLowerCase().includes(term) ||
-            sub.status.toLowerCase().includes(term)
+            sub.status.toLowerCase().includes(term) ||
+            (SUBSCRIPTION_STATUS_LABELS[sub.status] ?? '')
+                .toLowerCase()
+                .includes(term)
         );
     });
 

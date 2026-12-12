@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { useState } from 'react';
 import {
     Plus,
     Pencil,
@@ -8,9 +9,11 @@ import {
     Database,
     CreditCard,
     Calendar,
+    Search,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
     statusVariant,
     SUBSCRIPTION_STATUS_LABELS,
@@ -32,27 +35,52 @@ type TenantRow = {
     subscription?: Subscription;
 };
 
-export default function TenantIndex({
-    tenants,
-}: {
-    tenants: TenantRow[];
-}) {
+export default function TenantIndex({ tenants }: { tenants: TenantRow[] }) {
+    const [search, setSearch] = useState('');
+    const term = search.toLowerCase();
+    const filtered = tenants.filter((tenant) =>
+        [
+            tenant.name,
+            tenant.domain,
+            tenant.database,
+            tenant.subscription?.plan?.name ?? '',
+            tenant.subscription?.status ?? '',
+            SUBSCRIPTION_STATUS_LABELS[tenant.subscription?.status ?? ''] ?? '',
+        ].some((value) => value.toLowerCase().includes(term)),
+    );
     return (
         <div className="p-6">
-            <div className="mb-6 flex items-center justify-between">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <h1 className="text-2xl font-bold">Inquilinos</h1>
-                <Button asChild data-testid="create-tenant-btn">
-                    <Link href={create().url}>
-                        <Plus className="h-4 w-4" />
-                        Crear inquilino
-                    </Link>
-                </Button>
+                <div className="flex items-center gap-2">
+                    <div className="relative">
+                        <Search className="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            data-testid="tenant-search-input"
+                            aria-label="Buscar inquilinos"
+                            placeholder="Buscar inquilinos..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="w-[240px] pl-8"
+                        />
+                    </div>
+                    <Button asChild data-testid="create-tenant-btn">
+                        <Link href={create().url}>
+                            <Plus className="h-4 w-4" />
+                            Crear inquilino
+                        </Link>
+                    </Button>
+                </div>
             </div>
             <div className="divide-y rounded-lg border">
-                {tenants.length === 0 ? (
-                    <p className="p-4 text-gray-500">Todavía no hay inquilinos.</p>
+                {filtered.length === 0 ? (
+                    <p className="p-4 text-gray-500">
+                        {tenants.length === 0
+                            ? 'Todavía no hay inquilinos.'
+                            : 'Ningún inquilino coincide con tu búsqueda.'}
+                    </p>
                 ) : (
-                    tenants.map((tenant) => {
+                    filtered.map((tenant) => {
                         const sub = tenant.subscription ?? null;
                         const plan = sub?.plan;
                         const status = sub?.status ?? 'unknown';
@@ -105,7 +133,9 @@ export default function TenantIndex({
                                             variant={variant}
                                             data-testid={`tenant-sub-status-${tenant.id}`}
                                         >
-                                            {SUBSCRIPTION_STATUS_LABELS[status] ?? status}
+                                            {SUBSCRIPTION_STATUS_LABELS[
+                                                status
+                                            ] ?? status}
                                         </Badge>
                                     ) : (
                                         <Badge variant="outline">

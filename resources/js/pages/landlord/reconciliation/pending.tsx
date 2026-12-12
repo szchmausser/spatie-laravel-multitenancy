@@ -151,7 +151,7 @@ export default function PendingPayments({
                     <div>
                         <h1 className="text-2xl font-bold">Pagos Pendientes</h1>
                         <p className="text-sm text-muted-foreground">
-                            Pagos sin conciliar — busca por cliente o
+                            Pagos sin conciliar — busca por inquilino o
                             referencia, filtra por fecha.
                         </p>
                     </div>
@@ -183,7 +183,7 @@ export default function PendingPayments({
                                     <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
                                     <Input
                                         id="pending-search"
-                                        placeholder="Cliente o referencia..."
+                                        placeholder="Inquilino o referencia..."
                                         value={search}
                                         onChange={(e) =>
                                             setSearch(e.target.value)
@@ -198,18 +198,18 @@ export default function PendingPayments({
                                     htmlFor="pending-tenant"
                                     className="mb-1 block text-xs text-muted-foreground"
                                 >
-                                    Cliente
+                                    Inquilino
                                 </label>
                                 <Select
                                     value={tenantId}
                                     onValueChange={setTenantId}
                                 >
                                     <SelectTrigger id="pending-tenant">
-                                        <SelectValue placeholder="Todos los clientes" />
+                                        <SelectValue placeholder="Todos los inquilinos" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="_all">
-                                            Todos los clientes
+                                            Todos los inquilinos
                                         </SelectItem>
                                         {Object.entries(tenants).map(
                                             ([id, name]) => (
@@ -369,7 +369,7 @@ export default function PendingPayments({
                                                 ID
                                             </th>
                                             <th className="pr-4 pb-2 font-medium">
-                                                Cliente
+                                                Inquilino
                                             </th>
                                             <th className="pr-4 pb-2 font-medium">
                                                 Monto

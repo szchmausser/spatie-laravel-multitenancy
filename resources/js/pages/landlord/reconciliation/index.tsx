@@ -34,7 +34,7 @@ export default function ReconciliationDashboard({
 
                 {/* ───── KPI Cards ───── */}
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                    {/* Match Rate */}
+                    {/* Tasa de conciliación */}
                     <Link
                         href="/admin/reconciliation/stats"
                         className="block rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
@@ -43,7 +43,7 @@ export default function ReconciliationDashboard({
                         <Card data-testid="kpi-match-rate">
                             <CardHeader className="pb-2">
                                 <CardTitle className="text-sm font-medium text-muted-foreground">
-                                    Match Rate
+                                    Tasa de conciliación
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>

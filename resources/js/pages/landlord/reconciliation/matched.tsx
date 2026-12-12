@@ -33,6 +33,13 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Pagos Matcheados', href: '/admin/reconciliation/matched' },
 ];
 
+const MATCH_STATUS_LABELS: Record<string, string> = {
+    matched: 'Conciliado',
+    unmatched: 'Sin coincidencia',
+    pending: 'Pendiente',
+    duplicate: 'Duplicado',
+};
+
 const MATCH_STATUS_OPTIONS = [
     { value: 'all', label: 'Todos' },
     { value: 'matched', label: 'Matcheado' },
@@ -186,7 +193,7 @@ export default function MatchedPayments({
                                 </label>
                                 <Input
                                     id="matched-search"
-                                    placeholder="Buscar por cliente o referencia..."
+                                    placeholder="Buscar por inquilino o referencia..."
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     onKeyDown={handleKeyDown}
@@ -287,7 +294,7 @@ export default function MatchedPayments({
                                                 ID
                                             </th>
                                             <th className="pr-4 pb-2 font-medium">
-                                                Cliente
+                                                Inquilino
                                             </th>
                                             <th className="pr-4 pb-2 font-medium">
                                                 Monto
@@ -368,8 +375,15 @@ export default function MatchedPayments({
                                                         </StatusBadge>
                                                     </td>
                                                     <td className="py-3 pr-4 text-xs text-muted-foreground capitalize">
-                                                        {payment.payment_match
-                                                            ?.match_status ??
+                                                        {MATCH_STATUS_LABELS[
+                                                            payment
+                                                                .payment_match
+                                                                ?.match_status ??
+                                                                ''
+                                                        ] ??
+                                                            payment
+                                                                .payment_match
+                                                                ?.match_status ??
                                                             '—'}
                                                     </td>
                                                     <td className="py-3 pr-4 text-xs text-muted-foreground">
