@@ -76,6 +76,8 @@ test('creating a new tenant fills form and submits', function () {
         ->type('input[name="name"]', $tenantName)
         ->type('input[name="domain"]', $tenantDomain)
         ->type('input[name="database"]', $tenantDatabase)
+        ->type('input[name="owner_name"]', 'Jane Owner')
+        ->type('input[name="owner_email"]', 'owner@example.com')
         ->click('[data-testid="submit-tenant-btn"]')
         // After successful creation, user is redirected to tenant index
         ->waitForText('Inquilinos')

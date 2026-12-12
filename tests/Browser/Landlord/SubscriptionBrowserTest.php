@@ -71,8 +71,8 @@ test('admin can view subscription detail page', function () {
         ->assertSee('activo')
         ->assertSee('Detail Corp')
         ->assertSee('Premium Plan')
-        ->assertSee('premium-zone')
-        ->assertSee('api-access')
+        ->assertSee('Zona premium')
+        ->assertSee('Acceso API')
         ->assertNoJavaScriptErrors();
 });
 
