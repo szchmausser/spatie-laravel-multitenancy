@@ -80,6 +80,11 @@ components:
     textColor: "#b45309"
     rounded: "{rounded.full}"
     padding: "0.125rem 0.5rem"
+  nav-item:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sm}"
+    padding: "0.375rem 0.5rem"
 ---
 
 # Design System: Spatie Laravel Multitenancy — Landlord Console
@@ -90,7 +95,7 @@ components:
 
 This is an Operate surface: an authenticated admin console where one operator keeps many tenant businesses running — proving incoming bank payments, watching devices, and steering plans and subscriptions. The design behaves like a control room, not a marketing site: familiar patterns, instant scannability, and zero decorative friction between the operator and the next exception to resolve.
 
-The visual system is restrained by doctrine: a monochrome neutral base, one sans family, flat tonal layering, and a single reserved accent — attention amber — that only appears when something needs the operator. Brand lives in precise details (the queued "Necesita atención" section, grouped navigation, live count badges), never in ornament. The landlord UI is Spanish-language; enum values, routes, and keys underneath stay unchanged, and only display text is localized.
+The visual system is restrained by doctrine: a monochrome neutral base, one sans family, flat tonal layering, and a single reserved accent — attention amber — that only appears when something needs the operator. Brand lives in precise details (the queued "Necesita atención" section, grouped navigation, live count badges), never in ornament. The landlord UI is Spanish-language; enum values, routes, and keys underneath stay unchanged, and only display text is localized. This file's frontmatter is normative; `.impeccable/design.json` is a derived sidecar regenerated from this file via `impeccable document`, never edited independently.
 
 **Key Characteristics:**
 

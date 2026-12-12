@@ -38,3 +38,4 @@ Decisions: complete by batches, full Spanish landlord UI (phased), own-identity 
 - L18: ES3b review closed approved (lineage review-4964e5f96635354e) but caught dropped failed order-status label in consolidation; restored failed in shared ORDER_STATUS_LABELS (superset of both former local maps).
 - L19: Native RDD review of failed-label fix candidate closed approved (lineage review-035c8f4d97c0b57e, tier medium, no advisory findings, authority burned).
 - L20: DESIGN.md (scan mode) + .impeccable/design.json sidecar written from implemented tokens; user-chosen qualitative language: North Star La sala de control, attention-amber reserved accent, flat tonal elevation, precise/contained components.
+- L21: DESIGN.md review closed approved (lineage review-3dafed0fb28168bf) with 2 advisories fixed immediately after: frontmatter declared normative over derived sidecar; sidebar nav sidecar entry now refersTo new frontmatter nav-item component instead of button-outline.
