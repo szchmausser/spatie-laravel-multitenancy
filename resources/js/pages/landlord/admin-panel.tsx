@@ -2,6 +2,10 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { Banknote, Bell } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
+    AlertsAttentionBadges,
+    PaymentsAttentionBadge,
+} from '@/components/landlord/attention-badges';
+import {
     Card,
     CardDescription,
     CardHeader,
@@ -35,65 +39,6 @@ export default function AdminPanel({
         unread_payment_notifications_count,
         polling_interval_seconds,
     );
-
-    const getItemDescription = (item: AdminNavItem): string => {
-        if (item.attention === 'payments') {
-            return pendingCount > 0
-                ? `${pendingCount} sin procesar`
-                : item.description;
-        }
-
-        if (item.attention === 'alerts') {
-            return newAlerts > 0
-                ? `${newAlerts} nuevas`
-                : unreadAlerts > 0
-                  ? `${unreadAlerts} sin leer`
-                  : item.description;
-        }
-
-        return item.description;
-    };
-
-    const getItemBadge = (item: AdminNavItem) => {
-        if (item.attention === 'payments' && pendingCount > 0) {
-            return (
-                <Badge
-                    variant="destructive"
-                    className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-xs font-medium"
-                    data-testid="admin-card-payment-notifications-badge"
-                >
-                    {pendingCount > 99 ? '99+' : pendingCount}
-                </Badge>
-            );
-        }
-
-        if (item.attention === 'alerts') {
-            return (
-                <>
-                    {newAlerts > 0 && (
-                        <Badge
-                            variant="destructive"
-                            className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-xs font-medium"
-                            data-testid="admin-card-alerts-new-badge"
-                        >
-                            {newAlerts > 99 ? '99+' : newAlerts}
-                        </Badge>
-                    )}
-                    {unreadAlerts > 0 && (
-                        <Badge
-                            variant="outline"
-                            className="ml-auto h-5 min-w-5 rounded-full border-amber-300 bg-amber-50 px-1.5 text-xs font-medium text-amber-700"
-                            data-testid="admin-card-alerts-unread-badge"
-                        >
-                            {unreadAlerts > 99 ? '99+' : unreadAlerts}
-                        </Badge>
-                    )}
-                </>
-            );
-        }
-
-        return undefined;
-    };
 
     const alertsSummary =
         [
@@ -134,16 +79,7 @@ export default function AdminPanel({
                                 <span className="text-sm font-medium">
                                     Pagos sin procesar
                                 </span>
-                                <Badge
-                                    variant={
-                                        pendingCount > 0
-                                            ? 'destructive'
-                                            : 'outline'
-                                    }
-                                    className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-xs font-medium"
-                                >
-                                    {pendingCount > 99 ? '99+' : pendingCount}
-                                </Badge>
+                                <PaymentsAttentionBadge count={pendingCount} />
                             </div>
                             <p
                                 className={`mt-1 text-xs ${
@@ -174,24 +110,10 @@ export default function AdminPanel({
                                     Alertas
                                 </span>
                                 <span className="ml-auto flex items-center gap-1">
-                                    {newAlerts > 0 && (
-                                        <Badge
-                                            variant="destructive"
-                                            className="h-5 min-w-5 rounded-full px-1.5 text-xs font-medium"
-                                        >
-                                            {newAlerts > 99 ? '99+' : newAlerts}
-                                        </Badge>
-                                    )}
-                                    {unreadAlerts > 0 && (
-                                        <Badge
-                                            variant="outline"
-                                            className="h-5 min-w-5 rounded-full border-amber-300 bg-amber-50 px-1.5 text-xs font-medium text-amber-700"
-                                        >
-                                            {unreadAlerts > 99
-                                                ? '99+'
-                                                : unreadAlerts}
-                                        </Badge>
-                                    )}
+                                    <AlertsAttentionBadges
+                                        newCount={newAlerts}
+                                        unreadCount={unreadAlerts}
+                                    />
                                 </span>
                             </div>
                             <p
@@ -231,7 +153,6 @@ export default function AdminPanel({
                                     .filter((item) => !item.attention)
                                     .map((item) => {
                                         const Icon = item.icon;
-                                        const badge = getItemBadge(item);
 
                                         return (
                                             <Link
@@ -247,14 +168,9 @@ export default function AdminPanel({
                                                             <CardTitle className="text-sm">
                                                                 {item.title}
                                                             </CardTitle>
-                                                            {badge !==
-                                                                undefined &&
-                                                                badge}
                                                         </div>
                                                         <CardDescription className="text-xs">
-                                                            {getItemDescription(
-                                                                item,
-                                                            )}
+                                                            {item.description}
                                                         </CardDescription>
                                                     </CardHeader>
                                                 </Card>

@@ -119,16 +119,22 @@ export function AppSidebar() {
                             <SidebarMenu>
                                 {group.items.map((item) => {
                                     const Icon = item.icon;
-                                    const paymentsCount =
+                                    const badgeCount =
                                         item.attention === 'payments'
                                             ? livePaymentsCount
-                                            : 0;
-                                    const alertsCount =
+                                            : item.attention === 'alerts'
+                                              ? liveAlertsUnreadCount
+                                              : 0;
+                                    const badgeLabel =
+                                        badgeCount > 0
+                                            ? item.attention === 'payments'
+                                                ? `Pagos sin procesar: ${livePaymentsCount}`
+                                                : `Alertas sin leer: ${liveAlertsUnreadCount}`
+                                            : undefined;
+                                    const badgeClass =
                                         item.attention === 'alerts'
-                                            ? liveAlertsUnreadCount
-                                            : 0;
-                                    const badgeCount =
-                                        paymentsCount + alertsCount;
+                                            ? 'ml-auto flex h-5 min-w-5 items-center justify-center rounded-full border border-amber-300 bg-amber-50 px-1.5 text-xs font-medium text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                                            : 'ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-medium text-white';
 
                                     return (
                                         <SidebarMenuItem key={item.title}>
@@ -144,11 +150,16 @@ export function AppSidebar() {
                                                 <Link
                                                     href={item.href}
                                                     prefetch={false}
+                                                    aria-label={badgeLabel}
                                                 >
                                                     <Icon />
                                                     <span>{item.title}</span>
                                                     {badgeCount > 0 && (
-                                                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-medium text-white">
+                                                        <span
+                                                            className={
+                                                                badgeClass
+                                                            }
+                                                        >
                                                             {badgeCount > 99
                                                                 ? '99+'
                                                                 : badgeCount}
