@@ -26,6 +26,10 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useNotificationPolling } from '@/hooks/use-notification-polling';
 import { useAlertPolling } from '@/hooks/use-alert-polling';
 import { usePaymentNotificationPolling } from '@/hooks/use-payment-notification-polling';
+import {
+    ATTENTION_AMBER_BADGE_CLASS,
+    formatAttentionCount,
+} from '@/components/landlord/attention-badges';
 import { ADMIN_NAV_GROUPS } from '@/lib/admin-nav';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
@@ -119,22 +123,32 @@ export function AppSidebar() {
                             <SidebarMenu>
                                 {group.items.map((item) => {
                                     const Icon = item.icon;
-                                    const badgeCount =
+                                    const badge =
                                         item.attention === 'payments'
-                                            ? livePaymentsCount
+                                            ? {
+                                                  count: livePaymentsCount,
+                                                  label:
+                                                      livePaymentsCount > 0
+                                                          ? `Pagos sin procesar: ${livePaymentsCount}`
+                                                          : undefined,
+                                                  className:
+                                                      'ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-medium text-white',
+                                              }
                                             : item.attention === 'alerts'
-                                              ? liveAlertsUnreadCount
-                                              : 0;
-                                    const badgeLabel =
-                                        badgeCount > 0
-                                            ? item.attention === 'payments'
-                                                ? `Pagos sin procesar: ${livePaymentsCount}`
-                                                : `Alertas sin leer: ${liveAlertsUnreadCount}`
-                                            : undefined;
-                                    const badgeClass =
-                                        item.attention === 'alerts'
-                                            ? 'ml-auto flex h-5 min-w-5 items-center justify-center rounded-full border border-amber-300 bg-amber-50 px-1.5 text-xs font-medium text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                                            : 'ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-medium text-white';
+                                              ? {
+                                                    count: liveAlertsUnreadCount,
+                                                    label:
+                                                        liveAlertsUnreadCount >
+                                                        0
+                                                            ? `Alertas sin leer: ${liveAlertsUnreadCount}`
+                                                            : undefined,
+                                                    className: `ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-medium ${ATTENTION_AMBER_BADGE_CLASS}`,
+                                                }
+                                              : {
+                                                    count: 0,
+                                                    label: undefined,
+                                                    className: '',
+                                                };
 
                                     return (
                                         <SidebarMenuItem key={item.title}>
@@ -150,19 +164,19 @@ export function AppSidebar() {
                                                 <Link
                                                     href={item.href}
                                                     prefetch={false}
-                                                    aria-label={badgeLabel}
+                                                    aria-label={badge.label}
                                                 >
                                                     <Icon />
                                                     <span>{item.title}</span>
-                                                    {badgeCount > 0 && (
+                                                    {badge.count > 0 && (
                                                         <span
                                                             className={
-                                                                badgeClass
+                                                                badge.className
                                                             }
                                                         >
-                                                            {badgeCount > 99
-                                                                ? '99+'
-                                                                : badgeCount}
+                                                            {formatAttentionCount(
+                                                                badge.count,
+                                                            )}
                                                         </span>
                                                     )}
                                                 </Link>

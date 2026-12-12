@@ -1,12 +1,13 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+    AlertTriangle,
     Banknote,
-    Bell,
     Building,
     CreditCard,
     Download,
     KeyRound,
     LayoutDashboard,
+    Megaphone,
     Settings,
     ShoppingCart,
     Smartphone,
@@ -48,14 +49,16 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         items: [
             {
                 title: 'Inquilinos',
-                description: 'Crear, editar y gestionar bases de datos de inquilinos.',
+                description:
+                    'Crear, editar y gestionar bases de datos de inquilinos.',
                 href: tenantsIndex().url,
                 icon: Building,
                 testId: 'admin-card-tenants',
             },
             {
                 title: 'Planes',
-                description: 'Define niveles de precio y catálogos de funciones.',
+                description:
+                    'Define niveles de precio y catálogos de funciones.',
                 href: plansIndex().url,
                 icon: CreditCard,
                 testId: 'admin-card-plans',
@@ -157,14 +160,14 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
                 title: 'Anuncios',
                 description: 'Comunicados a los inquilinos.',
                 href: notificationsIndex().url,
-                icon: Bell,
+                icon: Megaphone,
                 testId: 'admin-card-notifications',
             },
             {
                 title: 'Alertas',
                 description: 'Fallas y advertencias críticas.',
                 href: '/admin/alerts',
-                icon: Bell,
+                icon: AlertTriangle,
                 testId: 'admin-card-alerts',
                 attention: 'alerts',
             },

@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Banknote, Bell } from 'lucide-react';
+import { AlertTriangle, Banknote } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
     AlertsAttentionBadges,
@@ -105,7 +105,7 @@ export default function AdminPanel({
                             }`}
                         >
                             <div className="flex items-center gap-2">
-                                <Bell className="h-4 w-4 shrink-0" />
+                                <AlertTriangle className="h-4 w-4 shrink-0" />
                                 <span className="text-sm font-medium">
                                     Alertas
                                 </span>

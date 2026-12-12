@@ -1,18 +1,33 @@
 import { Badge } from '@/components/ui/badge';
 
 /**
- * Attention count badges for the Panel queue (DESIGN.md):
- * payments pending render destructive, new alerts destructive,
- * unread alerts amber. Numbers always sit next to a text label
- * in the queue row copy, never alone.
+ * Attention count badges for the Panel queue (DESIGN.md).
+ *
+ * Contracts (differ per component, by design):
+ * - PaymentsAttentionBadge: right-aligned (ml-auto built in) and
+ *   always renders, with an outline zero when nothing is pending.
+ * - AlertsAttentionBadges: no alignment of its own (the caller
+ *   wrapper provides ml-auto) and renders nothing at zero counts.
+ *
+ * Tones: payments/new alerts are destructive (act now), unread
+ * alerts are amber (attention). Counts carry the 99+ cap below.
  */
+export const ATTENTION_COUNT_CAP = 99;
+
+export const ATTENTION_AMBER_BADGE_CLASS =
+    'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300';
+
+export function formatAttentionCount(count: number): string {
+    return count > ATTENTION_COUNT_CAP ? '99+' : String(count);
+}
+
 export function PaymentsAttentionBadge({ count }: { count: number }) {
     return (
         <Badge
             variant={count > 0 ? 'destructive' : 'outline'}
             className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-xs font-medium"
         >
-            {count > 99 ? '99+' : count}
+            {formatAttentionCount(count)}
         </Badge>
     );
 }
@@ -31,15 +46,15 @@ export function AlertsAttentionBadges({
                     variant="destructive"
                     className="h-5 min-w-5 rounded-full px-1.5 text-xs font-medium"
                 >
-                    {newCount > 99 ? '99+' : newCount}
+                    {formatAttentionCount(newCount)}
                 </Badge>
             )}
             {unreadCount > 0 && (
                 <Badge
                     variant="outline"
-                    className="h-5 min-w-5 rounded-full border-amber-300 bg-amber-50 px-1.5 text-xs font-medium text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                    className={`h-5 min-w-5 rounded-full px-1.5 text-xs font-medium ${ATTENTION_AMBER_BADGE_CLASS}`}
                 >
-                    {unreadCount > 99 ? '99+' : unreadCount}
+                    {formatAttentionCount(unreadCount)}
                 </Badge>
             )}
         </>
