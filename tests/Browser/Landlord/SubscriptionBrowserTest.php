@@ -28,10 +28,10 @@ test('subscriptions list renders and shows subscriptions', function () {
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.subscriptions.index'))
-        ->assertSee('Subscriptions')
+        ->assertSee('Suscripciones')
         ->assertSee('Acme Corp')
         ->assertSee('Gold Plan')
-        ->assertSee('active')
+        ->assertSee('activo')
         ->assertNoJavaScriptErrors();
 });
 
@@ -67,8 +67,8 @@ test('admin can view subscription detail page', function () {
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.subscriptions.show', $subscription))
-        ->assertSee('Subscription #'.$subscription->id)
-        ->assertSee('active')
+        ->assertSee('Suscripción #'.$subscription->id)
+        ->assertSee('activo')
         ->assertSee('Detail Corp')
         ->assertSee('Premium Plan')
         ->assertSee('premium-zone')
@@ -87,7 +87,7 @@ test('admin can navigate from list to detail page', function () {
     $this->actingAs($this->admin)
         ->visit(route('landlord.subscriptions.index'))
         ->click("@view-subscription-btn-{$subscription->id}")
-        ->assertSee('Subscription #'.$subscription->id)
+        ->assertSee('Suscripción #'.$subscription->id)
         ->assertSee('Nav Corp')
         ->assertNoJavaScriptErrors();
 });

@@ -61,8 +61,8 @@ interface Tenant {
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
-    { title: 'Tenants', href: '/admin/tenants' },
-    { title: 'History', href: '#' },
+    { title: 'Inquilinos', href: '/admin/tenants' },
+    { title: 'Historial', href: '#' },
 ];
 
 function eventTypeBadgeVariant(
@@ -83,11 +83,11 @@ function eventTypeBadgeVariant(
 function eventTypeLabel(eventType: string): string {
     switch (eventType) {
         case 'subscription_created':
-            return 'Created';
+            return 'Creada';
         case 'plan_changed':
-            return 'Plan Changed';
+            return 'Cambio de plan';
         case 'subscription_expired':
-            return 'Expired';
+            return 'Expirada';
         default:
             return eventType;
     }
@@ -227,7 +227,7 @@ function FeatureChanges({
         <div className="space-y-1" data-testid="feature-changes">
             {diff.added.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1 text-xs">
-                    <span className="text-muted-foreground">Features:</span>
+                    <span className="text-muted-foreground">Funciones:</span>
                     {diff.added.map((f) => (
                         <span
                             key={f}
@@ -250,7 +250,7 @@ function FeatureChanges({
             )}
             {diff.added.length === 0 && diff.removed.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1 text-xs">
-                    <span className="text-muted-foreground">Features:</span>
+                    <span className="text-muted-foreground">Funciones:</span>
                     {diff.removed.map((f) => (
                         <span
                             key={f}
@@ -294,18 +294,18 @@ export default function SubscriptionHistory({
             <div className="mb-6 flex items-center justify-between">
                 <div>
                     <h1 className="text-2xl font-bold">
-                        Subscription History — {tenant.name}
+                        Historial de suscripciones — {tenant.name}
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        All recorded subscription events for this tenant, sorted
-                        by date.
+                        Todos los eventos de suscripción registrados para este
+                        inquilino, ordenados por fecha.
                     </p>
                 </div>
                 <div className="flex shrink-0 gap-2">
                     <Button variant="outline" asChild>
                         <Link href={tenantShow(tenant.id).url}>
                             <ArrowLeft className="h-4 w-4" />
-                            Back to Tenant
+                            Volver al inquilino
                         </Link>
                     </Button>
                 </div>
@@ -316,7 +316,7 @@ export default function SubscriptionHistory({
                     className="text-sm text-muted-foreground"
                     data-testid="empty-history"
                 >
-                    No subscription history entries yet.
+                    Todavía no hay eventos en el historial.
                 </p>
             ) : (
                 <>
@@ -367,8 +367,8 @@ export default function SubscriptionHistory({
                                                             ? 'Admin'
                                                             : entry.actor_type ===
                                                                 'tenant'
-                                                              ? 'Self-service'
-                                                              : 'System'}
+                                                              ? 'Autoservicio'
+                                                              : 'Sistema'}
                                                         )
                                                     </span>
                                                 )}
@@ -381,7 +381,7 @@ export default function SubscriptionHistory({
                                         {isPlanChange && (
                                             <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[1fr_auto_1fr]">
                                                 <PlanCard
-                                                    label="Previous Plan"
+                                                    label="Plan anterior"
                                                     planName={
                                                         entry.old_plan_name
                                                     }
@@ -397,7 +397,7 @@ export default function SubscriptionHistory({
                                                     <ArrowRight className="h-5 w-5 text-muted-foreground" />
                                                 </div>
                                                 <PlanCard
-                                                    label="New Plan"
+                                                    label="Plan nuevo"
                                                     planName={
                                                         entry.new_plan_name
                                                     }
@@ -415,7 +415,7 @@ export default function SubscriptionHistory({
                                         {entry.event_type ===
                                             'subscription_created' && (
                                             <PlanCard
-                                                label="New Plan"
+                                                label="Plan nuevo"
                                                 planName={entry.new_plan_name}
                                                 priceCents={
                                                     entry.new_plan_price_cents
@@ -431,7 +431,7 @@ export default function SubscriptionHistory({
                                             'subscription_expired' && (
                                             <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[1fr_auto]">
                                                 <PlanCard
-                                                    label="Previous Plan"
+                                                    label="Plan anterior"
                                                     planName={
                                                         entry.old_plan_name
                                                     }
@@ -447,7 +447,7 @@ export default function SubscriptionHistory({
                                                     <RotateCcw className="h-5 w-5 text-muted-foreground" />
                                                 </div>
                                                 <div className="flex items-center justify-center rounded-lg border border-dashed border-muted p-4 text-sm text-muted-foreground">
-                                                    Reset to free plan
+                                                    Vuelve al plan gratuito
                                                 </div>
                                             </div>
                                         )}
@@ -485,7 +485,7 @@ export default function SubscriptionHistory({
                                                         className="text-xs text-muted-foreground"
                                                         data-testid={`history-period-${entry.id}`}
                                                     >
-                                                        Billing period:{' '}
+                                                        Periodo de facturación:{' '}
                                                         {formatDate(
                                                             entry.billing_period_start,
                                                         )}{' '}
@@ -501,7 +501,7 @@ export default function SubscriptionHistory({
                                                         className="text-xs font-medium"
                                                         data-testid={`history-amount-${entry.id}`}
                                                     >
-                                                        Amount:{' '}
+                                                        Monto:{' '}
                                                         {formatPrice(
                                                             entry.amount_cents,
                                                         )}{' '}
@@ -523,7 +523,7 @@ export default function SubscriptionHistory({
                                                     data-testid={`history-audit-toggle-${entry.id}`}
                                                 >
                                                     <Globe className="h-3 w-3" />
-                                                    Audit info
+                                                    Información de auditoría
                                                     <ChevronRight
                                                         className={`h-3 w-3 transition-transform ${
                                                             expandedAudit[

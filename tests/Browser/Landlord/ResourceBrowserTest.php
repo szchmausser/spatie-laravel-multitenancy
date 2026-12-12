@@ -25,7 +25,7 @@ test('admin can see the resources list page', function () {
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.resources.index'))
-        ->assertSee('Resources')
+        ->assertSee('Recursos')
         ->assertSee('Test Resource')
         ->assertNoJavaScriptErrors();
 });
@@ -33,11 +33,11 @@ test('admin can see the resources list page', function () {
 test('admin can see the resource create form', function () {
     $this->actingAs($this->admin)
         ->visit(route('landlord.resources.create'))
-        ->assertSee('Publish Resource')
-        ->assertSee('Name')
+        ->assertSee('Publicar recurso')
+        ->assertSee('Nombre')
         ->assertSee('Slug')
-        ->assertSee('Description')
-        ->assertSee('Upload file')
+        ->assertSee('Descripción')
+        ->assertSee('Subir archivo')
         ->assertSee('Premium')
         ->assertNoJavaScriptErrors();
 });
@@ -53,7 +53,7 @@ test('admin can see the resource edit form with existing data', function () {
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.resources.edit', $resource))
-        ->assertSee('Edit Resource')
+        ->assertSee('Editar recurso')
         ->assertValue('@input-name', 'Editable Resource')
         ->assertValue('@input-slug', 'editable-resource')
         ->assertNoJavaScriptErrors();

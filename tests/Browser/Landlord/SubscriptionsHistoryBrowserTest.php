@@ -24,7 +24,7 @@ test('admin can see subscription history page', function () {
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.subscriptions.history', $tenant))
-        ->assertSee('Subscription History')
+        ->assertSee('Historial de suscripciones')
         ->assertSee('History Corp')
         ->assertNoJavaScriptErrors();
 });
@@ -52,9 +52,9 @@ test('history shows subscription changes', function () {
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.subscriptions.history', $tenant))
-        ->waitForText('Subscription History')
-        ->assertSee('Subscription History')
-        ->assertSee('Created')
+        ->waitForText('Historial de suscripciones')
+        ->assertSee('Historial de suscripciones')
+        ->assertSee('Creada')
         ->assertSee('Gold Plan')
         ->assertNoJavaScriptErrors();
 });
@@ -64,8 +64,8 @@ test('history shows empty state when no changes', function () {
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.subscriptions.history', $tenant))
-        ->waitForText('Subscription History')
-        ->assertSee('Subscription History')
-        ->assertSee('No subscription history entries yet.')
+        ->waitForText('Historial de suscripciones')
+        ->assertSee('Historial de suscripciones')
+        ->assertSee('Todavía no hay eventos en el historial.')
         ->assertNoJavaScriptErrors();
 });

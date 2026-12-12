@@ -18,14 +18,17 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { statusVariant } from '@/lib/subscription-utils';
+import {
+    statusVariant,
+    SUBSCRIPTION_STATUS_LABELS,
+} from '@/lib/subscription-utils';
 import { formatDateTime } from '@/lib/utils';
 import { show } from '@/routes/landlord/subscriptions';
 import type { BreadcrumbItem, Subscription } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
-    { title: 'Subscriptions', href: '/admin/subscriptions' },
+    { title: 'Suscripciones', href: '/admin/subscriptions' },
 ];
 
 export default function SubscriptionsIndex({
@@ -48,12 +51,12 @@ export default function SubscriptionsIndex({
     return (
         <div className="p-6">
             <div className="mb-6 flex items-center justify-between gap-4">
-                <h1 className="text-2xl font-bold">Subscriptions</h1>
+                <h1 className="text-2xl font-bold">Suscripciones</h1>
                 <div className="relative shrink-0">
                     <Search className="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         data-testid="search-subscriptions-input"
-                        placeholder="Search by tenant, plan, status..."
+                        placeholder="Buscar por inquilino, plan o estado..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         className="w-[280px] pl-8"
@@ -63,17 +66,18 @@ export default function SubscriptionsIndex({
 
             <Card>
                 <CardHeader>
-                    <CardTitle>All subscriptions</CardTitle>
+                    <CardTitle>Todas las suscripciones</CardTitle>
                     <CardDescription>
-                        Active and historical subscriptions across all tenants.
+                        Suscripciones activas e históricas de todos los
+                        inquilinos.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     {filtered.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
                             {subscriptions.length === 0
-                                ? 'No subscriptions yet. Assign a plan to a tenant to create the first one.'
-                                : 'No subscriptions match your search.'}
+                                ? 'Todavía no hay suscripciones. Asigna un plan a un inquilino para crear la primera.'
+                                : 'Ninguna suscripción coincide con tu búsqueda.'}
                         </p>
                     ) : (
                         <div
@@ -94,7 +98,7 @@ export default function SubscriptionsIndex({
                                                 data-testid={`subscription-tenant-${sub.id}`}
                                             >
                                                 {sub.tenant?.name ??
-                                                    'Unknown tenant'}
+                                                    'Inquilino desconocido'}
                                             </span>
                                             <Badge
                                                 variant={statusVariant(
@@ -102,14 +106,16 @@ export default function SubscriptionsIndex({
                                                 )}
                                                 data-testid={`subscription-status-${sub.id}`}
                                             >
-                                                {sub.status}
+                                                {SUBSCRIPTION_STATUS_LABELS[
+                                                    sub.status
+                                                ] ?? sub.status}
                                             </Badge>
                                         </div>
                                         <div className="flex items-center gap-3 text-sm text-muted-foreground">
                                             <span className="flex items-center gap-1">
                                                 <Package className="h-3 w-3" />
                                                 {sub.plan?.name ??
-                                                    'Unknown plan'}
+                                                    'Plan desconocido'}
                                             </span>
                                             <span className="flex items-center gap-1">
                                                 <Building className="h-3 w-3" />
@@ -129,7 +135,7 @@ export default function SubscriptionsIndex({
                                     >
                                         <Link href={show(sub.id).url}>
                                             <Eye className="h-4 w-4" />
-                                            View
+                                            Ver
                                         </Link>
                                     </Button>
                                 </div>

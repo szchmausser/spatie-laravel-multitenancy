@@ -18,7 +18,10 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { statusVariant } from '@/lib/subscription-utils';
+import {
+    statusVariant,
+    SUBSCRIPTION_STATUS_LABELS,
+} from '@/lib/subscription-utils';
 import { formatPrice, formatDateTime, formatDate } from '@/lib/utils';
 import { index as subscriptionsIndex } from '@/routes/landlord/subscriptions';
 import { show as tenantShow } from '@/routes/landlord/tenants';
@@ -26,8 +29,8 @@ import type { BreadcrumbItem, Subscription } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
-    { title: 'Subscriptions', href: '/admin/subscriptions' },
-    { title: 'Details', href: '#' },
+    { title: 'Suscripciones', href: '/admin/subscriptions' },
+    { title: 'Detalles', href: '#' },
 ];
 
 export default function SubscriptionShow({
@@ -43,13 +46,13 @@ export default function SubscriptionShow({
         <div className="p-6">
             <div className="mb-6 flex items-center justify-between">
                 <h1 className="text-2xl font-bold">
-                    Subscription #{subscription.id}
+                    Suscripción #{subscription.id}
                 </h1>
                 <div className="flex shrink-0 gap-2">
                     <Button variant="outline" asChild>
                         <Link href={subscriptionsIndex().url}>
                             <ArrowLeft className="h-4 w-4" />
-                            Back
+                            Volver
                         </Link>
                     </Button>
                 </div>
@@ -58,9 +61,9 @@ export default function SubscriptionShow({
             <div className="space-y-4">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Status</CardTitle>
+                        <CardTitle>Estado</CardTitle>
                         <CardDescription>
-                            Current state of the subscription.
+                            Estado actual de la suscripción.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3">
@@ -69,13 +72,15 @@ export default function SubscriptionShow({
                                 variant={statusVariant(subscription.status)}
                                 data-testid="subscription-status"
                             >
-                                {subscription.status}
+                                {SUBSCRIPTION_STATUS_LABELS[
+                                    subscription.status
+                                ] ?? subscription.status}
                             </Badge>
                         </div>
                         <div className="grid gap-2">
                             <Label className="flex items-center gap-2">
                                 <Calendar className="h-4 w-4" />
-                                Created
+                                Creada
                             </Label>
                             <div
                                 className="flex h-9 w-full items-center rounded-md border border-input bg-muted/30 px-3 text-sm"
@@ -88,7 +93,7 @@ export default function SubscriptionShow({
                             <div className="grid gap-2">
                                 <Label className="flex items-center gap-2">
                                     <Clock className="h-4 w-4" />
-                                    Trial ends
+                                    Fin de prueba
                                 </Label>
                                 <div className="flex h-9 w-full items-center rounded-md border border-input bg-muted/30 px-3 text-sm">
                                     {formatDate(subscription.trial_ends_at)}
@@ -99,7 +104,7 @@ export default function SubscriptionShow({
                             <div className="grid gap-2">
                                 <Label className="flex items-center gap-2">
                                     <XCircle className="h-4 w-4" />
-                                    Ends
+                                    Termina
                                 </Label>
                                 <div className="flex h-9 w-full items-center rounded-md border border-input bg-muted/30 px-3 text-sm">
                                     {formatDate(subscription.ends_at)}
@@ -111,9 +116,9 @@ export default function SubscriptionShow({
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Tenant</CardTitle>
+                        <CardTitle>Inquilino</CardTitle>
                         <CardDescription>
-                            The tenant that holds this subscription.
+                            El inquilino que tiene esta suscripción.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -145,7 +150,7 @@ export default function SubscriptionShow({
                     <CardHeader>
                         <CardTitle>Plan</CardTitle>
                         <CardDescription>
-                            The plan assigned to this subscription.
+                            El plan asignado a esta suscripción.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3">
@@ -165,7 +170,7 @@ export default function SubscriptionShow({
                                 </div>
                                 <p className="text-sm text-muted-foreground">
                                     {formatPrice(subscription.plan.price_cents)}
-                                    /mo
+                                    /mes
                                 </p>
                                 {subscription.plan.description && (
                                     <p className="max-w-2xl text-sm text-muted-foreground">
@@ -174,11 +179,11 @@ export default function SubscriptionShow({
                                 )}
                                 <div className="pt-2">
                                     <Label className="text-xs tracking-wide text-muted-foreground uppercase">
-                                        Features enabled
+                                        Funciones habilitadas
                                     </Label>
                                     {features.length === 0 ? (
                                         <p className="mt-1 text-sm text-muted-foreground">
-                                            No features enabled.
+                                            Sin funciones habilitadas.
                                         </p>
                                     ) : (
                                         <ul

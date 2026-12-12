@@ -82,7 +82,7 @@ function AccessBadge({
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
-    { title: 'Resources', href: '/admin/resources' },
+    { title: 'Recursos', href: '/admin/resources' },
 ];
 
 /**
@@ -104,8 +104,9 @@ export default function ResourcesIndex({
     resources: Resource[];
 }) {
     const [search, setSearch] = useState('');
-    const [processingResourceId, setProcessingResourceId] =
-        useState<number | null>(null);
+    const [processingResourceId, setProcessingResourceId] = useState<
+        number | null
+    >(null);
 
     const filtered = resources.filter((resource) => {
         const term = search.toLowerCase();
@@ -120,13 +121,13 @@ export default function ResourcesIndex({
     return (
         <div className="p-6">
             <div className="mb-6 flex items-center justify-between gap-4">
-                <h1 className="text-2xl font-bold">Resources</h1>
+                <h1 className="text-2xl font-bold">Recursos</h1>
                 <div className="flex shrink-0 gap-2">
                     <div className="relative">
                         <Search className="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             data-testid="search-resources-input"
-                            placeholder="Search resources..."
+                            placeholder="Buscar recursos..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             className="w-[200px] pl-8"
@@ -135,7 +136,7 @@ export default function ResourcesIndex({
                     <Button asChild data-testid="create-resource-btn">
                         <Link href={create().url}>
                             <Plus className="h-4 w-4" />
-                            Publish Resource
+                            Publicar recurso
                         </Link>
                     </Button>
                 </div>
@@ -145,12 +146,12 @@ export default function ResourcesIndex({
             <Card className="mb-6">
                 <CardHeader>
                     <CardTitle className="text-base">
-                        Resource access semantics
+                        Semántica de acceso a recursos
                     </CardTitle>
                     <CardDescription>
-                        <code>is_premium = true</code> means the resource is
-                        purchasable individually. Plans grant access explicitly
-                        — there is no plan hierarchy.
+                        <code>is_premium = true</code> significa que el recurso
+                        se puede comprar individualmente. Los planes dan acceso
+                        explícito — no hay jerarquía de planes.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -159,9 +160,11 @@ export default function ResourcesIndex({
                             <tr className="border-b text-left text-muted-foreground">
                                 <th className="pb-2 font-medium">is_premium</th>
                                 <th className="pb-2 font-medium">
-                                    Has plan(s)
+                                    Tiene plan(es)
                                 </th>
-                                <th className="pb-2 font-medium">Meaning</th>
+                                <th className="pb-2 font-medium">
+                                    Significado
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -202,20 +205,20 @@ export default function ResourcesIndex({
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Downloadable resources</CardTitle>
+                    <CardTitle>Recursos descargables</CardTitle>
                     <CardDescription>
-                        Files published here become visible on every tenant's
-                        Resources page (filtered by each plan's permissions).
-                        Retired rows stay visible so entitlements keep their
-                        target.
+                        Los archivos publicados aquí son visibles en la página
+                        de Recursos de cada inquilino (filtrados por los
+                        permisos de cada plan). Las filas retiradas siguen
+                        visibles para no romper los accesos ya adquiridos.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
                     {filtered.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
                             {resources.length === 0
-                                ? 'No resources yet. Publish your first one to make it available to paid tenants.'
-                                : 'No resources match your search.'}
+                                ? 'Todavía no hay recursos. Publica el primero para hacerlo disponible a inquilinos pagos.'
+                                : 'Ningún recurso coincide con tu búsqueda.'}
                         </p>
                     ) : (
                         <div className="divide-y" data-testid="resources-list">
@@ -246,14 +249,14 @@ export default function ResourcesIndex({
                                                     variant="secondary"
                                                     data-testid={`resource-active-badge-${resource.id}`}
                                                 >
-                                                    Active
+                                                    Activo
                                                 </Badge>
                                             ) : (
                                                 <Badge
                                                     variant="outline"
                                                     data-testid={`resource-retired-badge-${resource.id}`}
                                                 >
-                                                    Retired
+                                                    Retirado
                                                 </Badge>
                                             )}
                                         </div>
@@ -306,7 +309,7 @@ export default function ResourcesIndex({
                                         >
                                             <Link href={edit(resource.id).url}>
                                                 <Pencil className="h-4 w-4" />
-                                                Edit
+                                                Editar
                                             </Link>
                                         </Button>
                                         {resource.is_active && (
@@ -318,28 +321,28 @@ export default function ResourcesIndex({
                                                         data-testid={`retire-resource-trigger-${resource.id}`}
                                                     >
                                                         <Power className="h-4 w-4" />
-                                                        Retire
+                                                        Retirar
                                                     </Button>
                                                 </DialogTrigger>
                                                 <DialogContent>
                                                     <DialogTitle>
-                                                        Retire "{resource.name}
+                                                        Retirar "{resource.name}
                                                         "?
                                                     </DialogTitle>
                                                     <DialogDescription>
-                                                        The resource will be
-                                                        hidden from every tenant
-                                                        catalog. Existing
-                                                        entitlements and
-                                                        download history are
-                                                        preserved — you can
-                                                        re-activate by editing
-                                                        the resource.
+                                                        El recurso se ocultará
+                                                        de todos los catálogos
+                                                        de inquilinos. Los
+                                                        accesos existentes y el
+                                                        historial de descargas
+                                                        se conservan — puedes
+                                                        reactivarlo editando el
+                                                        recurso.
                                                     </DialogDescription>
                                                     <DialogFooter className="gap-2">
                                                         <DialogClose asChild>
                                                             <Button variant="secondary">
-                                                                Cancel
+                                                                Cancelar
                                                             </Button>
                                                         </DialogClose>
                                                         <Button
@@ -349,24 +352,27 @@ export default function ResourcesIndex({
                                                                         resource.id,
                                                                     ).url,
                                                                     {
-                                                                        onStart: () =>
-                                                                            setProcessingResourceId(
-                                                                                resource.id,
-                                                                            ),
-                                                                        onError: (
-                                                                            errors,
-                                                                        ) => {
-                                                                            toast.error(
-                                                                                Object.values(
-                                                                                    errors,
-                                                                                )[0] ??
-                                                                                    'Failed to retire resource.',
-                                                                            );
-                                                                        },
-                                                                        onFinish: () =>
-                                                                            setProcessingResourceId(
-                                                                                null,
-                                                                            ),
+                                                                        onStart:
+                                                                            () =>
+                                                                                setProcessingResourceId(
+                                                                                    resource.id,
+                                                                                ),
+                                                                        onError:
+                                                                            (
+                                                                                errors,
+                                                                            ) => {
+                                                                                toast.error(
+                                                                                    Object.values(
+                                                                                        errors,
+                                                                                    )[0] ??
+                                                                                        'No se pudo retirar el recurso.',
+                                                                                );
+                                                                            },
+                                                                        onFinish:
+                                                                            () =>
+                                                                                setProcessingResourceId(
+                                                                                    null,
+                                                                                ),
                                                                     },
                                                                 )
                                                             }
@@ -376,7 +382,7 @@ export default function ResourcesIndex({
                                                             }
                                                             data-testid={`confirm-retire-resource-btn-${resource.id}`}
                                                         >
-                                                            Confirm
+                                                            Confirmar
                                                         </Button>
                                                     </DialogFooter>
                                                 </DialogContent>

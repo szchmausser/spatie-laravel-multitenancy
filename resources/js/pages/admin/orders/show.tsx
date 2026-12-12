@@ -26,7 +26,7 @@ import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
-    { title: 'Orders', href: '/admin/orders' },
+    { title: 'Órdenes', href: '/admin/orders' },
     { title: 'Detalle', href: '#' },
 ];
 

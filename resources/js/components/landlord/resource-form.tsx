@@ -79,7 +79,7 @@ export function ResourceForm({
         <div className="p-6">
             <div className="mb-6 flex items-center justify-between">
                 <h1 className="text-2xl font-bold">
-                    {mode === 'create' ? 'Publish Resource' : 'Edit Resource'}
+                    {mode === 'create' ? 'Publicar recurso' : 'Editar recurso'}
                 </h1>
                 <div className="flex shrink-0 gap-2">
                     {onCancel}
@@ -95,11 +95,11 @@ export function ResourceForm({
                         )}
                         {mode === 'create'
                             ? processing
-                                ? 'Publishing...'
-                                : 'Publish'
+                                ? 'Publicando...'
+                                : 'Publicar'
                             : processing
-                              ? 'Saving...'
-                              : 'Save Changes'}
+                              ? 'Guardando...'
+                              : 'Guardar cambios'}
                     </Button>
                 </div>
             </div>
@@ -126,17 +126,17 @@ export function ResourceForm({
             <div className="space-y-4">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Resource details</CardTitle>
+                        <CardTitle>Datos del recurso</CardTitle>
                         <CardDescription>
-                            How the resource is identified in the catalog and on
-                            the detail page.
+                            Cómo se identifica el recurso en el catálogo y en su
+                            página de detalle.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="grid gap-2">
                             <Label htmlFor="name">
                                 <FileText className="mr-1 inline h-4 w-4" />
-                                Name
+                                Nombre
                             </Label>
                             <Input
                                 id="name"
@@ -167,7 +167,7 @@ export function ResourceForm({
                             <p className="text-xs text-muted-foreground">
                                 {mode === 'create' ? (
                                     <>
-                                        Used in the public URL:
+                                        Usado en la URL pública:
                                         <span className="font-mono">
                                             /resources/
                                             {defaults?.slug || 'slug'}
@@ -175,7 +175,7 @@ export function ResourceForm({
                                     </>
                                 ) : (
                                     <>
-                                        Public URL:{' '}
+                                        URL pública:{' '}
                                         <span className="font-mono">
                                             /resources/{defaults?.slug}
                                         </span>
@@ -185,7 +185,7 @@ export function ResourceForm({
                             <InputError message={errors.slug} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="description">Description</Label>
+                            <Label htmlFor="description">Descripción</Label>
                             <textarea
                                 id="description"
                                 name="description"
@@ -193,7 +193,7 @@ export function ResourceForm({
                                 defaultValue={defaults?.description}
                                 placeholder={
                                     mode === 'create'
-                                        ? 'What does this resource contain?'
+                                        ? '¿Qué contiene este recurso?'
                                         : undefined
                                 }
                                 rows={3}
@@ -206,18 +206,18 @@ export function ResourceForm({
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>File</CardTitle>
+                        <CardTitle>Archivo</CardTitle>
                         <CardDescription>
                             {mode === 'create' ? (
                                 <>
-                                    The actual file tenants will download. Max
-                                    size: 100 MB. Supported: PDF, ZIP, common
-                                    image / audio / video formats, plain text,
-                                    CSV, JSON.
+                                    El archivo real que descargarán los
+                                    inquilinos. Tamaño máximo: 100 MB. Formatos
+                                    admitidos: PDF, ZIP, imágenes, audio y video
+                                    comunes, texto plano, CSV, JSON.
                                 </>
                             ) : (
                                 <>
-                                    Current file:{' '}
+                                    Archivo actual:{' '}
                                     <span
                                         className="font-mono text-xs"
                                         data-testid="current-file-path"
@@ -226,8 +226,9 @@ export function ResourceForm({
                                     </span>{' '}
                                     ({currentFile?.mime_type},{' '}
                                     {currentFile?.formatted_file_size ?? '—'}).
-                                    Upload a new file to replace it, or leave
-                                    the input empty to keep the current file.
+                                    Sube un nuevo archivo para reemplazarlo o
+                                    deja el input vacío para conservar el
+                                    archivo actual.
                                 </>
                             )}
                         </CardDescription>
@@ -236,8 +237,8 @@ export function ResourceForm({
                         <div className="grid gap-2">
                             <Label htmlFor="file">
                                 {mode === 'create'
-                                    ? 'Upload file'
-                                    : 'Replace file'}
+                                    ? 'Subir archivo'
+                                    : 'Reemplazar archivo'}
                             </Label>
                             <Input
                                 id="file"
@@ -267,12 +268,12 @@ export function ResourceForm({
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Access</CardTitle>
+                        <CardTitle>Acceso</CardTitle>
                         <CardDescription>
-                            Who can download the file. Premium resources require
-                            the resource to be included in the tenant&apos;s
-                            plan (plan_resource pivot) OR have an explicit
-                            entitlement row.
+                            Quién puede descargar el archivo. Los recursos
+                            premium requieren que el recurso esté incluido en el
+                            plan del inquilino (pivote plan_resource) o tengan
+                            un derecho explícito.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -286,12 +287,12 @@ export function ResourceForm({
                                 }
                             />
                             <Label htmlFor="is_premium_check">
-                                Premium (gated)
+                                Premium (de pago)
                             </Label>
                         </div>
                         {isPremium && (
                             <div className="grid gap-2">
-                                <Label htmlFor="price_bs">Price (Bs.)</Label>
+                                <Label htmlFor="price_bs">Precio (Bs.)</Label>
                                 <Input
                                     id="price_bs"
                                     data-testid="input-price"
@@ -307,10 +308,10 @@ export function ResourceForm({
                                     }
                                 />
                                 <p className="text-xs text-muted-foreground">
-                                    Ingresá el precio en bolívares (e.g. 29 =
-                                    Bs. 29.00).
+                                    Ingresa el precio en bolívares (p. ej. 29 =
+                                    Bs. 29,00).
                                     {mode === 'create' &&
-                                        ' Stored now; the Phase 2 payment gateway will use it to charge per download.'}
+                                        ' Se guarda ahora; la pasarela de la Fase 2 lo usará para cobrar por descarga.'}
                                 </p>
                                 <InputError message={errors.price_cents} />
                             </div>
@@ -321,10 +322,10 @@ export function ResourceForm({
                 {plans.length > 0 && (
                     <Card>
                         <CardHeader>
-                            <CardTitle>Assign to Plans</CardTitle>
+                            <CardTitle>Asignar a planes</CardTitle>
                             <CardDescription>
-                                Select which plans should include this resource
-                                for automatic access.
+                                Selecciona qué planes deben incluir este recurso
+                                para acceso automático.
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-3">

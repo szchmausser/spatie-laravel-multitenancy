@@ -17,7 +17,7 @@ import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
-    { title: 'Orders', href: '/admin/orders' },
+    { title: 'Órdenes', href: '/admin/orders' },
 ];
 
 type Tenant = {
@@ -97,7 +97,7 @@ export default function OrdersPage({ orders }: OrdersPageProps) {
                             <Search className="h-4 w-4 text-muted-foreground" />
                             <Input
                                 data-testid="orders-search"
-                                placeholder="Buscar por tenant, plan o ID..."
+                                placeholder="Buscar por inquilino, plan o ID..."
                                 value={filter}
                                 onChange={(e) => setFilter(e.target.value)}
                                 className="max-w-sm"

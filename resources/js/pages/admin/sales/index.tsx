@@ -103,6 +103,13 @@ function trendFromChange(change: number): 'up' | 'down' | 'neutral' {
     return 'neutral';
 }
 
+const ORDER_STATUS_LABELS: Record<string, string> = {
+    pending: 'pendiente',
+    paid: 'pagada',
+    cancelled: 'cancelada',
+    expired: 'expirada',
+};
+
 function statusBadgeVariant(
     status: string,
 ): 'default' | 'secondary' | 'destructive' | 'outline' {
@@ -150,29 +157,32 @@ export default function SalesPage({
 
     return (
         <>
-            <Head title="Sales Dashboard" />
+            <Head title="Panel de ventas" />
 
             <div className="space-y-6 p-6">
                 <div>
-                    <h1 className="text-2xl font-bold">Sales Dashboard</h1>
+                    <h1 className="text-2xl font-bold">Panel de ventas</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Revenue KPIs, breakdowns, and trends across all tenants
+                        KPIs de ingresos, desgloses y tendencias de todos los
+                        inquilinos
                     </p>
                 </div>
 
                 {/* Date Range Filter */}
                 <Card>
                     <CardHeader className="pb-3">
-                        <CardTitle className="text-sm">Date Range</CardTitle>
+                        <CardTitle className="text-sm">
+                            Rango de fechas
+                        </CardTitle>
                         <CardDescription>
-                            Filter all stats by date range. Leave empty for all
-                            time.
+                            Filtra todas las estadísticas por rango de fechas.
+                            Déjalo vacío para todo el período.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="flex flex-wrap items-end gap-3">
                             <div className="space-y-1">
-                                <Label htmlFor="filter-from">From</Label>
+                                <Label htmlFor="filter-from">Desde</Label>
                                 <Input
                                     id="filter-from"
                                     type="date"
@@ -183,7 +193,7 @@ export default function SalesPage({
                                 />
                             </div>
                             <div className="space-y-1">
-                                <Label htmlFor="filter-to">To</Label>
+                                <Label htmlFor="filter-to">Hasta</Label>
                                 <Input
                                     id="filter-to"
                                     type="date"
@@ -197,7 +207,7 @@ export default function SalesPage({
                                 data-testid="filter-apply"
                                 onClick={applyFilter}
                             >
-                                Apply
+                                Aplicar
                             </Button>
                             {(filters.from || filters.to) && (
                                 <Button
@@ -205,7 +215,7 @@ export default function SalesPage({
                                     data-testid="filter-clear"
                                     onClick={clearFilter}
                                 >
-                                    Clear
+                                    Limpiar
                                 </Button>
                             )}
                         </div>
@@ -215,31 +225,31 @@ export default function SalesPage({
                 {/* KPI Cards */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                     <KpiCard
-                        label="Total Revenue"
+                        label="Ingresos totales"
                         value={formatPrice(kpis.totalRevenue)}
                         change={kpis.changes.totalRevenue}
                         trend={trendFromChange(kpis.changes.totalRevenue)}
                     />
                     <KpiCard
-                        label="Paid Orders"
+                        label="Órdenes pagadas"
                         value={kpis.paidOrders.toString()}
                         change={kpis.changes.paidOrders}
                         trend={trendFromChange(kpis.changes.paidOrders)}
                     />
                     <KpiCard
-                        label="Avg Order Value"
+                        label="Valor promedio por orden"
                         value={formatPrice(kpis.averageOrderValue)}
                         change={kpis.changes.averageOrderValue}
                         trend={trendFromChange(kpis.changes.averageOrderValue)}
                     />
                     <KpiCard
-                        label="Canceled Amount"
+                        label="Monto cancelado"
                         value={formatPrice(kpis.canceledAmount)}
                         change={kpis.changes.canceledAmount}
                         trend={trendFromChange(kpis.changes.canceledAmount)}
                     />
                     <KpiCard
-                        label="Total Orders"
+                        label="Órdenes totales"
                         value={kpis.totalOrders.toString()}
                         change={kpis.changes.totalOrders}
                         trend={trendFromChange(kpis.changes.totalOrders)}
@@ -251,7 +261,7 @@ export default function SalesPage({
                     <Card data-testid="revenue-summary">
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
                             <CardTitle className="text-sm font-medium">
-                                Verified Revenue
+                                Ingresos verificados
                             </CardTitle>
                             <TrendingUp className="h-4 w-4 text-green-600" />
                         </CardHeader>
@@ -266,7 +276,7 @@ export default function SalesPage({
                     <Card data-testid="cancelled-summary">
                         <CardHeader className="flex flex-row items-center justify-between pb-2">
                             <CardTitle className="text-sm font-medium">
-                                Cancelled Amount
+                                Monto cancelado
                             </CardTitle>
                             <TrendingDown className="h-4 w-4 text-red-600" />
                         </CardHeader>
@@ -286,13 +296,13 @@ export default function SalesPage({
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-sm">
-                                Revenue by Payment Method
+                                Ingresos por método de pago
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                             {revenueByMethod.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
-                                    No data
+                                    Sin datos
                                 </p>
                             ) : (
                                 <table
@@ -302,10 +312,10 @@ export default function SalesPage({
                                     <thead>
                                         <tr className="border-b text-left text-muted-foreground">
                                             <th className="pb-2 font-medium">
-                                                Method
+                                                Método
                                             </th>
                                             <th className="pb-2 text-right font-medium">
-                                                Amount
+                                                Monto
                                             </th>
                                             <th className="pb-2 text-right font-medium">
                                                 %
@@ -341,13 +351,13 @@ export default function SalesPage({
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-sm">
-                                Revenue by Type
+                                Ingresos por tipo
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                             {revenueByType.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
-                                    No data
+                                    Sin datos
                                 </p>
                             ) : (
                                 <table
@@ -357,10 +367,10 @@ export default function SalesPage({
                                     <thead>
                                         <tr className="border-b text-left text-muted-foreground">
                                             <th className="pb-2 font-medium">
-                                                Type
+                                                Tipo
                                             </th>
                                             <th className="pb-2 text-right font-medium">
-                                                Amount
+                                                Monto
                                             </th>
                                             <th className="pb-2 text-right font-medium">
                                                 %
@@ -398,15 +408,17 @@ export default function SalesPage({
                     {/* Top Plans */}
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-sm">Top Plans</CardTitle>
+                            <CardTitle className="text-sm">
+                                Planes principales
+                            </CardTitle>
                             <CardDescription>
-                                By paid order count
+                                Por cantidad de órdenes pagadas
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             {topPlans.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
-                                    No data
+                                    Sin datos
                                 </p>
                             ) : (
                                 <table
@@ -422,10 +434,10 @@ export default function SalesPage({
                                                 Plan
                                             </th>
                                             <th className="pb-2 text-right font-medium">
-                                                Orders
+                                                Órdenes
                                             </th>
                                             <th className="pb-2 text-right font-medium">
-                                                Revenue
+                                                Ingresos
                                             </th>
                                         </tr>
                                     </thead>
@@ -461,16 +473,16 @@ export default function SalesPage({
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-sm">
-                                Top Resources
+                                Recursos principales
                             </CardTitle>
                             <CardDescription>
-                                By paid order count
+                                Por cantidad de órdenes pagadas
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             {topResources.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
-                                    No data
+                                    Sin datos
                                 </p>
                             ) : (
                                 <table
@@ -483,13 +495,13 @@ export default function SalesPage({
                                                 #
                                             </th>
                                             <th className="pb-2 font-medium">
-                                                Resource
+                                                Recurso
                                             </th>
                                             <th className="pb-2 text-right font-medium">
-                                                Orders
+                                                Órdenes
                                             </th>
                                             <th className="pb-2 text-right font-medium">
-                                                Revenue
+                                                Ingresos
                                             </th>
                                         </tr>
                                     </thead>
@@ -526,16 +538,16 @@ export default function SalesPage({
                 <Card>
                     <CardHeader>
                         <CardTitle className="text-sm">
-                            Monthly Evolution
+                            Evolución mensual
                         </CardTitle>
                         <CardDescription>
-                            Verified revenue grouped by month
+                            Ingresos verificados agrupados por mes
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         {monthlyEvolution.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                No data
+                                Sin datos
                             </p>
                         ) : (
                             <table
@@ -545,10 +557,10 @@ export default function SalesPage({
                                 <thead>
                                     <tr className="border-b text-left text-muted-foreground">
                                         <th className="pb-2 font-medium">
-                                            Month
+                                            Mes
                                         </th>
                                         <th className="pb-2 text-right font-medium">
-                                            Revenue
+                                            Ingresos
                                         </th>
                                     </tr>
                                 </thead>
@@ -577,15 +589,17 @@ export default function SalesPage({
                 {/* Recent Orders */}
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-sm">Recent Orders</CardTitle>
+                        <CardTitle className="text-sm">
+                            Órdenes recientes
+                        </CardTitle>
                         <CardDescription>
-                            Last 10 orders across all tenants
+                            Últimas 10 órdenes de todos los inquilinos
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         {recentOrders.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                No orders found
+                                Sin órdenes encontradas
                             </p>
                         ) : (
                             <div
@@ -607,12 +621,14 @@ export default function SalesPage({
                                                         order.status,
                                                     )}
                                                 >
-                                                    {order.status}
+                                                    {ORDER_STATUS_LABELS[
+                                                        order.status
+                                                    ] ?? order.status}
                                                 </Badge>
                                             </div>
                                             <div className="text-sm text-muted-foreground">
                                                 {order.buyable?.name ??
-                                                    'Unknown'}{' '}
+                                                    'Desconocido'}{' '}
                                                 ·{' '}
                                                 {formatPrice(order.total_cents)}
                                             </div>
