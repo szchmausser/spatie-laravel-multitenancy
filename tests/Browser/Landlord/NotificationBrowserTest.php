@@ -76,8 +76,8 @@ beforeEach(function () {
 test('admin can visit compose page and see tenants', function () {
     $this->actingAs($this->admin)
         ->visit(route('landlord.notifications.create'))
-        ->waitForText('Send Notification')
-        ->assertSee('Send Notification')
+        ->waitForText('Enviar notificación')
+        ->assertSee('Enviar notificación')
         ->assertSee('Acme Corp')
         ->assertNoJavaScriptErrors();
 });
@@ -87,15 +87,15 @@ test('admin can fill form and preview notification', function () {
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.notifications.create'))
-        ->waitForText('Send Notification')
+        ->waitForText('Enviar notificación')
         ->fill('@notification-title', 'Test Title')
         ->fill('@notification-message', 'Hello tenants!')
         ->check("@tenant-checkbox-{$this->tenant->id}")
         ->press('@preview-btn')
-        ->waitForText('Preview Notification')
-        ->assertSee('Preview Notification')
+        ->waitForText('Vista previa de la notificación')
+        ->assertSee('Vista previa de la notificación')
         ->assertSee('Acme Corp')
-        ->assertSee('Recipient Counts')
+        ->assertSee('Conteo de destinatarios')
         ->assertNoJavaScriptErrors();
 });
 
@@ -104,16 +104,16 @@ test('admin can send notification from preview', function () {
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.notifications.create'))
-        ->waitForText('Send Notification')
+        ->waitForText('Enviar notificación')
         ->fill('@notification-title', 'Test Title')
         ->fill('@notification-message', 'Hello tenants!')
         ->check("@tenant-checkbox-{$this->tenant->id}")
         ->press('@preview-btn')
-        ->waitForText('Preview Notification')
-        ->assertSee('Preview Notification')
+        ->waitForText('Vista previa de la notificación')
+        ->assertSee('Vista previa de la notificación')
         ->press('@send-btn')
-        ->waitForText('Notification History')
-        ->assertSee('Notification History')
+        ->waitForText('Historial de notificaciones')
+        ->assertSee('Historial de notificaciones')
         ->assertNoJavaScriptErrors();
 });
 
@@ -123,16 +123,16 @@ test('history shows sent notification', function () {
     // Send a notification first
     $this->actingAs($this->admin)
         ->visit(route('landlord.notifications.create'))
-        ->waitForText('Send Notification')
+        ->waitForText('Enviar notificación')
         ->fill('@notification-title', 'Test Title')
         ->fill('@notification-message', 'Hello tenants!')
         ->check("@tenant-checkbox-{$this->tenant->id}")
         ->press('@preview-btn')
-        ->waitForText('Preview Notification')
-        ->assertSee('Preview Notification')
+        ->waitForText('Vista previa de la notificación')
+        ->assertSee('Vista previa de la notificación')
         ->press('@send-btn')
-        ->waitForText('Notification History')
-        ->assertSee('Notification History')
+        ->waitForText('Historial de notificaciones')
+        ->assertSee('Historial de notificaciones')
         ->assertSee('Test Title')
         ->assertSee('Hello tenants!')
         ->assertNoJavaScriptErrors();

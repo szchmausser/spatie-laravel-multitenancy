@@ -33,7 +33,10 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { SUBSCRIPTION_STATUS_LABELS } from '@/lib/subscription-utils';
+import {
+    SUBSCRIPTION_STATUS_LABELS,
+    ORDER_STATUS_LABELS,
+} from '@/lib/subscription-utils';
 import { formatPrice, formatDateTime } from '@/lib/utils';
 import { assign } from '@/routes/landlord/subscriptions';
 import { destroy, edit, index } from '@/routes/landlord/tenants';
@@ -44,13 +47,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Inquilinos', href: '/admin/tenants' },
     { title: 'Detalles', href: '#' },
 ];
-
-const ORDER_STATUS_LABELS: Record<string, string> = {
-    pending: 'pendiente',
-    paid: 'pagada',
-    cancelled: 'cancelada',
-    failed: 'fallida',
-};
 
 export default function TenantShow({
     tenant,
@@ -88,20 +84,25 @@ export default function TenantShow({
             return;
         }
 
-        router.post(assign(tenant.id).url, { plan_id: selectedPlanId }, {
-            onStart: () => setAssignProcessing(true),
-            onSuccess: () => {
-                setAssignOpen(false);
-                setAssignProcessing(false);
+        router.post(
+            assign(tenant.id).url,
+            { plan_id: selectedPlanId },
+            {
+                onStart: () => setAssignProcessing(true),
+                onSuccess: () => {
+                    setAssignOpen(false);
+                    setAssignProcessing(false);
+                },
+                onError: (errors) => {
+                    setAssignProcessing(false);
+                    toast.error(
+                        Object.values(errors)[0] ??
+                            'No se pudo asignar el plan.',
+                    );
+                },
+                onFinish: () => setAssignProcessing(false),
             },
-            onError: (errors) => {
-                setAssignProcessing(false);
-                toast.error(
-                    Object.values(errors)[0] ?? 'No se pudo asignar el plan.',
-                );
-            },
-            onFinish: () => setAssignProcessing(false),
-        });
+        );
     };
 
     const handleDelete = (): void => {
@@ -109,16 +110,15 @@ export default function TenantShow({
             onStart: () => setDeleteProcessing(true),
             onError: (errors) => {
                 toast.error(
-                    Object.values(errors)[0] ?? 'No se pudo eliminar el inquilino.',
+                    Object.values(errors)[0] ??
+                        'No se pudo eliminar el inquilino.',
                 );
             },
             onFinish: () => setDeleteProcessing(false),
         });
     };
 
-    const selectedPlan = availablePlans.find(
-        (p) => p.id === selectedPlanId,
-    );
+    const selectedPlan = availablePlans.find((p) => p.id === selectedPlanId);
 
     const currentPlan = subscription?.plan;
     const enabledFeatures = currentPlan
@@ -173,7 +173,9 @@ export default function TenantShow({
                             </DialogDescription>
                             <DialogFooter className="gap-2">
                                 <DialogClose asChild>
-                                    <Button variant="secondary">Cancelar</Button>
+                                    <Button variant="secondary">
+                                        Cancelar
+                                    </Button>
                                 </DialogClose>
                                 <Button
                                     variant="destructive"
@@ -193,8 +195,8 @@ export default function TenantShow({
                 <CardHeader>
                     <CardTitle>Datos del inquilino</CardTitle>
                     <CardDescription>
-                        Configuración actual del inquilino e información
-                        de su base de datos.
+                        Configuración actual del inquilino e información de su
+                        base de datos.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -268,9 +270,9 @@ export default function TenantShow({
                         Suscripción
                     </CardTitle>
                     <CardDescription>
-                        El plan asignado actualmente a este inquilino.
-                        Asignar un plan nuevo lo activa de inmediato y
-                        termina cualquier suscripción anterior.
+                        El plan asignado actualmente a este inquilino. Asignar
+                        un plan nuevo lo activa de inmediato y termina cualquier
+                        suscripción anterior.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -299,8 +301,9 @@ export default function TenantShow({
                                     }
                                     data-testid="subscription-status"
                                 >
-                                    {SUBSCRIPTION_STATUS_LABELS[subscription?.status ?? ''] ??
-                                        subscription?.status}
+                                    {SUBSCRIPTION_STATUS_LABELS[
+                                        subscription?.status ?? ''
+                                    ] ?? subscription?.status}
                                 </Badge>
                             </div>
                             <div>
@@ -333,8 +336,8 @@ export default function TenantShow({
                             className="text-sm text-muted-foreground"
                             data-testid="no-subscription"
                         >
-                            Este inquilino no tiene un plan asignado. Elige
-                            uno abajo para activarlo.
+                            Este inquilino no tiene un plan asignado. Elige uno
+                            abajo para activarlo.
                         </div>
                     )}
 
@@ -472,8 +475,9 @@ export default function TenantShow({
                                                           : 'secondary'
                                                 }
                                             >
-                                                {ORDER_STATUS_LABELS[order.status] ??
-                                                    order.status}
+                                                {ORDER_STATUS_LABELS[
+                                                    order.status
+                                                ] ?? order.status}
                                             </Badge>
                                         </div>
                                         <div className="text-sm text-muted-foreground">

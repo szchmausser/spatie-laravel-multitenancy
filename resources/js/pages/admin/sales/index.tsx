@@ -14,11 +14,12 @@ import { Input } from '@/components/ui/input';
 import { KpiCard } from '@/components/ui/kpi-card';
 import { Label } from '@/components/ui/label';
 import { formatPrice, formatDateTime } from '@/lib/utils';
+import { ORDER_STATUS_LABELS } from '@/lib/subscription-utils';
 import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
-    { title: 'Sales', href: '/admin/sales' },
+    { title: 'Ventas', href: '/admin/sales' },
 ];
 
 type KpiData = {
@@ -102,13 +103,6 @@ function trendFromChange(change: number): 'up' | 'down' | 'neutral' {
 
     return 'neutral';
 }
-
-const ORDER_STATUS_LABELS: Record<string, string> = {
-    pending: 'pendiente',
-    paid: 'pagada',
-    cancelled: 'cancelada',
-    expired: 'expirada',
-};
 
 function statusBadgeVariant(
     status: string,

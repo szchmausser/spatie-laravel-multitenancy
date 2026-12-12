@@ -50,16 +50,19 @@ export default function NotificationHistory({ logs }: HistoryProps) {
         <div className="p-6">
             <div className="mb-6 flex items-center justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold">Notification History</h1>
+                    <h1 className="text-2xl font-bold">
+                        Historial de notificaciones
+                    </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        All manual notifications sent to tenant users.
+                        Todas las notificaciones manuales enviadas a usuarios
+                        inquilinos.
                     </p>
                 </div>
                 <div className="flex shrink-0 gap-2">
                     <Button variant="outline" asChild>
                         <Link href={createRoute().url}>
                             <Bell className="mr-2 h-4 w-4" />
-                            Send New
+                            Enviar nueva
                         </Link>
                     </Button>
                 </div>
@@ -70,7 +73,7 @@ export default function NotificationHistory({ logs }: HistoryProps) {
                     className="text-sm text-muted-foreground"
                     data-testid="empty-history"
                 >
-                    No notifications sent yet.
+                    Todavía no se enviaron notificaciones.
                 </p>
             ) : (
                 <>
@@ -82,22 +85,22 @@ export default function NotificationHistory({ logs }: HistoryProps) {
                             <thead>
                                 <tr className="border-b bg-muted/50">
                                     <th className="px-4 py-3 text-left font-medium">
-                                        Date
+                                        Fecha
                                     </th>
                                     <th className="px-4 py-3 text-left font-medium">
-                                        Title
+                                        Título
                                     </th>
                                     <th className="px-4 py-3 text-left font-medium">
-                                        Message
+                                        Mensaje
                                     </th>
                                     <th className="px-4 py-3 text-right font-medium">
-                                        Tenants
+                                        Inquilinos
                                     </th>
                                     <th className="px-4 py-3 text-right font-medium">
-                                        Recipients
+                                        Destinatarios
                                     </th>
                                     <th className="px-4 py-3 text-left font-medium">
-                                        Sent by
+                                        Enviado por
                                     </th>
                                 </tr>
                             </thead>
@@ -114,7 +117,7 @@ export default function NotificationHistory({ logs }: HistoryProps) {
                                         <td className="px-4 py-3 font-medium">
                                             {entry.title ?? (
                                                 <span className="text-muted-foreground italic">
-                                                    Untitled
+                                                    Sin título
                                                 </span>
                                             )}
                                         </td>
@@ -142,7 +145,8 @@ export default function NotificationHistory({ logs }: HistoryProps) {
                                             className="px-4 py-3 text-muted-foreground"
                                             data-testid={`log-sender-${entry.id}`}
                                         >
-                                            {entry.sender?.name ?? 'Unknown'}
+                                            {entry.sender?.name ??
+                                                'Desconocido'}
                                         </td>
                                     </tr>
                                 ))}
@@ -153,8 +157,8 @@ export default function NotificationHistory({ logs }: HistoryProps) {
                     {logs.last_page > 1 && (
                         <div className="mt-4 flex items-center justify-between border-t pt-4">
                             <span className="text-sm text-muted-foreground">
-                                Page {logs.current_page} of {logs.last_page} (
-                                {logs.total} entries)
+                                Página {logs.current_page} de {logs.last_page} (
+                                {logs.total} registros)
                             </span>
                             <div className="flex gap-2">
                                 <Button

@@ -32,3 +32,14 @@ export const SUBSCRIPTION_STATUS_LABELS: Record<string, string> = {
     cancelled: 'cancelado',
     trialing: 'en prueba',
 };
+
+/**
+ * Display labels for order statuses (Spanish landlord UI).
+ * Keys are the unchanged status values; only the rendered text differs.
+ */
+export const ORDER_STATUS_LABELS: Record<string, string> = {
+    pending: 'pendiente',
+    paid: 'pagada',
+    cancelled: 'cancelada',
+    expired: 'expirada',
+};

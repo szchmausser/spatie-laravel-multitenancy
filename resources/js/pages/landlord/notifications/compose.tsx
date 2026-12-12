@@ -47,8 +47,8 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const AVAILABLE_ROLES = [
-    { value: 'owner', label: 'Owner' },
-    { value: 'tenant-admin', label: 'Tenant Admin' },
+    { value: 'owner', label: 'Propietario' },
+    { value: 'tenant-admin', label: 'Administrador del inquilino' },
 ];
 
 export default function ComposeNotification({
@@ -124,9 +124,9 @@ export default function ComposeNotification({
 
     const previewDisabledReason =
         data.tenant_ids.length === 0
-            ? 'Select at least one tenant to preview.'
+            ? 'Selecciona al menos un inquilino para previsualizar.'
             : !data.message
-              ? 'Write a message to preview.'
+              ? 'Escribe un mensaje para previsualizar.'
               : null;
 
     return (
@@ -134,13 +134,13 @@ export default function ComposeNotification({
             <div className="mb-6">
                 <h1 className="text-2xl font-bold">
                     {isPreviewMode
-                        ? 'Preview Notification'
-                        : 'Send Notification'}
+                        ? 'Vista previa de la notificación'
+                        : 'Enviar notificación'}
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">
                     {isPreviewMode
-                        ? 'Review the recipient counts before sending.'
-                        : 'Compose and send a notification to tenant users.'}
+                        ? 'Revisa los conteos de destinatarios antes de enviar.'
+                        : 'Redacta y envía una notificación a usuarios inquilinos.'}
                 </p>
             </div>
 
@@ -150,24 +150,24 @@ export default function ComposeNotification({
                     <CardTitle className="flex items-center gap-2">
                         <Bell className="h-5 w-5" />
                         {isPreviewMode
-                            ? 'Notification Preview'
-                            : 'Compose Message'}
+                            ? 'Vista previa de la notificación'
+                            : 'Redactar mensaje'}
                     </CardTitle>
                     <CardDescription>
                         {isPreviewMode
-                            ? 'Read-only preview of the notification.'
-                            : 'Write the notification message and select recipients.'}
+                            ? 'Vista previa de solo lectura de la notificación.'
+                            : 'Escribe el mensaje de la notificación y selecciona los destinatarios.'}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     {/* Title */}
                     <div className="space-y-2">
-                        <Label htmlFor="title">Title (optional)</Label>
+                        <Label htmlFor="title">Título (opcional)</Label>
                         <Input
                             id="title"
                             value={data.title}
                             onChange={(e) => setData('title', e.target.value)}
-                            placeholder="Notification title..."
+                            placeholder="Título de la notificación..."
                             disabled={isPreviewMode}
                             data-testid="notification-title"
                         />
@@ -175,14 +175,14 @@ export default function ComposeNotification({
 
                     {/* Message */}
                     <div className="space-y-2">
-                        <Label htmlFor="message">Message *</Label>
+                        <Label htmlFor="message">Mensaje *</Label>
                         <textarea
                             id="message"
                             value={data.message}
                             onChange={(
                                 e: React.ChangeEvent<HTMLTextAreaElement>,
                             ) => setData('message', e.target.value)}
-                            placeholder="Write your notification message..."
+                            placeholder="Escribe tu mensaje de notificación..."
                             rows={5}
                             maxLength={5000}
                             disabled={isPreviewMode}
@@ -203,7 +203,7 @@ export default function ComposeNotification({
 
                     {/* Tenant Selection */}
                     <div className="space-y-3">
-                        <Label>Select Tenants *</Label>
+                        <Label>Seleccionar inquilinos *</Label>
                         {errors.tenant_ids && (
                             <p className="text-sm text-destructive">
                                 {errors.tenant_ids}
@@ -222,7 +222,7 @@ export default function ComposeNotification({
                                     htmlFor="select-all"
                                     className="font-medium"
                                 >
-                                    Select all ({tenants.length})
+                                    Seleccionar todos ({tenants.length})
                                 </Label>
                             </div>
                             <div className="grid gap-2 sm:grid-cols-2">
@@ -259,7 +259,7 @@ export default function ComposeNotification({
 
                     {/* Role Filter */}
                     <div className="space-y-3">
-                        <Label>Filter by Role</Label>
+                        <Label>Filtrar por rol</Label>
                         <div className="flex gap-4">
                             {AVAILABLE_ROLES.map((role) => (
                                 <div
@@ -298,12 +298,12 @@ export default function ComposeNotification({
                                 className="text-sm text-muted-foreground"
                                 data-testid="preview-total"
                             >
-                                Total recipients: {totalRecipients}
+                                Total de destinatarios: {totalRecipients}
                             </p>
                             {totalRecipients === 0 && (
                                 <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
-                                    No recipients will receive this
-                                    notification.
+                                    Ningún destinatario recibirá esta
+                                    notificación.
                                 </p>
                             )}
                         </div>
@@ -320,7 +320,7 @@ export default function ComposeNotification({
                                 data-testid="preview-btn"
                             >
                                 <Eye className="mr-2 h-4 w-4" />
-                                Preview
+                                Vista previa
                             </Button>
                         ) : (
                             <>
@@ -332,7 +332,7 @@ export default function ComposeNotification({
                                     data-testid="send-btn"
                                 >
                                     <Send className="mr-2 h-4 w-4" />
-                                    Send
+                                    Enviar
                                 </Button>
                                 <Button
                                     variant="outline"
@@ -340,7 +340,7 @@ export default function ComposeNotification({
                                     data-testid="edit-btn"
                                 >
                                     <ArrowLeft className="mr-2 h-4 w-4" />
-                                    Edit
+                                    Editar
                                 </Button>
                             </>
                         )}
@@ -359,11 +359,11 @@ export default function ComposeNotification({
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <Users className="h-5 w-5" />
-                            Recipient Counts
+                            Conteo de destinatarios
                         </CardTitle>
                         <CardDescription>
-                            Number of users who will receive this notification
-                            per tenant.
+                            Número de usuarios que recibirán esta notificación
+                            por inquilino.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -375,10 +375,10 @@ export default function ComposeNotification({
                                 <thead>
                                     <tr className="border-b bg-muted/50">
                                         <th className="px-4 py-2 text-left font-medium">
-                                            Tenant
+                                            Inquilino
                                         </th>
                                         <th className="px-4 py-2 text-right font-medium">
-                                            Recipients
+                                            Destinatarios
                                         </th>
                                     </tr>
                                 </thead>
