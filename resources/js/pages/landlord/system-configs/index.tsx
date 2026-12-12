@@ -431,7 +431,7 @@ export default function SystemConfigsIndex({ groups }: PageProps) {
         <>
             <Head title="Configuración del Sistema" />
 
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-auto rounded-xl p-4">
+            <div className="flex h-full flex-1 flex-col gap-4 overflow-auto rounded-lg p-4">
                 <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
                         <Settings className="h-5 w-5 text-primary" />

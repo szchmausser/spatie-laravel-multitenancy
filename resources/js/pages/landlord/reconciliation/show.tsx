@@ -19,7 +19,7 @@ export default function PaymentDetail({ payment }: PaymentShowProps) {
     return (
         <>
             <Head title={`Pago #${payment.id}`} />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
+            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-lg p-4">
                 <div className="flex items-center gap-4">
                     <Link href="/admin/reconciliation">
                         <Button variant="ghost" size="icon">

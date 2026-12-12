@@ -25,7 +25,7 @@ export default function ReconciliationDashboard({
     return (
         <>
             <Head title="Dashboard de Conciliación" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
+            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-lg p-4">
                 <h1 className="text-2xl font-bold">
                     Dashboard de Conciliación
                 </h1>

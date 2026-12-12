@@ -106,7 +106,7 @@ export default function AdminPanel({
     return (
         <>
             <Head title="Panel" />
-            <div className="flex h-full flex-1 flex-col overflow-auto rounded-xl p-4">
+            <div className="flex h-full flex-1 flex-col overflow-auto rounded-lg p-4">
                 <h1 className="mb-1 text-2xl font-bold">Panel del landlord</h1>
                 <p className="mb-4 text-sm text-muted-foreground">
                     Gestiona inquilinos, planes y suscripciones desde un solo lugar.
@@ -122,7 +122,7 @@ export default function AdminPanel({
                         <Link
                             href="/admin/payment-notifications"
                             data-testid="attention-payments"
-                            className={`block rounded-lg border p-3 transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+                            className={`block rounded-lg border p-3 transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none ${
                                 pendingCount > 0
                                     ? 'border-destructive/40 bg-destructive/5'
                                     : 'border-border bg-card'
@@ -157,7 +157,7 @@ export default function AdminPanel({
                         <Link
                             href="/admin/alerts"
                             data-testid="attention-alerts"
-                            className={`block rounded-lg border p-3 transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
+                            className={`block rounded-lg border p-3 transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none ${
                                 newAlerts > 0
                                     ? 'border-destructive/40 bg-destructive/5'
                                     : 'border-border bg-card'
@@ -229,7 +229,7 @@ export default function AdminPanel({
                                             key={item.title}
                                             href={item.href}
                                             data-testid={item.testId}
-                                            className="block rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                            className="block rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
                                         >
                                             <Card className="transition-colors hover:bg-muted/40">
                                                 <CardHeader className="p-3">

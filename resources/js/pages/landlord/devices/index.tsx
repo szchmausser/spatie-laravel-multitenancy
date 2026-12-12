@@ -75,7 +75,7 @@ function TokenCell({ token }: { token: string }) {
             <button
                 type="button"
                 onClick={handleCopy}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                 title="Copiar token"
                 aria-label="Copiar token"
             >
