@@ -2,6 +2,10 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Bell, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
+import {
+    StatusBadge,
+    type StatusTone,
+} from '@/components/landlord/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -59,10 +63,10 @@ interface AlertPageProps {
     };
 }
 
-const SEVERITY_CONFIG: Record<string, { label: string; class: string }> = {
-    critical: { label: 'Crítica', class: 'bg-red-500 hover:bg-red-600' },
-    warning: { label: 'Advertencia', class: 'bg-yellow-500 hover:bg-yellow-600' },
-    info: { label: 'Información', class: 'bg-blue-500 hover:bg-blue-600' },
+const SEVERITY_CONFIG: Record<string, { label: string; tone: StatusTone }> = {
+    critical: { label: 'Crítica', tone: 'error' },
+    warning: { label: 'Advertencia', tone: 'attention' },
+    info: { label: 'Información', tone: 'neutral' },
 };
 
 function timeAgo(dateStr: string): string {
@@ -156,7 +160,7 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
         return (
             SEVERITY_CONFIG[severity] ?? {
                 label: severity,
-                class: 'bg-gray-500 hover:bg-gray-600',
+                tone: 'muted' as StatusTone,
             }
         );
     }
@@ -351,19 +355,16 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                                         >
                                             <div className="min-w-0 flex-1 space-y-2">
                                                 <div className="flex flex-wrap items-center gap-2">
-                                                    <Badge
-                                                        className={cn(
-                                                            'text-white',
-                                                            severityConfig.class,
-                                                        )}
+                                                    <StatusBadge
+                                                        tone={severityConfig.tone}
                                                     >
                                                         {severityConfig.label}
-                                                    </Badge>
+                                                    </StatusBadge>
                                                     <span className="font-medium">
                                                         {title}
                                                     </span>
                                                     {alert.read_at === null && (
-                                                        <span className="h-2 w-2 rounded-full bg-blue-500" />
+                                                        <span className="h-2 w-2 rounded-full bg-amber-500" />
                                                     )}
                                                 </div>
                                                 <p className="line-clamp-2 text-sm text-muted-foreground">

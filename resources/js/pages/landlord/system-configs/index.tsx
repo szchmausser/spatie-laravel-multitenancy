@@ -499,7 +499,7 @@ export default function SystemConfigsIndex({ groups }: PageProps) {
                                                                     ] ??
                                                                     'secondary'
                                                                 }
-                                                                className="text-[10px]"
+                                                                className="text-xs"
                                                             >
                                                                 {typeLabel[
                                                                     config.type
@@ -516,7 +516,7 @@ export default function SystemConfigsIndex({ groups }: PageProps) {
                                                                             '1' ||
                                                                         config.value ===
                                                                             'true'
-                                                                            ? 'bg-green-500'
+                                                                            ? 'bg-primary'
                                                                             : 'bg-muted-foreground/30'
                                                                     }`}
                                                                 />
@@ -526,7 +526,7 @@ export default function SystemConfigsIndex({ groups }: PageProps) {
                                                                 <Zap className="h-3 w-3 text-amber-500" />
                                                             ) : config.type ===
                                                               'json' ? (
-                                                                <span className="inline-block h-2 w-2 rounded-full bg-blue-500" />
+                                                                <span className="inline-block h-2 w-2 rounded-full bg-foreground/60" />
                                                             ) : null}
                                                             <span className="truncate">
                                                                 {formatValue(

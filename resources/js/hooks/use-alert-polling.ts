@@ -30,12 +30,16 @@ export function useAlertPolling(
         newCount: initialNewCount,
         unreadCount: initialUnreadCount,
     });
-    const intervalMs = (intervalSeconds || 30) * 1000;
+    const intervalMs = intervalSeconds > 0 ? intervalSeconds * 1000 : 0;
 
     // Fetch + poll. Dependencies include the initial prop values so that
     // whenever Inertia hands us fresh shared props (e.g. after a page
     // visit) we re-fetch immediately and restart the cadence.
     useEffect(() => {
+        if (!intervalMs) {
+            return;
+        }
+
         const fetchCounts = async () => {
             try {
                 const res = await fetch('/admin/alerts/count');

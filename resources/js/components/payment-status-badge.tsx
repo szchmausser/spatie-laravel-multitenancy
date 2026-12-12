@@ -20,7 +20,7 @@ const statusConfig: Record<
     },
     verified: {
         variant: 'default',
-        className: 'bg-green-600 hover:bg-green-700',
+        className: '',
         label: 'Verificado',
     },
     cancelled: {
@@ -30,12 +30,12 @@ const statusConfig: Record<
     },
     paid: {
         variant: 'default',
-        className: 'bg-green-600 hover:bg-green-700',
+        className: '',
         label: 'Pagado',
     },
     active: {
         variant: 'default',
-        className: 'bg-green-600 hover:bg-green-700',
+        className: '',
         label: 'Activo',
     },
     trialing: {

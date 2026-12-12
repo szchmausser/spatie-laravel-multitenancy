@@ -24,6 +24,8 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useNotificationPolling } from '@/hooks/use-notification-polling';
+import { useAlertPolling } from '@/hooks/use-alert-polling';
+import { usePaymentNotificationPolling } from '@/hooks/use-payment-notification-polling';
 import { ADMIN_NAV_GROUPS } from '@/lib/admin-nav';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
@@ -36,6 +38,7 @@ export function AppSidebar() {
             unread_notifications_count?: number;
             unread_payment_notifications_count?: number;
             unread_system_alerts_count?: number;
+            unread_unread_system_alerts_count?: number;
             is_admin?: boolean;
             user?: unknown;
         };
@@ -44,6 +47,15 @@ export function AppSidebar() {
     }>().props;
     const { isCurrentUrl } = useCurrentUrl();
     const isAdmin = auth?.is_admin ?? false;
+    const livePaymentsCount = usePaymentNotificationPolling(
+        auth?.unread_payment_notifications_count ?? 0,
+        isAdmin ? (polling_interval_seconds ?? 30) : 0,
+    );
+    const { unreadCount: liveAlertsUnreadCount } = useAlertPolling(
+        auth?.unread_system_alerts_count ?? 0,
+        auth?.unread_unread_system_alerts_count ?? 0,
+        isAdmin ? (polling_interval_seconds ?? 30) : 0,
+    );
     const hasPremiumZone = tenant?.has_premium_zone ?? false;
 
     // The "Analytics" link is shown only when the tenant's plan
@@ -107,13 +119,11 @@ export function AppSidebar() {
                                     const Icon = item.icon;
                                     const paymentsCount =
                                         item.attention === 'payments'
-                                            ? (auth?.unread_payment_notifications_count ??
-                                              0)
+                                            ? livePaymentsCount
                                             : 0;
                                     const alertsCount =
                                         item.attention === 'alerts'
-                                            ? (auth?.unread_system_alerts_count ??
-                                              0)
+                                            ? liveAlertsUnreadCount
                                             : 0;
                                     const badgeCount =
                                         paymentsCount + alertsCount;
@@ -136,7 +146,7 @@ export function AppSidebar() {
                                                     <Icon />
                                                     <span>{item.title}</span>
                                                     {badgeCount > 0 && (
-                                                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-medium text-white">
+                                                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-medium text-white">
                                                             {badgeCount > 99
                                                                 ? '99+'
                                                                 : badgeCount}
@@ -179,7 +189,7 @@ export function AppSidebar() {
                                         <Bell />
                                         <span>Notificaciones</span>
                                         {unreadCount > 0 && (
-                                            <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-medium text-white">
+                                            <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-medium text-white">
                                                 {unreadCount > 99
                                                     ? '99+'
                                                     : unreadCount}

@@ -20,12 +20,16 @@ export function usePaymentNotificationPolling(
     intervalSeconds: number = 30,
 ) {
     const [count, setCount] = useState(initialCount);
-    const intervalMs = (intervalSeconds || 30) * 1000;
+    const intervalMs = intervalSeconds > 0 ? intervalSeconds * 1000 : 0;
 
     // Fetch + poll. Dependencies include the initial prop value so that
     // whenever Inertia hands us fresh shared props (e.g. after a page
     // visit) we re-fetch immediately and restart the cadence.
     useEffect(() => {
+        if (!intervalMs) {
+            return;
+        }
+
         const fetchCount = async () => {
             try {
                 const res = await fetch('/admin/payment-notifications/count');

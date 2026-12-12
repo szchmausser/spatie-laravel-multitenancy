@@ -11,6 +11,10 @@ import { ReconTabs } from '@/components/landlord/recon-tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
+    StatusBadge,
+    type StatusTone,
+} from '@/components/landlord/status-badge';
+import {
     Select,
     SelectContent,
     SelectItem,
@@ -45,10 +49,10 @@ type StatsPageProps = {
     pollingInterval: number;
 };
 
-const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-    pending: { label: 'Pendientes', color: 'bg-yellow-100 text-yellow-800' },
-    verified: { label: 'Verificados', color: 'bg-green-100 text-green-800' },
-    cancelled: { label: 'Cancelados', color: 'bg-red-100 text-red-800' },
+const STATUS_LABELS: Record<string, { label: string; tone: StatusTone }> = {
+    pending: { label: 'Pendientes', tone: 'attention' },
+    verified: { label: 'Verificados', tone: 'neutral' },
+    cancelled: { label: 'Cancelados', tone: 'error' },
 };
 
 export default function ReconciliationStatsPage({
@@ -279,7 +283,7 @@ export default function ReconciliationStatsPage({
                                                 status
                                             ] ?? {
                                                 label: status,
-                                                color: 'bg-gray-100 text-gray-800',
+                                                tone: 'muted' as StatusTone,
                                             };
 
                                             return (
@@ -287,11 +291,9 @@ export default function ReconciliationStatsPage({
                                                     key={status}
                                                     className="flex items-center justify-between"
                                                 >
-                                                    <span
-                                                        className={`rounded px-2 py-0.5 text-xs font-medium ${cfg.color}`}
-                                                    >
+                                                    <StatusBadge tone={cfg.tone}>
                                                         {cfg.label}
-                                                    </span>
+                                                    </StatusBadge>
                                                     <span className="font-semibold">
                                                         {count}
                                                     </span>

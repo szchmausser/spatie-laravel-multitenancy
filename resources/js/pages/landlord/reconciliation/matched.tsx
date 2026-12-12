@@ -11,6 +11,7 @@ import {
 import { useState } from 'react';
 import { PaymentDetailsCard } from '@/components/payment-details-card';
 import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/landlord/status-badge';
 import { Button } from '@/components/ui/button';
 import { ReconTabs } from '@/components/landlord/recon-tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -322,19 +323,19 @@ export default function MatchedPayments({
                                                         )}
                                                     </td>
                                                     <td className="py-3 pr-4">
-                                                        <Badge
-                                                            className={cn(
+                                                        <StatusBadge
+                                                            tone={
                                                                 payment.match_type ===
-                                                                    'auto'
-                                                                    ? 'bg-green-100 text-green-800 hover:bg-green-200'
-                                                                    : 'bg-blue-100 text-blue-800 hover:bg-blue-200',
-                                                            )}
+                                                                'auto'
+                                                                    ? 'neutral'
+                                                                    : 'attention'
+                                                            }
                                                         >
                                                             {payment.match_type ===
                                                             'auto'
                                                                 ? 'Automático'
                                                                 : 'Manual'}
-                                                        </Badge>
+                                                        </StatusBadge>
                                                     </td>
                                                     <td className="py-3 pr-4 text-xs text-muted-foreground capitalize">
                                                         {payment.payment_match

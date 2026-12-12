@@ -58,8 +58,8 @@ export default function AdminPanel({
         if (item.attention === 'payments' && pendingCount > 0) {
             return (
                 <Badge
-                    variant="default"
-                    className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-[10px] font-medium"
+                    variant="destructive"
+                    className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-xs font-medium"
                     data-testid="admin-card-payment-notifications-badge"
                 >
                     {pendingCount > 99 ? '99+' : pendingCount}
@@ -73,7 +73,7 @@ export default function AdminPanel({
                     {newAlerts > 0 && (
                         <Badge
                             variant="destructive"
-                            className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-[10px] font-medium"
+                            className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-xs font-medium"
                             data-testid="admin-card-alerts-new-badge"
                         >
                             {newAlerts > 99 ? '99+' : newAlerts}
@@ -82,7 +82,7 @@ export default function AdminPanel({
                     {unreadAlerts > 0 && (
                         <Badge
                             variant="outline"
-                            className="ml-auto h-5 min-w-5 rounded-full border-amber-300 bg-amber-50 px-1.5 text-[10px] font-medium text-amber-700"
+                            className="ml-auto h-5 min-w-5 rounded-full border-amber-300 bg-amber-50 px-1.5 text-xs font-medium text-amber-700"
                             data-testid="admin-card-alerts-unread-badge"
                         >
                             {unreadAlerts > 99 ? '99+' : unreadAlerts}
@@ -135,9 +135,9 @@ export default function AdminPanel({
                                 </span>
                                 <Badge
                                     variant={
-                                        pendingCount > 0 ? 'default' : 'outline'
+                                        pendingCount > 0 ? 'destructive' : 'outline'
                                     }
-                                    className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-[10px] font-medium"
+                                    className="ml-auto h-5 min-w-5 rounded-full px-1.5 text-xs font-medium"
                                 >
                                     {pendingCount > 99 ? '99+' : pendingCount}
                                 </Badge>
@@ -160,7 +160,9 @@ export default function AdminPanel({
                             className={`block rounded-lg border p-3 transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none ${
                                 newAlerts > 0
                                     ? 'border-destructive/40 bg-destructive/5'
-                                    : 'border-border bg-card'
+                                    : unreadAlerts > 0
+                                      ? 'border-amber-300 bg-amber-50/50 dark:border-amber-800 dark:bg-amber-950/30'
+                                      : 'border-border bg-card'
                             }`}
                         >
                             <div className="flex items-center gap-2">
@@ -172,7 +174,7 @@ export default function AdminPanel({
                                     {newAlerts > 0 && (
                                         <Badge
                                             variant="destructive"
-                                            className="h-5 min-w-5 rounded-full px-1.5 text-[10px] font-medium"
+                                            className="h-5 min-w-5 rounded-full px-1.5 text-xs font-medium"
                                         >
                                             {newAlerts > 99
                                                 ? '99+'
@@ -182,7 +184,7 @@ export default function AdminPanel({
                                     {unreadAlerts > 0 && (
                                         <Badge
                                             variant="outline"
-                                            className="h-5 min-w-5 rounded-full border-amber-300 bg-amber-50 px-1.5 text-[10px] font-medium text-amber-700"
+                                            className="h-5 min-w-5 rounded-full border-amber-300 bg-amber-50 px-1.5 text-xs font-medium text-amber-700"
                                         >
                                             {unreadAlerts > 99
                                                 ? '99+'

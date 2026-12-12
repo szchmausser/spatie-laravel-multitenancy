@@ -9,6 +9,10 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
+import {
+    StatusBadge,
+    type StatusTone,
+} from '@/components/landlord/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -29,10 +33,10 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Notificaciones Bancarias', href: '/admin/payment-notifications' },
 ];
 
-const STATUS_CONFIG: Record<string, { label: string; class: string }> = {
-    pending: { label: 'Pendiente', class: 'bg-gray-500 hover:bg-gray-600' },
-    parsed: { label: 'Parseado', class: 'bg-green-600 hover:bg-green-700' },
-    failed: { label: 'Fallido', class: 'bg-red-500 hover:bg-red-600' },
+const STATUS_CONFIG: Record<string, { label: string; tone: StatusTone }> = {
+    pending: { label: 'Pendiente', tone: 'attention' },
+    parsed: { label: 'Parseado', tone: 'neutral' },
+    failed: { label: 'Fallido', tone: 'error' },
 };
 
 export default function PaymentNotificationsIndex({
@@ -362,7 +366,7 @@ export default function PaymentNotificationsIndex({
                                                 item.parse_status
                                             ] ?? {
                                                 label: item.parse_status,
-                                                class: 'bg-gray-500 hover:bg-gray-600',
+                                                tone: 'muted' as StatusTone,
                                             };
                                             const isExpanded = expandedIds.has(
                                                 item.id,
@@ -400,14 +404,11 @@ export default function PaymentNotificationsIndex({
                                                         {item.bank_code}
                                                     </td>
                                                     <td className="py-3 pr-4">
-                                                        <Badge
-                                                            className={cn(
-                                                                'text-white',
-                                                                statusConfig.class,
-                                                            )}
+                                                        <StatusBadge
+                                                            tone={statusConfig.tone}
                                                         >
                                                             {statusConfig.label}
-                                                        </Badge>
+                                                        </StatusBadge>
                                                     </td>
                                                     <td className="py-3 pr-4 text-xs text-muted-foreground">
                                                         {item.parsed_at

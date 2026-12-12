@@ -58,7 +58,7 @@ export default function ReconciliationDashboard({
                                     <div className="mt-3 space-y-1.5 text-xs">
                                         <div className="flex items-center justify-between text-muted-foreground">
                                             <span className="flex items-center gap-1.5">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+                                                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                                                 Conciliados
                                             </span>
                                             <span className="font-medium text-foreground">
@@ -67,7 +67,7 @@ export default function ReconciliationDashboard({
                                         </div>
                                         <div className="flex items-center justify-between text-muted-foreground">
                                             <span className="flex items-center gap-1.5">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                                                <span className="h-1.5 w-1.5 rounded-full bg-destructive" />
                                                 Sin coincidencia
                                             </span>
                                             <span className="font-medium text-foreground">
@@ -76,7 +76,7 @@ export default function ReconciliationDashboard({
                                         </div>
                                         <div className="flex items-center justify-between text-muted-foreground">
                                             <span className="flex items-center gap-1.5">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-yellow-500" />
+                                                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                                                 Pendientes
                                             </span>
                                             <span className="font-medium text-foreground">
@@ -85,7 +85,7 @@ export default function ReconciliationDashboard({
                                         </div>
                                         <div className="flex items-center justify-between text-muted-foreground">
                                             <span className="flex items-center gap-1.5">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                                                <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
                                                 Duplicados
                                             </span>
                                             <span className="font-medium text-foreground">
