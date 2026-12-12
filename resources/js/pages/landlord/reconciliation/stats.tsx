@@ -144,8 +144,9 @@ export default function ReconciliationStatsPage({
                     actions={
                         <FilterActions
                             onApply={applyFilters}
-                            onClear={clearFilters}
-                            showClear={Boolean(hasFilters)}
+                            onClear={
+                                Boolean(hasFilters) ? clearFilters : undefined
+                            }
                         />
                     }
                 >

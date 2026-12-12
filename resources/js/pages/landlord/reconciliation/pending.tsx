@@ -174,8 +174,11 @@ export default function PendingPayments({
                     actions={
                         <FilterActions
                             onApply={applyFilters}
-                            onClear={clearFilters}
-                            showClear={Boolean(hasActiveFilters)}
+                            onClear={
+                                Boolean(hasActiveFilters)
+                                    ? clearFilters
+                                    : undefined
+                            }
                         />
                     }
                 >
