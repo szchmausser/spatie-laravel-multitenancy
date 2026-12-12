@@ -3,6 +3,7 @@ import { Banknote, BarChart3, RefreshCw, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ReconTabs } from '@/components/landlord/recon-tabs';
+import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
@@ -139,111 +140,90 @@ export default function ReconciliationStatsPage({
                 </div>
 
                 {/* Filters */}
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">
-                            Filtros
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex flex-wrap items-end gap-3">
-                            <div className="w-[160px]">
-                                <label
-                                    htmlFor="filter-from"
-                                    className="mb-1 block text-xs text-muted-foreground"
-                                >
-                                    Desde
-                                </label>
-                                <Input
-                                    id="filter-from"
-                                    type="date"
-                                    value={from}
-                                    onChange={(e) => setFrom(e.target.value)}
-                                />
-                            </div>
-                            <div className="w-[160px]">
-                                <label
-                                    htmlFor="filter-to"
-                                    className="mb-1 block text-xs text-muted-foreground"
-                                >
-                                    Hasta
-                                </label>
-                                <Input
-                                    id="filter-to"
-                                    type="date"
-                                    value={to}
-                                    onChange={(e) => setTo(e.target.value)}
-                                />
-                            </div>
-                            <div className="w-[180px]">
-                                <label
-                                    htmlFor="filter-bank"
-                                    className="mb-1 block text-xs text-muted-foreground"
-                                >
-                                    Banco
-                                </label>
-                                <Select
-                                    value={bankCode}
-                                    onValueChange={setBankCode}
-                                >
-                                    <SelectTrigger id="filter-bank">
-                                        <SelectValue placeholder="Todos los bancos" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {BANK_OPTIONS.map((opt) => (
-                                            <SelectItem
-                                                key={opt.value}
-                                                value={opt.value}
-                                            >
-                                                {opt.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div className="w-[180px]">
-                                <label
-                                    htmlFor="filter-tenant"
-                                    className="mb-1 block text-xs text-muted-foreground"
-                                >
-                                    Inquilino
-                                </label>
-                                <Select
-                                    value={tenantId}
-                                    onValueChange={setTenantId}
-                                >
-                                    <SelectTrigger id="filter-tenant">
-                                        <SelectValue placeholder="Todos los inquilinos" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="_all">
-                                            Todos los inquilinos
-                                        </SelectItem>
-                                        {Object.entries(tenants).map(
-                                            ([id, name]) => (
-                                                <SelectItem key={id} value={id}>
-                                                    {name}
-                                                </SelectItem>
-                                            ),
-                                        )}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <Button size="sm" onClick={applyFilters}>
-                                Filtrar
-                            </Button>
-                            {hasFilters && (
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={clearFilters}
-                                >
-                                    <X className="mr-1 h-4 w-4" /> Limpiar
-                                </Button>
-                            )}
-                        </div>
-                    </CardContent>
-                </Card>
+                <FilterCard
+                    actions={
+                        <FilterActions
+                            onApply={applyFilters}
+                            onClear={clearFilters}
+                            showClear={Boolean(hasFilters)}
+                        />
+                    }
+                >
+                    <div className="w-[160px]">
+                        <label
+                            htmlFor="filter-from"
+                            className="mb-1 block text-xs text-muted-foreground"
+                        >
+                            Desde
+                        </label>
+                        <Input
+                            id="filter-from"
+                            type="date"
+                            value={from}
+                            onChange={(e) => setFrom(e.target.value)}
+                        />
+                    </div>
+                    <div className="w-[160px]">
+                        <label
+                            htmlFor="filter-to"
+                            className="mb-1 block text-xs text-muted-foreground"
+                        >
+                            Hasta
+                        </label>
+                        <Input
+                            id="filter-to"
+                            type="date"
+                            value={to}
+                            onChange={(e) => setTo(e.target.value)}
+                        />
+                    </div>
+                    <div className="w-[180px]">
+                        <label
+                            htmlFor="filter-bank"
+                            className="mb-1 block text-xs text-muted-foreground"
+                        >
+                            Banco
+                        </label>
+                        <Select value={bankCode} onValueChange={setBankCode}>
+                            <SelectTrigger id="filter-bank">
+                                <SelectValue placeholder="Todos los bancos" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {BANK_OPTIONS.map((opt) => (
+                                    <SelectItem
+                                        key={opt.value}
+                                        value={opt.value}
+                                    >
+                                        {opt.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="w-[180px]">
+                        <label
+                            htmlFor="filter-tenant"
+                            className="mb-1 block text-xs text-muted-foreground"
+                        >
+                            Inquilino
+                        </label>
+                        <Select value={tenantId} onValueChange={setTenantId}>
+                            <SelectTrigger id="filter-tenant">
+                                <SelectValue placeholder="Todos los inquilinos" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="_all">
+                                    Todos los inquilinos
+                                </SelectItem>
+                                {Object.entries(tenants).map(([id, name]) => (
+                                    <SelectItem key={id} value={id}>
+                                        {name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </FilterCard>
 
                 {/* Summary cards */}
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

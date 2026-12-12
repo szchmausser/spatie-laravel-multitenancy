@@ -203,6 +203,7 @@ function DeleteDialog({ config }: { config: PaymentMethodConfig }) {
                 <Button
                     variant="ghost"
                     size="sm"
+                    className="min-h-9 min-w-9"
                     aria-label={`Eliminar cuenta ${config.label}`}
                     data-testid={`delete-config-${config.id}`}
                 >

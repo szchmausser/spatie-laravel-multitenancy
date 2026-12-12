@@ -18,6 +18,7 @@ import {
     TABLE_HEADER_ROW_CLASS,
 } from '@/lib/table-styles';
 import { ReconTabs } from '@/components/landlord/recon-tabs';
+import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
 import { ExpandToggleButton } from '@/components/landlord/expand-toggle-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -181,95 +182,73 @@ export default function MatchedPayments({
                 </div>
 
                 {/* Filters */}
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">
-                            Filtros
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex flex-wrap items-end gap-3">
-                            <div className="min-w-[200px] flex-1">
-                                <label
-                                    htmlFor="matched-search"
-                                    className="sr-only"
-                                >
-                                    Buscar
-                                </label>
-                                <Input
-                                    id="matched-search"
-                                    placeholder="Buscar por inquilino o referencia..."
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    onKeyDown={handleKeyDown}
-                                />
-                            </div>
-                            <div className="w-[160px]">
-                                <label
-                                    htmlFor="matched-status"
-                                    className="sr-only"
-                                >
-                                    Estado
-                                </label>
-                                <Select
-                                    value={matchStatus}
-                                    onValueChange={setMatchStatus}
-                                >
-                                    <SelectTrigger id="matched-status">
-                                        <SelectValue placeholder="Estado" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {MATCH_STATUS_OPTIONS.map((opt) => (
-                                            <SelectItem
-                                                key={opt.value}
-                                                value={opt.value}
-                                            >
-                                                {opt.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div className="w-[140px]">
-                                <label
-                                    htmlFor="matched-from"
-                                    className="sr-only"
-                                >
-                                    Desde
-                                </label>
-                                <Input
-                                    id="matched-from"
-                                    type="date"
-                                    value={from}
-                                    onChange={(e) => setFrom(e.target.value)}
-                                />
-                            </div>
-                            <div className="w-[140px]">
-                                <label htmlFor="matched-to" className="sr-only">
-                                    Hasta
-                                </label>
-                                <Input
-                                    id="matched-to"
-                                    type="date"
-                                    value={to}
-                                    onChange={(e) => setTo(e.target.value)}
-                                />
-                            </div>
-                            <Button size="sm" onClick={applyFilters}>
-                                Filtrar
-                            </Button>
-                            {hasActiveFilters && (
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={clearFilters}
-                                >
-                                    <X className="mr-1 h-4 w-4" /> Limpiar
-                                </Button>
-                            )}
-                        </div>
-                    </CardContent>
-                </Card>
+                <FilterCard
+                    actions={
+                        <FilterActions
+                            onApply={applyFilters}
+                            onClear={clearFilters}
+                            showClear={Boolean(hasActiveFilters)}
+                        />
+                    }
+                >
+                    <div className="min-w-[200px] flex-1">
+                        <label htmlFor="matched-search" className="sr-only">
+                            Buscar
+                        </label>
+                        <Input
+                            id="matched-search"
+                            placeholder="Buscar por inquilino o referencia..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            onKeyDown={handleKeyDown}
+                        />
+                    </div>
+                    <div className="w-[160px]">
+                        <label htmlFor="matched-status" className="sr-only">
+                            Estado
+                        </label>
+                        <Select
+                            value={matchStatus}
+                            onValueChange={setMatchStatus}
+                        >
+                            <SelectTrigger id="matched-status">
+                                <SelectValue placeholder="Estado" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {MATCH_STATUS_OPTIONS.map((opt) => (
+                                    <SelectItem
+                                        key={opt.value}
+                                        value={opt.value}
+                                    >
+                                        {opt.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="w-[140px]">
+                        <label htmlFor="matched-from" className="sr-only">
+                            Desde
+                        </label>
+                        <Input
+                            id="matched-from"
+                            type="date"
+                            value={from}
+                            onChange={(e) => setFrom(e.target.value)}
+                        />
+                    </div>
+                    <div className="w-[140px]">
+                        <label htmlFor="matched-to" className="sr-only">
+                            Hasta
+                        </label>
+                        <Input
+                            id="matched-to"
+                            type="date"
+                            value={to}
+                            onChange={(e) => setTo(e.target.value)}
+                        />
+                    </div>
+                </FilterCard>
 
                 {/* Table */}
                 <Card>

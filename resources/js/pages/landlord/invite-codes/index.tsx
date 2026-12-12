@@ -208,6 +208,7 @@ function DeleteDialog({ code }: { code: DeviceInviteCode }) {
                 <Button
                     variant="ghost"
                     size="sm"
+                    className="min-h-9 min-w-9"
                     aria-label={`Eliminar código ${code.code}`}
                 >
                     <Trash2 className="h-4 w-4 text-destructive" />

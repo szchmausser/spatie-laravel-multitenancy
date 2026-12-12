@@ -17,6 +17,7 @@ import {
     TABLE_HEADER_ROW_CLASS,
 } from '@/lib/table-styles';
 import { ReconTabs } from '@/components/landlord/recon-tabs';
+import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
 import { ExpandToggleButton } from '@/components/landlord/expand-toggle-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -169,106 +170,86 @@ export default function PendingPayments({
                 </div>
 
                 {/* Filters */}
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">
-                            Filtros
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex flex-wrap items-end gap-3">
-                            <div className="min-w-[200px] flex-1">
-                                <label
-                                    htmlFor="pending-search"
-                                    className="mb-1 block text-xs text-muted-foreground"
-                                >
-                                    Buscar
-                                </label>
-                                <div className="relative">
-                                    <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
-                                    <Input
-                                        id="pending-search"
-                                        placeholder="Inquilino o referencia..."
-                                        value={search}
-                                        onChange={(e) =>
-                                            setSearch(e.target.value)
-                                        }
-                                        onKeyDown={handleKeyDown}
-                                        className="pl-8"
-                                    />
-                                </div>
-                            </div>
-                            <div className="w-[180px]">
-                                <label
-                                    htmlFor="pending-tenant"
-                                    className="mb-1 block text-xs text-muted-foreground"
-                                >
-                                    Inquilino
-                                </label>
-                                <Select
-                                    value={tenantId}
-                                    onValueChange={setTenantId}
-                                >
-                                    <SelectTrigger id="pending-tenant">
-                                        <SelectValue placeholder="Todos los inquilinos" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="_all">
-                                            Todos los inquilinos
-                                        </SelectItem>
-                                        {Object.entries(tenants).map(
-                                            ([id, name]) => (
-                                                <SelectItem key={id} value={id}>
-                                                    {name}
-                                                </SelectItem>
-                                            ),
-                                        )}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div className="w-[160px]">
-                                <label
-                                    htmlFor="pending-from"
-                                    className="mb-1 block text-xs text-muted-foreground"
-                                >
-                                    Desde
-                                </label>
-                                <Input
-                                    id="pending-from"
-                                    type="date"
-                                    value={from}
-                                    onChange={(e) => setFrom(e.target.value)}
-                                />
-                            </div>
-                            <div className="w-[160px]">
-                                <label
-                                    htmlFor="pending-to"
-                                    className="mb-1 block text-xs text-muted-foreground"
-                                >
-                                    Hasta
-                                </label>
-                                <Input
-                                    id="pending-to"
-                                    type="date"
-                                    value={to}
-                                    onChange={(e) => setTo(e.target.value)}
-                                />
-                            </div>
-                            <Button size="sm" onClick={applyFilters}>
-                                Filtrar
-                            </Button>
-                            {hasActiveFilters && (
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={clearFilters}
-                                >
-                                    <X className="mr-1 h-4 w-4" /> Limpiar
-                                </Button>
-                            )}
+                <FilterCard
+                    actions={
+                        <FilterActions
+                            onApply={applyFilters}
+                            onClear={clearFilters}
+                            showClear={Boolean(hasActiveFilters)}
+                        />
+                    }
+                >
+                    <div className="min-w-[200px] flex-1">
+                        <label
+                            htmlFor="pending-search"
+                            className="mb-1 block text-xs text-muted-foreground"
+                        >
+                            Buscar
+                        </label>
+                        <div className="relative">
+                            <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
+                            <Input
+                                id="pending-search"
+                                placeholder="Inquilino o referencia..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                onKeyDown={handleKeyDown}
+                                className="pl-8"
+                            />
                         </div>
-                    </CardContent>
-                </Card>
+                    </div>
+                    <div className="w-[180px]">
+                        <label
+                            htmlFor="pending-tenant"
+                            className="mb-1 block text-xs text-muted-foreground"
+                        >
+                            Inquilino
+                        </label>
+                        <Select value={tenantId} onValueChange={setTenantId}>
+                            <SelectTrigger id="pending-tenant">
+                                <SelectValue placeholder="Todos los inquilinos" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="_all">
+                                    Todos los inquilinos
+                                </SelectItem>
+                                {Object.entries(tenants).map(([id, name]) => (
+                                    <SelectItem key={id} value={id}>
+                                        {name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="w-[160px]">
+                        <label
+                            htmlFor="pending-from"
+                            className="mb-1 block text-xs text-muted-foreground"
+                        >
+                            Desde
+                        </label>
+                        <Input
+                            id="pending-from"
+                            type="date"
+                            value={from}
+                            onChange={(e) => setFrom(e.target.value)}
+                        />
+                    </div>
+                    <div className="w-[160px]">
+                        <label
+                            htmlFor="pending-to"
+                            className="mb-1 block text-xs text-muted-foreground"
+                        >
+                            Hasta
+                        </label>
+                        <Input
+                            id="pending-to"
+                            type="date"
+                            value={to}
+                            onChange={(e) => setTo(e.target.value)}
+                        />
+                    </div>
+                </FilterCard>
 
                 {/* ───── Unmatched References (bank notifications without payment) ───── */}
                 {unmatched_references.length > 0 && (
