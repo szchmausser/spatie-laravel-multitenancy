@@ -42,4 +42,5 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
     paid: 'pagada',
     cancelled: 'cancelada',
     expired: 'expirada',
+    failed: 'fallida',
 };
