@@ -2,6 +2,10 @@ import { Head, router } from '@inertiajs/react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
+import {
+    TABLE_HEADER_CELL_CLASS,
+    TABLE_HEADER_ROW_CLASS,
+} from '@/lib/table-styles';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -304,7 +308,7 @@ export default function SalesPage({
                                     data-testid="revenue-by-method-table"
                                 >
                                     <thead>
-                                        <tr className="border-b text-left text-muted-foreground">
+                                        <tr className={TABLE_HEADER_ROW_CLASS}>
                                             <th className="pb-2 font-medium">
                                                 Método
                                             </th>
@@ -359,7 +363,7 @@ export default function SalesPage({
                                     data-testid="revenue-by-type-table"
                                 >
                                     <thead>
-                                        <tr className="border-b text-left text-muted-foreground">
+                                        <tr className={TABLE_HEADER_ROW_CLASS}>
                                             <th className="pb-2 font-medium">
                                                 Tipo
                                             </th>
@@ -420,7 +424,7 @@ export default function SalesPage({
                                     data-testid="top-plans-table"
                                 >
                                     <thead>
-                                        <tr className="border-b text-left text-muted-foreground">
+                                        <tr className={TABLE_HEADER_ROW_CLASS}>
                                             <th className="pb-2 font-medium">
                                                 #
                                             </th>
@@ -484,7 +488,7 @@ export default function SalesPage({
                                     data-testid="top-resources-table"
                                 >
                                     <thead>
-                                        <tr className="border-b text-left text-muted-foreground">
+                                        <tr className={TABLE_HEADER_ROW_CLASS}>
                                             <th className="pb-2 font-medium">
                                                 #
                                             </th>
@@ -549,7 +553,7 @@ export default function SalesPage({
                                 data-testid="monthly-evolution-table"
                             >
                                 <thead>
-                                    <tr className="border-b text-left text-muted-foreground">
+                                    <tr className={TABLE_HEADER_ROW_CLASS}>
                                         <th className="pb-2 font-medium">
                                             Mes
                                         </th>

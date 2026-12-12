@@ -18,6 +18,7 @@ import {
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Pagination } from '@/components/landlord/pagination';
 import { formatDateTime, formatDate, formatPrice } from '@/lib/utils';
 import { featureDisplayLabel } from '@/lib/features';
 import { show as tenantShow } from '@/routes/landlord/tenants';
@@ -567,47 +568,12 @@ export default function SubscriptionHistory({
                         })}
                     </div>
 
-                    {history.last_page > 1 && (
-                        <div className="mt-4 flex items-center justify-between border-t pt-4">
-                            <span className="text-sm text-muted-foreground">
-                                Página {history.current_page} de{' '}
-                                {history.last_page} ({history.total} registros)
-                            </span>
-                            <div className="flex gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    disabled={history.current_page <= 1}
-                                    onClick={() =>
-                                        handlePageChange(
-                                            history.current_page - 1,
-                                        )
-                                    }
-                                    data-testid="prev-page-btn"
-                                    aria-label="Página anterior"
-                                >
-                                    <ChevronLeft className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    disabled={
-                                        history.current_page >=
-                                        history.last_page
-                                    }
-                                    onClick={() =>
-                                        handlePageChange(
-                                            history.current_page + 1,
-                                        )
-                                    }
-                                    data-testid="next-page-btn"
-                                    aria-label="Página siguiente"
-                                >
-                                    <ChevronRight className="h-4 w-4" />
-                                </Button>
-                            </div>
-                        </div>
-                    )}
+                    <Pagination
+                        currentPage={history.current_page}
+                        lastPage={history.last_page}
+                        total={history.total}
+                        onPageChange={handlePageChange}
+                    />
                 </>
             )}
         </div>

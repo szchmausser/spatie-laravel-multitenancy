@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
     statusVariant,
@@ -75,116 +76,120 @@ export default function TenantIndex({ tenants }: { tenants: TenantRow[] }) {
                     </Button>
                 </div>
             </div>
-            <div className="divide-y rounded-lg border">
-                {filtered.length === 0 ? (
-                    <p className="p-4 text-gray-500">
-                        {tenants.length === 0
-                            ? 'Todavía no hay inquilinos.'
-                            : 'Ningún inquilino coincide con tu búsqueda.'}
-                    </p>
-                ) : (
-                    filtered.map((tenant) => {
-                        const sub = tenant.subscription ?? null;
-                        const plan = sub?.plan;
-                        const status = sub?.status ?? 'unknown';
-                        const variant = statusVariant(sub?.status ?? 'unknown');
+            <Card className="gap-0 overflow-hidden py-0">
+                <div className="divide-y">
+                    {filtered.length === 0 ? (
+                        <p className="p-4 text-gray-500">
+                            {tenants.length === 0
+                                ? 'Todavía no hay inquilinos.'
+                                : 'Ningún inquilino coincide con tu búsqueda.'}
+                        </p>
+                    ) : (
+                        filtered.map((tenant) => {
+                            const sub = tenant.subscription ?? null;
+                            const plan = sub?.plan;
+                            const status = sub?.status ?? 'unknown';
+                            const variant = statusVariant(
+                                sub?.status ?? 'unknown',
+                            );
 
-                        return (
-                            <div
-                                key={tenant.id}
-                                className="grid gap-3 p-4 md:grid-cols-[1fr_auto_auto] md:items-center"
-                                data-testid={`tenant-row-${tenant.id}`}
-                            >
-                                <div className="space-y-1">
-                                    <p
-                                        className="flex items-center gap-2 font-medium"
-                                        data-testid={`tenant-name-${tenant.id}`}
-                                    >
-                                        <Building className="h-4 w-4 text-muted-foreground" />
-                                        {tenant.name}
-                                    </p>
-                                    <p
-                                        className="flex items-center gap-2 text-sm text-gray-500"
-                                        data-testid={`tenant-domain-${tenant.id}`}
-                                    >
-                                        <Globe className="h-3.5 w-3.5 text-muted-foreground" />
-                                        {tenant.domain}
-                                    </p>
-                                    <p
-                                        className="flex items-center gap-2 text-sm text-gray-400"
-                                        data-testid={`tenant-database-${tenant.id}`}
-                                    >
-                                        <Database className="h-3.5 w-3.5 text-muted-foreground" />
-                                        {tenant.database}
-                                    </p>
-                                </div>
-
+                            return (
                                 <div
-                                    className="flex flex-wrap items-center gap-2 text-sm"
-                                    data-testid={`tenant-subscription-${tenant.id}`}
+                                    key={tenant.id}
+                                    className="grid gap-3 p-4 md:grid-cols-[1fr_auto_auto] md:items-center"
+                                    data-testid={`tenant-row-${tenant.id}`}
                                 >
-                                    <span className="flex items-center gap-1 text-muted-foreground">
-                                        <CreditCard className="h-3.5 w-3.5" />
-                                        <span
-                                            data-testid={`tenant-plan-${tenant.id}`}
+                                    <div className="space-y-1">
+                                        <p
+                                            className="flex items-center gap-2 font-medium"
+                                            data-testid={`tenant-name-${tenant.id}`}
                                         >
-                                            {plan ? plan.name : 'Sin plan'}
-                                        </span>
-                                    </span>
-                                    {sub ? (
-                                        <Badge
-                                            variant={variant}
-                                            data-testid={`tenant-sub-status-${tenant.id}`}
+                                            <Building className="h-4 w-4 text-muted-foreground" />
+                                            {tenant.name}
+                                        </p>
+                                        <p
+                                            className="flex items-center gap-2 text-sm text-gray-500"
+                                            data-testid={`tenant-domain-${tenant.id}`}
                                         >
-                                            {SUBSCRIPTION_STATUS_LABELS[
-                                                status
-                                            ] ?? status}
-                                        </Badge>
-                                    ) : (
-                                        <Badge variant="outline">
-                                            sin suscripción
-                                        </Badge>
-                                    )}
-                                    <span
-                                        className="flex items-center gap-1 text-xs text-muted-foreground"
-                                        data-testid={`tenant-sub-ends-${tenant.id}`}
-                                    >
-                                        <Calendar className="h-3 w-3" />
-                                        {sub?.ends_at
-                                            ? formatDate(sub.ends_at)
-                                            : 'Sin expiración'}
-                                    </span>
-                                </div>
+                                            <Globe className="h-3.5 w-3.5 text-muted-foreground" />
+                                            {tenant.domain}
+                                        </p>
+                                        <p
+                                            className="flex items-center gap-2 text-sm text-gray-400"
+                                            data-testid={`tenant-database-${tenant.id}`}
+                                        >
+                                            <Database className="h-3.5 w-3.5 text-muted-foreground" />
+                                            {tenant.database}
+                                        </p>
+                                    </div>
 
-                                <div className="flex gap-2 md:justify-end">
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        asChild
-                                        data-testid={`edit-tenant-btn-${tenant.id}`}
+                                    <div
+                                        className="flex flex-wrap items-center gap-2 text-sm"
+                                        data-testid={`tenant-subscription-${tenant.id}`}
                                     >
-                                        <Link href={edit(tenant.id).url}>
-                                            <Pencil className="h-4 w-4" />
-                                            Editar
-                                        </Link>
-                                    </Button>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        asChild
-                                        data-testid={`view-tenant-btn-${tenant.id}`}
-                                    >
-                                        <Link href={show(tenant.id).url}>
-                                            <Eye className="h-4 w-4" />
-                                            Ver
-                                        </Link>
-                                    </Button>
+                                        <span className="flex items-center gap-1 text-muted-foreground">
+                                            <CreditCard className="h-3.5 w-3.5" />
+                                            <span
+                                                data-testid={`tenant-plan-${tenant.id}`}
+                                            >
+                                                {plan ? plan.name : 'Sin plan'}
+                                            </span>
+                                        </span>
+                                        {sub ? (
+                                            <Badge
+                                                variant={variant}
+                                                data-testid={`tenant-sub-status-${tenant.id}`}
+                                            >
+                                                {SUBSCRIPTION_STATUS_LABELS[
+                                                    status
+                                                ] ?? status}
+                                            </Badge>
+                                        ) : (
+                                            <Badge variant="outline">
+                                                sin suscripción
+                                            </Badge>
+                                        )}
+                                        <span
+                                            className="flex items-center gap-1 text-xs text-muted-foreground"
+                                            data-testid={`tenant-sub-ends-${tenant.id}`}
+                                        >
+                                            <Calendar className="h-3 w-3" />
+                                            {sub?.ends_at
+                                                ? formatDate(sub.ends_at)
+                                                : 'Sin expiración'}
+                                        </span>
+                                    </div>
+
+                                    <div className="flex gap-2 md:justify-end">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            asChild
+                                            data-testid={`edit-tenant-btn-${tenant.id}`}
+                                        >
+                                            <Link href={edit(tenant.id).url}>
+                                                <Pencil className="h-4 w-4" />
+                                                Editar
+                                            </Link>
+                                        </Button>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            asChild
+                                            data-testid={`view-tenant-btn-${tenant.id}`}
+                                        >
+                                            <Link href={show(tenant.id).url}>
+                                                <Eye className="h-4 w-4" />
+                                                Ver
+                                            </Link>
+                                        </Button>
+                                    </div>
                                 </div>
-                            </div>
-                        );
-                    })
-                )}
-            </div>
+                            );
+                        })
+                    )}
+                </div>
+            </Card>
         </div>
     );
 }

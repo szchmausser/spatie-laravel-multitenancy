@@ -10,6 +10,10 @@ import {
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import {
+    TABLE_HEADER_CELL_CLASS,
+    TABLE_HEADER_ROW_CLASS,
+} from '@/lib/table-styles';
+import {
     StatusBadge,
     type StatusTone,
 } from '@/components/landlord/status-badge';
@@ -339,23 +343,47 @@ export default function PaymentNotificationsIndex({
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">
                                     <thead>
-                                        <tr className="border-b text-muted-foreground">
-                                            <th className="pr-4 pb-2 font-medium">
+                                        <tr className={TABLE_HEADER_ROW_CLASS}>
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 ID
                                             </th>
-                                            <th className="pr-4 pb-2 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Banco
                                             </th>
-                                            <th className="pr-4 pb-2 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Estado
                                             </th>
-                                            <th className="pr-4 pb-2 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Parseado
                                             </th>
-                                            <th className="pr-4 pb-2 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Creado
                                             </th>
-                                            <th className="pr-4 pb-2 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Acciones
                                             </th>
                                         </tr>
@@ -405,7 +433,9 @@ export default function PaymentNotificationsIndex({
                                                     </td>
                                                     <td className="py-3 pr-4">
                                                         <StatusBadge
-                                                            tone={statusConfig.tone}
+                                                            tone={
+                                                                statusConfig.tone
+                                                            }
                                                         >
                                                             {statusConfig.label}
                                                         </StatusBadge>

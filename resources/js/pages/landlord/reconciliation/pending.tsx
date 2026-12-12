@@ -12,6 +12,10 @@ import {
 import { useState } from 'react';
 import { PaymentDetailsCard } from '@/components/payment-details-card';
 import { Button } from '@/components/ui/button';
+import {
+    TABLE_HEADER_CELL_CLASS,
+    TABLE_HEADER_ROW_CLASS,
+} from '@/lib/table-styles';
 import { ReconTabs } from '@/components/landlord/recon-tabs';
 import { ExpandToggleButton } from '@/components/landlord/expand-toggle-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -283,20 +287,40 @@ export default function PendingPayments({
                                     data-testid="unmatched-references-table"
                                 >
                                     <thead>
-                                        <tr className="border-b text-muted-foreground">
-                                            <th className="pr-4 pb-2 font-medium">
+                                        <tr className={TABLE_HEADER_ROW_CLASS}>
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Banco
                                             </th>
-                                            <th className="pr-4 pb-2 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Referencia
                                             </th>
-                                            <th className="pr-4 pb-2 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Monto
                                             </th>
-                                            <th className="pr-4 pb-2 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Teléfono
                                             </th>
-                                            <th className="pr-4 pb-2 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Recibido
                                             </th>
                                         </tr>
@@ -364,24 +388,48 @@ export default function PendingPayments({
                                     data-testid="pending-payments-table"
                                 >
                                     <thead>
-                                        <tr className="border-b text-muted-foreground">
-                                            <th className="w-8 pr-4 pb-2" />
-                                            <th className="pr-4 pb-2 font-medium">
+                                        <tr className={TABLE_HEADER_ROW_CLASS}>
+                                            <th className="w-8 px-4 py-3" />
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 ID
                                             </th>
-                                            <th className="pr-4 pb-2 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Inquilino
                                             </th>
-                                            <th className="pr-4 pb-2 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Monto
                                             </th>
-                                            <th className="pr-4 pb-2 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Referencia
                                             </th>
-                                            <th className="pr-4 pb-2 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Método
                                             </th>
-                                            <th className="pr-4 pb-2 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Creado
                                             </th>
                                         </tr>

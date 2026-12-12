@@ -1,6 +1,11 @@
 import { router, Link } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Pagination } from '@/components/landlord/pagination';
+import {
+    TABLE_HEADER_CELL_CLASS,
+    TABLE_HEADER_ROW_CLASS,
+} from '@/lib/table-styles';
 import { formatDateTime } from '@/lib/utils';
 import { create as createRoute } from '@/routes/landlord/notifications';
 import type { BreadcrumbItem } from '@/types';
@@ -83,14 +88,14 @@ export default function NotificationHistory({ logs }: HistoryProps) {
                     >
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b bg-muted/50">
-                                    <th className="px-4 py-3 text-left font-medium">
+                                <tr className={TABLE_HEADER_ROW_CLASS}>
+                                    <th className={TABLE_HEADER_CELL_CLASS}>
                                         Fecha
                                     </th>
-                                    <th className="px-4 py-3 text-left font-medium">
+                                    <th className={TABLE_HEADER_CELL_CLASS}>
                                         Título
                                     </th>
-                                    <th className="px-4 py-3 text-left font-medium">
+                                    <th className={TABLE_HEADER_CELL_CLASS}>
                                         Mensaje
                                     </th>
                                     <th className="px-4 py-3 text-right font-medium">
@@ -99,7 +104,7 @@ export default function NotificationHistory({ logs }: HistoryProps) {
                                     <th className="px-4 py-3 text-right font-medium">
                                         Destinatarios
                                     </th>
-                                    <th className="px-4 py-3 text-left font-medium">
+                                    <th className={TABLE_HEADER_CELL_CLASS}>
                                         Enviado por
                                     </th>
                                 </tr>
@@ -154,42 +159,12 @@ export default function NotificationHistory({ logs }: HistoryProps) {
                         </table>
                     </div>
 
-                    {logs.last_page > 1 && (
-                        <div className="mt-4 flex items-center justify-between border-t pt-4">
-                            <span className="text-sm text-muted-foreground">
-                                Página {logs.current_page} de {logs.last_page} (
-                                {logs.total} registros)
-                            </span>
-                            <div className="flex gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    disabled={logs.current_page <= 1}
-                                    onClick={() =>
-                                        handlePageChange(logs.current_page - 1)
-                                    }
-                                    data-testid="prev-page-btn"
-                                    aria-label="Página anterior"
-                                >
-                                    <ChevronLeft className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    disabled={
-                                        logs.current_page >= logs.last_page
-                                    }
-                                    onClick={() =>
-                                        handlePageChange(logs.current_page + 1)
-                                    }
-                                    data-testid="next-page-btn"
-                                    aria-label="Página siguiente"
-                                >
-                                    <ChevronRight className="h-4 w-4" />
-                                </Button>
-                            </div>
-                        </div>
-                    )}
+                    <Pagination
+                        currentPage={logs.current_page}
+                        lastPage={logs.last_page}
+                        total={logs.total}
+                        onPageChange={handlePageChange}
+                    />
                 </>
             )}
         </div>

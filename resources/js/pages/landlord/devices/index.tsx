@@ -2,6 +2,10 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Check, Copy, Eye, Plus, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
+import {
+    TABLE_HEADER_CELL_CLASS,
+    TABLE_HEADER_ROW_CLASS,
+} from '@/lib/table-styles';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -128,32 +132,68 @@ export default function DeviceIndex({ devices }: PageProps) {
                             <div className="overflow-x-auto">
                                 <table className="w-full text-sm">
                                     <thead>
-                                        <tr className="border-b text-left text-muted-foreground">
-                                            <th className="px-6 py-3 font-medium">
+                                        <tr className={TABLE_HEADER_ROW_CLASS}>
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Nombre
                                             </th>
-                                            <th className="px-6 py-3 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Token
                                             </th>
-                                            <th className="px-6 py-3 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Android ID
                                             </th>
-                                            <th className="px-6 py-3 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Último latido
                                             </th>
-                                            <th className="px-6 py-3 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 IP
                                             </th>
-                                            <th className="px-6 py-3 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Estado
                                             </th>
-                                            <th className="px-6 py-3 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Activo
                                             </th>
-                                            <th className="px-6 py-3 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Creado
                                             </th>
-                                            <th className="px-6 py-3 font-medium">
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
                                                 Acciones
                                             </th>
                                         </tr>
@@ -164,7 +204,7 @@ export default function DeviceIndex({ devices }: PageProps) {
                                                 key={device.id}
                                                 className="hover:bg-muted/40"
                                             >
-                                                <td className="px-6 py-4 font-medium">
+                                                <td className="px-4 py-3 font-medium">
                                                     <Link
                                                         href={`/admin/devices/${device.id}`}
                                                         className="hover:underline"
@@ -172,25 +212,25 @@ export default function DeviceIndex({ devices }: PageProps) {
                                                         {device.name}
                                                     </Link>
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                <td className="px-4 py-3">
                                                     <TokenCell
                                                         token={device.token}
                                                     />
                                                 </td>
-                                                <td className="px-6 py-4 font-mono text-xs text-muted-foreground">
+                                                <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                                                     {device.android_device_id ??
                                                         '-'}
                                                 </td>
-                                                <td className="px-6 py-4 text-xs text-muted-foreground">
+                                                <td className="px-4 py-3 text-xs text-muted-foreground">
                                                     {formatDateTime(
                                                         device.last_heartbeat_at,
                                                     )}
                                                 </td>
-                                                <td className="px-6 py-4 font-mono text-xs text-muted-foreground">
+                                                <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                                                     {device.last_heartbeat_ip ??
                                                         '-'}
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                <td className="px-4 py-3">
                                                     <Badge
                                                         variant={
                                                             isOnline(
@@ -207,7 +247,7 @@ export default function DeviceIndex({ devices }: PageProps) {
                                                             : 'Sin conexión'}
                                                     </Badge>
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                <td className="px-4 py-3">
                                                     <Badge
                                                         variant={
                                                             device.is_active
@@ -220,16 +260,17 @@ export default function DeviceIndex({ devices }: PageProps) {
                                                             : 'Inactivo'}
                                                     </Badge>
                                                 </td>
-                                                <td className="px-6 py-4 text-xs text-muted-foreground">
+                                                <td className="px-4 py-3 text-xs text-muted-foreground">
                                                     {formatDateTime(
                                                         device.created_at,
                                                     )}
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                <td className="px-4 py-3">
                                                     <div className="flex items-center gap-2">
                                                         <Button
                                                             variant="ghost"
                                                             size="sm"
+                                                            className="min-h-9 min-w-9"
                                                             asChild
                                                         >
                                                             <Link
@@ -242,6 +283,7 @@ export default function DeviceIndex({ devices }: PageProps) {
                                                         <Button
                                                             variant="ghost"
                                                             size="sm"
+                                                            className="min-h-9 min-w-9"
                                                             asChild
                                                         >
                                                             <Link
@@ -277,10 +319,8 @@ function DeleteDialog({ device }: { device: Device }) {
         setProcessing(true);
         router.delete(`/admin/devices/${device.id}`, {
             preserveScroll: true,
-            onFinish: () => {
-                setProcessing(false);
-                setOpen(false);
-            },
+            onSuccess: () => setOpen(false),
+            onFinish: () => setProcessing(false),
         });
     }
 
@@ -290,6 +330,7 @@ function DeleteDialog({ device }: { device: Device }) {
                 <Button
                     variant="ghost"
                     size="sm"
+                    className="min-h-9 min-w-9"
                     data-testid={`delete-device-${device.id}`}
                     aria-label={`Eliminar dispositivo ${device.name}`}
                 >
