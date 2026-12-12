@@ -55,7 +55,8 @@ test('tenants index page lists every tenant with its plan and status', function 
         ->assertNoJavaScriptErrors();
 });
 
-test('tenants index search filters by name and Spanish status label', function () {
+function tenantIndexSearchFixture(): array
+{
     $basicPlan = Plan::factory()->create([
         'name' => 'Basic Plan',
         'slug' => 'basic',
@@ -75,6 +76,12 @@ test('tenants index search filters by name and Spanish status label', function (
         'plan_id' => $basicPlan->id,
         'status' => SubscriptionStatus::Cancelled,
     ]);
+
+    return [$tenant1, $tenant2];
+}
+
+test('tenants index search filters by name', function () {
+    [$tenant1, $tenant2] = tenantIndexSearchFixture();
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.tenants.index'))
@@ -85,29 +92,32 @@ test('tenants index search filters by name and Spanish status label', function (
 });
 
 test('tenants index search filters by Spanish status label', function () {
-    $basicPlan = Plan::factory()->create([
-        'name' => 'Basic Plan',
-        'slug' => 'basic',
-        'is_active' => true,
-    ]);
-
-    $tenant1 = Tenant::factory()->createQuietly();
-    Subscription::on('landlord')->create([
-        'tenant_id' => $tenant1->id,
-        'plan_id' => $basicPlan->id,
-        'status' => SubscriptionStatus::Active,
-    ]);
-
-    $tenant2 = Tenant::factory()->createQuietly();
-    Subscription::on('landlord')->create([
-        'tenant_id' => $tenant2->id,
-        'plan_id' => $basicPlan->id,
-        'status' => SubscriptionStatus::Cancelled,
-    ]);
+    [$tenant1, $tenant2] = tenantIndexSearchFixture();
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.tenants.index'))
         ->type('[data-testid="tenant-search-input"]', 'activo')
+        ->assertSee($tenant1->name)
+        ->assertDontSee($tenant2->name)
+        ->assertNoJavaScriptErrors();
+});
+
+test('tenants index search filters by no-subscription label', function () {
+    $tenant1 = Tenant::factory()->createQuietly();
+    $tenant2 = Tenant::factory()->createQuietly();
+    Subscription::on('landlord')->create([
+        'tenant_id' => $tenant2->id,
+        'plan_id' => Plan::factory()->create([
+            'name' => 'Basic Plan',
+            'slug' => 'basic',
+            'is_active' => true,
+        ])->id,
+        'status' => SubscriptionStatus::Active,
+    ]);
+
+    $this->actingAs($this->admin)
+        ->visit(route('landlord.tenants.index'))
+        ->type('[data-testid="tenant-search-input"]', 'sin suscripción')
         ->assertSee($tenant1->name)
         ->assertDontSee($tenant2->name)
         ->assertNoJavaScriptErrors();
