@@ -53,7 +53,9 @@ export function AppSidebar() {
     );
     const { unreadCount: liveAlertsUnreadCount } = useAlertPolling(
         auth?.unread_system_alerts_count ?? 0,
-        auth?.unread_unread_system_alerts_count ?? 0,
+        auth?.unread_unread_system_alerts_count ??
+            auth?.unread_system_alerts_count ??
+            0,
         isAdmin ? (polling_interval_seconds ?? 30) : 0,
     );
     const hasPremiumZone = tenant?.has_premium_zone ?? false;

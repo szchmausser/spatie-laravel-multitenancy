@@ -35,6 +35,16 @@ export function useAlertPolling(
     // Fetch + poll. Dependencies include the initial prop values so that
     // whenever Inertia hands us fresh shared props (e.g. after a page
     // visit) we re-fetch immediately and restart the cadence.
+    // Polling disabled: still adopt fresh shared-prop counts on navigation.
+    useEffect(() => {
+        if (!intervalMs) {
+            setCounts({
+                newCount: initialNewCount,
+                unreadCount: initialUnreadCount,
+            });
+        }
+    }, [initialNewCount, initialUnreadCount, intervalMs]);
+
     useEffect(() => {
         if (!intervalMs) {
             return;
