@@ -4,7 +4,6 @@ import {
     ArrowRight,
     Calendar,
     Check,
-    ChevronLeft,
     ChevronRight,
     Globe,
     History,

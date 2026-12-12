@@ -1,5 +1,5 @@
 import { router, Link } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight, Bell } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Pagination } from '@/components/landlord/pagination';
 import {

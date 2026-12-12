@@ -2,10 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import {
-    TABLE_HEADER_CELL_CLASS,
-    TABLE_HEADER_ROW_CLASS,
-} from '@/lib/table-styles';
+import { TABLE_HEADER_ROW_CLASS } from '@/lib/table-styles';
 import { Button } from '@/components/ui/button';
 import {
     Card,
