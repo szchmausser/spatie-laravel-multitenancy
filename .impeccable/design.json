@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T13:59:06Z",
+  "title": "Design System: Spatie Laravel Multitenancy — Landlord Console",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Text Ink",
+        "canonical": "oklch(0.145 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.25 0 0)",
+          "oklch(0.35 0 0)",
+          "oklch(0.45 0 0)",
+          "oklch(0.55 0 0)",
+          "oklch(0.65 0 0)",
+          "oklch(0.8 0 0)",
+          "oklch(0.95 0 0)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.3 0 0)",
+          "oklch(0.45 0 0)",
+          "oklch(0.6 0 0)",
+          "oklch(0.75 0 0)",
+          "oklch(0.85 0 0)",
+          "oklch(0.92 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "primary-ink": {
+        "role": "primary",
+        "displayName": "Ink Black",
+        "canonical": "oklch(0.205 0 0)",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.25 0 0)",
+          "oklch(0.35 0 0)",
+          "oklch(0.45 0 0)",
+          "oklch(0.6 0 0)",
+          "oklch(0.75 0 0)",
+          "oklch(0.88 0 0)",
+          "oklch(0.95 0 0)"
+        ]
+      },
+      "attention-amber": {
+        "role": "primary",
+        "displayName": "Attention Amber",
+        "canonical": "oklch(0.828 0.189 84.429)",
+        "tonalRamp": [
+          "oklch(0.25 0.08 84)",
+          "oklch(0.38 0.12 84)",
+          "oklch(0.52 0.16 84)",
+          "oklch(0.66 0.185 84)",
+          "oklch(0.828 0.189 84.429)",
+          "oklch(0.9 0.12 84)",
+          "oklch(0.95 0.06 84)",
+          "oklch(0.985 0.02 84)"
+        ]
+      },
+      "alert-red": {
+        "role": "neutral",
+        "displayName": "Alert Red",
+        "canonical": "oklch(0.577 0.245 27.325)",
+        "tonalRamp": [
+          "oklch(0.22 0.1 27)",
+          "oklch(0.35 0.16 27)",
+          "oklch(0.47 0.21 27)",
+          "oklch(0.577 0.245 27.325)",
+          "oklch(0.68 0.19 27)",
+          "oklch(0.8 0.12 27)",
+          "oklch(0.9 0.06 27)",
+          "oklch(0.96 0.025 27)"
+        ]
+      },
+      "focus-ring": {
+        "role": "neutral",
+        "displayName": "Focus Ring",
+        "canonical": "oklch(0.55 0 0)",
+        "tonalRamp": [
+          "oklch(0.2 0 0)",
+          "oklch(0.35 0 0)",
+          "oklch(0.55 0 0)",
+          "oklch(0.65 0 0)",
+          "oklch(0.72 0 0)",
+          "oklch(0.82 0 0)",
+          "oklch(0.9 0 0)",
+          "oklch(0.96 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles only, one per page."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card titles and section heads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Table cells, descriptions, and form text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Eyebrows and uppercase micro-labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "micro-input",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "The only rest-state shadow: inputs and buttons (shadow-xs). Flat-by-default otherwise."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Default state transitions (color, box-shadow); 150-250ms, state change only."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single filled action per view (Guardar, Confirmar, Enviar).",
+      "html": "<button class=\"ds-btn-primary\">Guardar</button>",
+      "css": ".ds-btn-primary { background: var(--color-primary); color: var(--color-primary-foreground); border: none; border-radius: 0.5rem; padding: 0.5rem 1rem; font: 500 0.875rem 'Instrument Sans', sans-serif; cursor: pointer; transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: oklch(0.28 0 0); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-ring); } .ds-btn-primary:disabled { opacity: 0.5; pointer-events: none; }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Destructive confirms (Eliminar, Retirar) — always paired with an explanatory dialog.",
+      "html": "<button class=\"ds-btn-destructive\">Eliminar</button>",
+      "css": ".ds-btn-destructive { background: var(--color-destructive); color: #ffffff; border: none; border-radius: 0.5rem; padding: 0.5rem 1rem; font: 500 0.875rem 'Instrument Sans', sans-serif; cursor: pointer; transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-destructive:hover { background: oklch(0.5 0.22 27); } .ds-btn-destructive:focus-visible { outline: none; box-shadow: 0 0 0 3px oklch(0.577 0.245 27.325 / 0.35); } .ds-btn-destructive:disabled { opacity: 0.5; pointer-events: none; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Standard secondary action (Volver, Cancelar, Editar).",
+      "html": "<button class=\"ds-btn-outline\">Cancelar</button>",
+      "css": ".ds-btn-outline { background: transparent; color: var(--color-foreground); border: 1px solid var(--color-input); border-radius: 0.5rem; padding: 0.5rem 1rem; font: 500 0.875rem 'Instrument Sans', sans-serif; cursor: pointer; transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-outline:hover { background: var(--color-accent); } .ds-btn-outline:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-ring); border-color: var(--color-ring); }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Form field with solid focus ring and destructive invalid state.",
+      "html": "<input class=\"ds-input\" placeholder=\"Buscar por inquilino, plan o estado...\" />",
+      "css": ".ds-input { background: transparent; color: var(--color-foreground); border: 1px solid var(--color-input); border-radius: 0.5rem; padding: 0.25rem 0.75rem; height: 2.25rem; width: 100%; font: 400 0.875rem 'Instrument Sans', sans-serif; box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); transition: color 0.2s, box-shadow 0.2s; } .ds-input::placeholder { color: var(--color-muted-foreground); } .ds-input:focus-visible { outline: none; border-color: var(--color-ring); box-shadow: 0 0 0 3px var(--color-ring); } .ds-input[aria-invalid='true'] { border-color: var(--color-destructive); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat bordered container; depth comes from the border, never a rest shadow.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Todas las suscripciones</div><p class=\"ds-card-text\">Suscripciones activas e históricas de todos los inquilinos.</p></div>",
+      "css": ".ds-card { background: var(--color-card); color: var(--color-card-foreground); border: 1px solid var(--color-border); border-radius: 0.625rem; padding: 1.5rem; font-family: 'Instrument Sans', sans-serif; } .ds-card-title { font-size: 1rem; font-weight: 600; line-height: 1.25; margin-bottom: 0.25rem; } .ds-card-text { font-size: 0.875rem; color: var(--color-muted-foreground); margin: 0; }"
+    },
+    {
+      "name": "Attention Badge",
+      "kind": "chip",
+      "refersTo": "badge-attention",
+      "description": "Amber count pill for unread/pending attention; number plus words, never glyphs alone.",
+      "html": "<span class=\"ds-badge-attention\">5 sin leer</span>",
+      "css": ".ds-badge-attention { background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; border-radius: 9999px; padding: 0.125rem 0.5rem; font: 500 0.75rem 'Instrument Sans', sans-serif; }"
+    },
+    {
+      "name": "Sidebar Nav Item",
+      "kind": "nav",
+      "refersTo": "button-outline",
+      "description": "Grouped landlord navigation from the single admin-nav source; active item filled, counts badged.",
+      "html": "<a class=\"ds-nav-item ds-nav-item-active\" href=\"#\">Inquilinos</a>",
+      "css": ".ds-nav-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.375rem 0.5rem; border-radius: 0.375rem; color: var(--color-sidebar-foreground); font: 500 0.875rem 'Instrument Sans', sans-serif; text-decoration: none; transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1); } .ds-nav-item:hover { background: var(--color-sidebar-accent); } .ds-nav-item-active { background: var(--color-sidebar-accent); font-weight: 600; } .ds-nav-item:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-sidebar-ring); }"
+    },
+    {
+      "name": "Attention Queue Row",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Panel signature: a needy queue row, accented only while its count is above zero.",
+      "html": "<a class=\"ds-attention-row\" href=\"#\"><span class=\"ds-attention-title\">Pagos sin procesar</span><span class=\"ds-attention-count\">3 sin procesar</span></a>",
+      "css": ".ds-attention-row { display: block; background: var(--color-card); color: var(--color-card-foreground); border: 1px solid oklch(0.577 0.2 27 / 0.4); border-radius: 0.5rem; padding: 0.75rem; font-family: 'Instrument Sans', sans-serif; text-decoration: none; transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1); } .ds-attention-row:hover { background: var(--color-muted); } .ds-attention-row:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-ring); } .ds-attention-title { display: block; font-size: 0.875rem; font-weight: 500; } .ds-attention-count { display: block; margin-top: 0.25rem; font-size: 0.75rem; color: var(--color-destructive); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La sala de control",
+    "overview": "This is an Operate surface: an authenticated admin console where one operator keeps many tenant businesses running — proving incoming bank payments, watching devices, and steering plans and subscriptions. The design behaves like a control room, not a marketing site: familiar patterns, instant scannability, and zero decorative friction between the operator and the next exception to resolve. The visual system is restrained by doctrine: a monochrome neutral base, one sans family, flat tonal layering, and a single reserved accent — attention amber — that only appears when something needs the operator. Brand lives in precise details (the queued Necesita atención section, grouped navigation, live count badges), never in ornament. The landlord UI is Spanish-language; enum values, routes, and keys underneath stay unchanged, and only display text is localized.",
+    "keyCharacteristics": [
+      "Monochrome oklch neutrals with an amber reserved exclusively for attention states",
+      "One type family (Instrument Sans) on a fixed rem scale; no display pairing",
+      "Flat tonal surfaces separated by hairline borders, not shadows",
+      "Single-source navigation (admin-nav) and status label maps — no duplicated vocabularies",
+      "Spanish display copy everywhere on the landlord side; values never translated"
+    ],
+    "rules": [
+      {
+        "name": "The Amber Means Attention Rule",
+        "body": "Amber appears only where the operator must act or look now (queues, unread badges, warnings). If everything is amber, nothing is — this rarity is the identity.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Voice Rule",
+        "body": "Status is spoken with text labels backed by one shared map per domain (subscription and order labels in lib/subscription-utils); color is never the only carrier of meaning.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Instrument Sans everywhere; mono only where the content itself is a code, slug, or identifier. No display fonts in labels, buttons, or data.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Depth comes from tonal layering and hairline borders, not shadows. Surfaces rest flat; the only shadows in the system are the primitives' micro-shadows on inputs/buttons (shadow-xs) and overlay shadows for dialogs, dropdowns, and toasts. No ambient glows, no lifted cards at rest.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do reserve amber for attention states only (queues, unread badges, zero-recipient warnings).",
+      "Do keep surfaces flat with hairline borders; let tonal layering separate chrome from content.",
+      "Do use the solid 3px focus ring at full opacity, ≥3:1 in both modes.",
+      "Do localize display text via the shared label maps; keys and enum values never change.",
+      "Do give every icon-only control an accessible name in the page's language.",
+      "Do derive navigation and status vocabularies from their single sources (admin-nav, lib/subscription-utils)."
+    ],
+    "donts": [
+      "Don't introduce decorative hues, gradients, or a second accent competing with amber.",
+      "Don't use display fonts or fluid clamp sizes in product UI.",
+      "Don't ship hover-only actions (the device token copy is always visible and focuseable).",
+      "Don't encode meaning in glyphs alone (5n, ⚠ suffixes) or color alone.",
+      "Don't add heavy shadows, glassmorphism, or animated page-load choreography — motion is 150–250ms and only signals state.",
+      "Don't duplicate label/nav maps per page; extend the shared source."
+    ]
+  }
+}
