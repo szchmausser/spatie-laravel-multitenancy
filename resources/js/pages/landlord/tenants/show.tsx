@@ -33,6 +33,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { SUBSCRIPTION_STATUS_LABELS } from '@/lib/subscription-utils';
 import { formatPrice, formatDateTime } from '@/lib/utils';
 import { assign } from '@/routes/landlord/subscriptions';
 import { destroy, edit, index } from '@/routes/landlord/tenants';
@@ -40,16 +41,9 @@ import type { BreadcrumbItem, Plan, Subscription } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
-    { title: 'Tenants', href: '/admin/tenants' },
-    { title: 'Details', href: '#' },
+    { title: 'Inquilinos', href: '/admin/tenants' },
+    { title: 'Detalles', href: '#' },
 ];
-
-const STATUS_LABELS: Record<string, string> = {
-    active: 'activo',
-    expired: 'expirado',
-    cancelled: 'cancelado',
-    trialing: 'en prueba',
-};
 
 const ORDER_STATUS_LABELS: Record<string, string> = {
     pending: 'pendiente',
@@ -305,7 +299,7 @@ export default function TenantShow({
                                     }
                                     data-testid="subscription-status"
                                 >
-                                    {STATUS_LABELS[subscription?.status ?? ''] ??
+                                    {SUBSCRIPTION_STATUS_LABELS[subscription?.status ?? ''] ??
                                         subscription?.status}
                                 </Badge>
                             </div>

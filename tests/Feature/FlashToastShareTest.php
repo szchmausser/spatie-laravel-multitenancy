@@ -30,6 +30,7 @@ test('landlord flash messages become toasts in error warning success order', fun
             ->where('flash.toasts.1.message', 'careful now')
             ->where('flash.toasts.2.type', 'success')
             ->where('flash.toasts.2.message', 'saved ok')
+            ->where('flash.toasts.0.id', fn ($id) => is_string($id) && $id !== '')
         );
 });
 
@@ -45,6 +46,26 @@ test('landlord single flash message becomes a one item toast list', function () 
             ->where('flash.toasts.0.type', 'success')
             ->where('flash.toasts.0.message', 'saved ok')
         );
+});
+
+test('landlord toast ids are present and differ across responses', function () {
+    $admin = Landlord::factory()->create();
+
+    $store = new Store('test-session', new ArraySessionHandler(120));
+    $store->start();
+    $store->put('success', 'saved ok');
+
+    $request = Request::create('/');
+    $request->setLaravelSession($store);
+    $request->setUserResolver(fn () => $admin);
+
+    $middleware = app(HandleInertiaRequests::class);
+    $firstId = $middleware->share($request)['flash']['toasts'][0]['id'];
+    $secondId = $middleware->share($request)['flash']['toasts'][0]['id'];
+
+    expect($firstId)->toBeString()->not->toBeEmpty()
+        ->and($secondId)->toBeString()->not->toBeEmpty()
+        ->and($firstId)->not->toBe($secondId);
 });
 
 test('non landlord user receives no toasts but keeps flash messages', function () {

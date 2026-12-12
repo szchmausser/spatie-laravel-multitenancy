@@ -381,7 +381,7 @@ function EditDialog({
                                 onClick={() => setConfirming(false)}
                                 disabled={processing}
                             >
-                                Back
+                                Volver
                             </Button>
                             <Button
                                 onClick={handleSubmit}

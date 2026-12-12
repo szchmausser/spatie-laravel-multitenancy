@@ -135,8 +135,8 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
     }
 
     function clearFilters() {
-        setSeverity('');
-        setReadFilter('');
+        setSeverity('all');
+        setReadFilter('all');
         setFrom('');
         setTo('');
 

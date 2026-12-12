@@ -11,7 +11,10 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { statusVariant } from '@/lib/subscription-utils';
+import {
+    statusVariant,
+    SUBSCRIPTION_STATUS_LABELS,
+} from '@/lib/subscription-utils';
 import { formatDate } from '@/lib/utils';
 import { create, show, edit } from '@/routes/landlord/tenants';
 import type { BreadcrumbItem, Subscription } from '@/types';
@@ -20,13 +23,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
     { title: 'Inquilinos', href: '/admin/tenants' },
 ];
-
-const STATUS_LABELS: Record<string, string> = {
-    active: 'activo',
-    expired: 'expirado',
-    cancelled: 'cancelado',
-    trialing: 'en prueba',
-};
 
 type TenantRow = {
     id: number;
@@ -109,7 +105,7 @@ export default function TenantIndex({
                                             variant={variant}
                                             data-testid={`tenant-sub-status-${tenant.id}`}
                                         >
-                                            {STATUS_LABELS[status] ?? status}
+                                            {SUBSCRIPTION_STATUS_LABELS[status] ?? status}
                                         </Badge>
                                     ) : (
                                         <Badge variant="outline">

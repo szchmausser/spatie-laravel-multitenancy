@@ -21,3 +21,14 @@ export function statusVariant(
             return 'outline';
     }
 }
+
+/**
+ * Display labels for subscription statuses (Spanish landlord UI).
+ * Keys are the unchanged status values; only the rendered text differs.
+ */
+export const SUBSCRIPTION_STATUS_LABELS: Record<string, string> = {
+    active: 'activo',
+    expired: 'expirado',
+    cancelled: 'cancelado',
+    trialing: 'en prueba',
+};
