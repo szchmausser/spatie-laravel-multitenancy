@@ -139,8 +139,10 @@ test('landlord can change a tenant plan from the admin panel', function () {
         ->assertSee('Basic')
         ->select('@plan-select', (string) $premium->id)
         ->click('@assign-plan-btn')
+        ->assertSee('¿Asignar plan?')
+        ->click('@confirm-assign-plan-btn')
         ->waitForText('Premium')
-        ->assertSee('Premium')
+        ->assertSeeIn('@current-plan-name', 'Premium')
         ->assertNoJavaScriptErrors();
 
     $tenant->refresh();

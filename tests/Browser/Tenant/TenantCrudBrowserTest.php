@@ -33,7 +33,7 @@ test('index page shows tenant list', function () {
 
     $this->actingAs($this->admin)
         ->visit(route('landlord.tenants.index'))
-        ->assertSee('Tenants')
+        ->assertSee('Inquilinos')
         ->assertSee($tenant->name)
         ->assertNoJavaScriptErrors();
 });
@@ -41,10 +41,10 @@ test('index page shows tenant list', function () {
 test('create page loads with form fields', function () {
     $this->actingAs($this->admin)
         ->visit(route('landlord.tenants.create'))
-        ->assertSee('Create Tenant')
-        ->assertSee('Name')
-        ->assertSee('Domain')
-        ->assertSee('Database')
+        ->assertSee('Crear inquilino')
+        ->assertSee('Nombre')
+        ->assertSee('Dominio')
+        ->assertSee('Base de datos')
         ->assertNoJavaScriptErrors();
 });
 
