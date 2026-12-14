@@ -48,6 +48,7 @@ export function SharedFlashToastListener(): null {
     useEffect(() => {
         if (!sharedToasts?.length) {
             lastSharedToastsRef.current = null;
+
             return;
         }
 

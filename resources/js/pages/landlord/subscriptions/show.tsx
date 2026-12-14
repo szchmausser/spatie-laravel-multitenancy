@@ -18,12 +18,12 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { featureDisplayLabel } from '@/lib/features';
 import {
     statusVariant,
     SUBSCRIPTION_STATUS_LABELS,
 } from '@/lib/subscription-utils';
 import { formatPrice, formatDateTime, formatDate } from '@/lib/utils';
-import { featureDisplayLabel } from '@/lib/features';
 import { index as subscriptionsIndex } from '@/routes/landlord/subscriptions';
 import { show as tenantShow } from '@/routes/landlord/tenants';
 import type { BreadcrumbItem, Subscription } from '@/types';

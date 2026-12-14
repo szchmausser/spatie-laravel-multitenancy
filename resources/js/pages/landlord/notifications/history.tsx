@@ -1,7 +1,7 @@
 import { router, Link } from '@inertiajs/react';
 import { Bell } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Pagination } from '@/components/landlord/pagination';
+import { Button } from '@/components/ui/button';
 import {
     TABLE_CLASS,
     TABLE_HEADER_CELL_CLASS,

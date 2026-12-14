@@ -8,6 +8,10 @@ import {
     ShoppingBag,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
+import {
+    ATTENTION_AMBER_BADGE_CLASS,
+    formatAttentionCount,
+} from '@/components/landlord/attention-badges';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -22,14 +26,10 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useAlertPolling } from '@/hooks/use-alert-polling';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useNotificationPolling } from '@/hooks/use-notification-polling';
-import { useAlertPolling } from '@/hooks/use-alert-polling';
 import { usePaymentNotificationPolling } from '@/hooks/use-payment-notification-polling';
-import {
-    ATTENTION_AMBER_BADGE_CLASS,
-    formatAttentionCount,
-} from '@/components/landlord/attention-badges';
 import { ADMIN_NAV_GROUPS } from '@/lib/admin-nav';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';

@@ -21,8 +21,8 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { formatPrice } from '@/lib/utils';
 import { featureDisplayLabel } from '@/lib/features';
+import { formatPrice } from '@/lib/utils';
 import { create, edit, update } from '@/routes/landlord/plans';
 import type { BreadcrumbItem, Plan } from '@/types';
 

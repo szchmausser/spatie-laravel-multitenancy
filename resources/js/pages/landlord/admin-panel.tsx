@@ -1,6 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { AlertTriangle, Banknote } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import {
     AlertsAttentionBadges,
     PaymentsAttentionBadge,
@@ -13,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import { useAlertPolling } from '@/hooks/use-alert-polling';
 import { usePaymentNotificationPolling } from '@/hooks/use-payment-notification-polling';
-import { ADMIN_NAV_GROUPS, type AdminNavItem } from '@/lib/admin-nav';
+import { ADMIN_NAV_GROUPS } from '@/lib/admin-nav';
 import type { Auth, BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Panel', href: '/admin' }];

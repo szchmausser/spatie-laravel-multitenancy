@@ -193,6 +193,7 @@ function EditDialog({
 
         if (isRegex && stringValue !== config.value && !confirming) {
             setConfirming(true);
+
             return;
         }
 
@@ -235,6 +236,7 @@ function EditDialog({
                 if (!nextOpen) {
                     setConfirming(false);
                 }
+
                 onOpenChange(nextOpen);
             }}
         >

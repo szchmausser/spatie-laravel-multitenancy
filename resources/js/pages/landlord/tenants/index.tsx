@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { useState } from 'react';
 import {
     Plus,
     Pencil,
@@ -11,6 +10,7 @@ import {
     Calendar,
     Search,
 } from 'lucide-react';
+import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -52,6 +52,7 @@ export default function TenantIndex({ tenants }: { tenants: TenantRow[] }) {
             tenant.subscription ? '' : 'sin suscripción',
         ].some((value) => value.toLowerCase().includes(term)),
     );
+
     return (
         <div className="p-6">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">

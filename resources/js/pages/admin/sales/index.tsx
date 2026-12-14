@@ -2,7 +2,6 @@ import { Head, router } from '@inertiajs/react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { TABLE_HEADER_ROW_CLASS } from '@/lib/table-styles';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -14,8 +13,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { KpiCard } from '@/components/ui/kpi-card';
 import { Label } from '@/components/ui/label';
-import { formatPrice, formatDateTime } from '@/lib/utils';
 import { ORDER_STATUS_LABELS } from '@/lib/subscription-utils';
+import { TABLE_HEADER_ROW_CLASS } from '@/lib/table-styles';
+import { formatPrice, formatDateTime } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [

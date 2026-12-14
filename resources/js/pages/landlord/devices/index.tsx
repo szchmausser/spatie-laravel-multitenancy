@@ -2,11 +2,6 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Check, Copy, Eye, Plus, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import {
-    TABLE_CLASS,
-    TABLE_HEADER_CELL_CLASS,
-    TABLE_HEADER_ROW_CLASS,
-} from '@/lib/table-styles';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -18,6 +13,11 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+    TABLE_CLASS,
+    TABLE_HEADER_CELL_CLASS,
+    TABLE_HEADER_ROW_CLASS,
+} from '@/lib/table-styles';
 import type { Device } from '@/types/models';
 import type { BreadcrumbItem } from '@/types/navigation';
 

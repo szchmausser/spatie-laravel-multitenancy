@@ -33,12 +33,12 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { featureDisplayLabel } from '@/lib/features';
 import {
     SUBSCRIPTION_STATUS_LABELS,
     ORDER_STATUS_LABELS,
 } from '@/lib/subscription-utils';
 import { formatPrice, formatDateTime } from '@/lib/utils';
-import { featureDisplayLabel } from '@/lib/features';
 import { assign } from '@/routes/landlord/subscriptions';
 import { destroy, edit, index } from '@/routes/landlord/tenants';
 import type { BreadcrumbItem, Plan, Subscription } from '@/types';

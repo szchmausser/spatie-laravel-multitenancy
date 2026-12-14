@@ -2,7 +2,6 @@ import { Head, Link, router } from '@inertiajs/react';
 import { PenLine, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { TABLE_CLASS } from '@/lib/table-styles';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -14,6 +13,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { TABLE_CLASS } from '@/lib/table-styles';
 import type { DeviceInviteCode } from '@/types/models';
 import type { BreadcrumbItem } from '@/types/navigation';
 

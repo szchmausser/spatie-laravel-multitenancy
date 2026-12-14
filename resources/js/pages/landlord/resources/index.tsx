@@ -12,11 +12,6 @@ import {
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
-import {
-    TABLE_HEADER_CELL_CLASS,
-    TABLE_HEADER_ROW_CLASS,
-} from '@/lib/table-styles';
-import { FOCUS_RING_CLASS } from '@/lib/focus-styles';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -35,6 +30,11 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { FOCUS_RING_CLASS } from '@/lib/focus-styles';
+import {
+    TABLE_HEADER_CELL_CLASS,
+    TABLE_HEADER_ROW_CLASS,
+} from '@/lib/table-styles';
 import { formatPrice } from '@/lib/utils';
 import { create, destroy, edit } from '@/routes/landlord/resources';
 import type { BreadcrumbItem, Resource } from '@/types';

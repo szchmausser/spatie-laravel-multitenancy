@@ -25,13 +25,6 @@ export function usePaymentNotificationPolling(
     // Fetch + poll. Dependencies include the initial prop value so that
     // whenever Inertia hands us fresh shared props (e.g. after a page
     // visit) we re-fetch immediately and restart the cadence.
-    // Polling disabled: still adopt fresh shared-prop counts on navigation.
-    useEffect(() => {
-        if (!intervalMs) {
-            setCount(initialCount);
-        }
-    }, [initialCount, intervalMs]);
-
     useEffect(() => {
         if (!intervalMs) {
             return;
@@ -52,6 +45,11 @@ export function usePaymentNotificationPolling(
 
         return () => clearInterval(interval);
     }, [initialCount, intervalMs]);
+
+    // Polling disabled: derive from fresh shared props on navigation.
+    if (!intervalMs) {
+        return initialCount;
+    }
 
     return count;
 }
