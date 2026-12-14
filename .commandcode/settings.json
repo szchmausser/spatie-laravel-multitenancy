@@ -9,7 +9,8 @@
       "mcp__laravel-boost__read-log-entries",
       "mcp__engram__mem_session_summary",
       "mcp__engram__mem_judge_many",
-      "mcp__engram__mem_judge"
+      "mcp__engram__mem_judge",
+      "mcp__engram__mem_get_observation"
     ],
     "deny": [],
     "defaultMode": "default"
