@@ -56,6 +56,25 @@ test('pagination navigates between pages with labelled controls', function () {
         ->assertSeeIn('[aria-current="page"]', '2');
 });
 
+test('bulk selection is cleared across pagination and does not resurface', function () {
+    PaymentNotification::factory()->count(25)->failed()->create();
+
+    $page = $this->actingAs($this->admin)
+        ->visit(route('landlord.payment-notifications.index'))
+        ->waitForText('Página 1 de 2 (25 registros)')
+        ->click('[data-testid="select-all-failed"]')
+        ->waitForText('20 seleccionada(s)')
+        ->assertSee('20 seleccionada(s)')
+        ->click('[aria-label="Página siguiente"]')
+        ->waitForText('Página 2 de 2 (25 registros)')
+        ->assertDontSee('seleccionada(s)');
+
+    $page->click('[aria-label="Página anterior"]')
+        ->waitForText('Página 1 de 2 (25 registros)')
+        ->assertDontSee('seleccionada(s)')
+        ->assertNoJavaScriptErrors();
+});
+
 test('toggle expand shows raw text and parsed data', function () {
     $notification = PaymentNotification::factory()->create([
         'bank_code' => 'BNC',

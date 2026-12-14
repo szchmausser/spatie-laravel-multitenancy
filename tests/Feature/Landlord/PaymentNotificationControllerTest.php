@@ -4,6 +4,7 @@ use App\Jobs\IngestPaymentNotification;
 use App\Models\Landlord;
 use App\Models\PaymentNotification;
 use App\Models\User;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
 
@@ -283,4 +284,35 @@ test('bulk reprocess rejects more than 100 ids', function () {
             'ids' => array_fill(0, 101, $failed->id),
         ])
         ->assertSessionHasErrors('ids');
+});
+
+test('bulk reprocess accounts for per-item dispatch errors', function () {
+    $this->actingAs($this->admin);
+
+    $queued = PaymentNotification::factory()->failed()->create();
+    $failing = PaymentNotification::factory()->failed()->create();
+    $skipped = PaymentNotification::factory()->create(['parse_status' => 'parsed']);
+
+    $dispatchedIds = [];
+
+    $this->mock(Dispatcher::class, function ($mock) use (&$dispatchedIds, $failing) {
+        $mock->shouldReceive('dispatch')
+            ->andReturnUsing(function ($job) use (&$dispatchedIds, $failing) {
+                if ($job->notification->id === $failing->id) {
+                    throw new RuntimeException('Queue unavailable');
+                }
+
+                $dispatchedIds[] = $job->notification->id;
+
+                return $job;
+            });
+    });
+
+    $this->post(route('landlord.payment-notifications.reprocess-bulk'), [
+        'ids' => [$queued->id, $failing->id, $skipped->id],
+    ])
+        ->assertRedirect()
+        ->assertSessionHas('warning', '1 encoladas para reprocesar; 1 omitidas (no fallidas); 1 con error al encolar.');
+
+    expect($dispatchedIds)->toBe([$queued->id]);
 });
