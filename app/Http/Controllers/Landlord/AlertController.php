@@ -103,6 +103,32 @@ class AlertController extends Controller
     }
 
     /**
+     * Mark multiple system alerts as read in one request.
+     *
+     * Only still-unread alerts owned by the authenticated landlord
+     * are updated; ids outside that scope are ignored. Returns the
+     * alerts page directly with fresh shared props (like read()).
+     */
+    public function readBulk(Request $request): InertiaResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['string'],
+        ]);
+
+        $updated = $request->user()
+            ->notifications()
+            ->whereRaw("data::json->>'category' = ?", ['system'])
+            ->whereIn('id', $validated['ids'])
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        session()->flash('success', "{$updated} alertas marcadas como leídas.");
+
+        return $this->index($request);
+    }
+
+    /**
      * Mark a system alert as read.
      *
      * Uses the user's notifications() relationship to scope the query,

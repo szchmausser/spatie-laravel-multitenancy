@@ -384,3 +384,50 @@ test('read action returns 404 for non-existent notification', function () {
 
     $response->assertNotFound();
 });
+
+test('bulk read marks unread system alerts as read and leaves already read untouched', function () {
+    $this->withoutMiddleware(ValidateCsrfToken::class);
+    $this->actingAs($this->admin);
+
+    $makeAlert = function (?string $readAt = null) {
+        return $this->admin->notifications()->create([
+            'id' => Str::uuid(),
+            'type' => 'App\Notifications\SystemAlert',
+            'notifiable_type' => Landlord::class,
+            'notifiable_id' => $this->admin->id,
+            'data' => [
+                'category' => 'system',
+                'type' => 'test_alert',
+                'message' => 'Bulk read test',
+                'severity' => 'warning',
+            ],
+            'read_at' => $readAt,
+        ]);
+    };
+
+    $unread1 = $makeAlert();
+    $unread2 = $makeAlert();
+    $alreadyRead = $makeAlert(now()->subHour());
+    $alreadyReadAt = $alreadyRead->read_at;
+
+    $response = $this->post(route('landlord.alerts.read-bulk'), [
+        'ids' => [(string) $unread1->id, (string) $unread2->id, (string) $alreadyRead->id],
+    ]);
+
+    $response->assertOk();
+    $response->assertSessionHas('success');
+
+    expect($this->admin->notifications()->find($unread1->id)?->read_at)->not->toBeNull()
+        ->and($this->admin->notifications()->find($unread2->id)?->read_at)->not->toBeNull()
+        ->and($this->admin->notifications()->find($alreadyRead->id)?->read_at->toISOString())
+        ->toBe($alreadyReadAt->toISOString());
+});
+
+test('bulk read validates ids', function () {
+    $this->withoutMiddleware(ValidateCsrfToken::class);
+    $this->actingAs($this->admin);
+
+    $this->from(route('landlord.alerts.index'))
+        ->post(route('landlord.alerts.read-bulk'), ['ids' => []])
+        ->assertSessionHasErrors('ids');
+});

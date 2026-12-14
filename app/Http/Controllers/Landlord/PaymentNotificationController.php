@@ -107,4 +107,32 @@ class PaymentNotificationController extends Controller
 
         return redirect()->back()->with('success', 'Notificación encolada para reprocesar.');
     }
+
+    public function reprocessBulk(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
+            'ids.*' => ['integer', 'exists:payment_notifications,id'],
+        ]);
+
+        $queued = 0;
+        $skipped = 0;
+
+        foreach (PaymentNotification::whereIn('id', $validated['ids'])->get() as $notification) {
+            if ($notification->parse_status !== 'failed') {
+                $skipped++;
+
+                continue;
+            }
+
+            IngestPaymentNotification::dispatch($notification);
+            $queued++;
+        }
+
+        if ($skipped > 0) {
+            return redirect()->back()->with('warning', "{$queued} encoladas para reprocesar; {$skipped} omitidas (no fallidas).");
+        }
+
+        return redirect()->back()->with('success', "{$queued} notificaciones encoladas para reprocesar.");
+    }
 }

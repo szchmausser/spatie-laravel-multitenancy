@@ -215,3 +215,41 @@ test('index has pagination links when more than 20 records', function () {
             ->has('notifications.links')
         );
 });
+
+test('bulk reprocess dispatches failed notifications and skips non-failed ones', function () {
+    $this->actingAs($this->admin);
+
+    Bus::fake();
+
+    $failed1 = PaymentNotification::factory()->failed()->create();
+    $failed2 = PaymentNotification::factory()->failed()->create();
+    $parsed = PaymentNotification::factory()->create(['parse_status' => 'parsed']);
+
+    $response = $this->post(route('landlord.payment-notifications.reprocess-bulk'), [
+        'ids' => [$failed1->id, $failed2->id, $parsed->id],
+    ]);
+
+    $response->assertRedirect();
+    $response->assertSessionHas('warning');
+    Bus::assertDispatchedTimes(IngestPaymentNotification::class, 2);
+});
+
+test('bulk reprocess validates ids', function () {
+    $this->actingAs($this->admin);
+
+    $this->from(route('landlord.payment-notifications.index'))
+        ->post(route('landlord.payment-notifications.reprocess-bulk'), ['ids' => []])
+        ->assertSessionHasErrors('ids');
+
+    $this->from(route('landlord.payment-notifications.index'))
+        ->post(route('landlord.payment-notifications.reprocess-bulk'), ['ids' => [99999]])
+        ->assertSessionHasErrors('ids.0');
+});
+
+test('non-admin user gets 403 on bulk reprocess', function () {
+    $user = User::factory()->make();
+    $this->actingAs($user);
+
+    $this->post(route('landlord.payment-notifications.reprocess-bulk'), ['ids' => [1]])
+        ->assertForbidden();
+});

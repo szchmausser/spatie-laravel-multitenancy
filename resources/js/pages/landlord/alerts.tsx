@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Bell, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     StatusBadge,
     type StatusTone,
@@ -112,6 +113,40 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
     const [severity, setSeverity] = useState(filters.severity ?? '');
     const [readFilter, setReadFilter] = useState(filters.read ?? '');
     const [from, setFrom] = useState(filters.from ?? '');
+    const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+    const unreadIdsOnPage = alerts.data
+        .filter((alert) => alert.read_at === null)
+        .map((alert) => alert.id);
+    const allUnreadSelected =
+        unreadIdsOnPage.length > 0 &&
+        unreadIdsOnPage.every((id) => selectedIds.has(id));
+
+    function toggleSelected(id: string, checked: boolean) {
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            if (checked) {
+                next.add(id);
+            } else {
+                next.delete(id);
+            }
+            return next;
+        });
+    }
+
+    function toggleSelectAllUnread(checked: boolean) {
+        setSelectedIds(checked ? new Set(unreadIdsOnPage) : new Set<string>());
+    }
+
+    function handleBulkMarkRead() {
+        router.post(
+            '/admin/alerts/read-bulk',
+            { ids: [...selectedIds] },
+            {
+                preserveScroll: true,
+                onSuccess: () => setSelectedIds(new Set()),
+            },
+        );
+    }
     const [to, setTo] = useState(filters.to ?? '');
 
     function applyFilters() {
@@ -329,6 +364,32 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                             </div>
                         ) : (
                             <div className="divide-y" data-testid="alerts-list">
+                                <div className="mb-3 flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                        <Checkbox
+                                            aria-label="Seleccionar no leídas visibles"
+                                            checked={allUnreadSelected}
+                                            onCheckedChange={(checked) =>
+                                                toggleSelectAllUnread(
+                                                    checked === true,
+                                                )
+                                            }
+                                            data-testid="select-all-unread"
+                                        />
+                                        <span className="text-sm text-muted-foreground">
+                                            Seleccionar no leídas
+                                        </span>
+                                    </div>
+                                    {selectedIds.size > 0 && (
+                                        <Button
+                                            size="sm"
+                                            onClick={handleBulkMarkRead}
+                                            data-testid="bulk-mark-read-btn"
+                                        >
+                                            Marcar leídas ({selectedIds.size})
+                                        </Button>
+                                    )}
+                                </div>
                                 {alerts.data.map((alert) => {
                                     const severityConfig = getSeverityConfig(
                                         alert.data.severity,
@@ -344,6 +405,24 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                                         >
                                             <div className="min-w-0 flex-1 space-y-2">
                                                 <div className="flex flex-wrap items-center gap-2">
+                                                    {alert.read_at === null && (
+                                                        <Checkbox
+                                                            aria-label={`Marcar para leer: ${title}`}
+                                                            checked={selectedIds.has(
+                                                                alert.id,
+                                                            )}
+                                                            onCheckedChange={(
+                                                                checked,
+                                                            ) =>
+                                                                toggleSelected(
+                                                                    alert.id,
+                                                                    checked ===
+                                                                        true,
+                                                                )
+                                                            }
+                                                            data-testid={`alert-select-${alert.id}`}
+                                                        />
+                                                    )}
                                                     <StatusBadge
                                                         tone={
                                                             severityConfig.tone

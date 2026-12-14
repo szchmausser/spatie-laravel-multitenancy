@@ -116,11 +116,13 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])->prefix('admin
     // System alerts dashboard — filterable, paginated system notification viewer
     Route::get('alerts', [AlertController::class, 'index'])->name('alerts.index');
     Route::get('alerts/count', [AlertController::class, 'count'])->name('alerts.count');
+    Route::post('alerts/read-bulk', [AlertController::class, 'readBulk'])->name('alerts.read-bulk');
     Route::post('alerts/{notification}/read', [AlertController::class, 'read'])->name('alerts.read');
 
     // Payment notifications — monitor and reprocess failed notifications
     Route::get('payment-notifications', [PaymentNotificationController::class, 'index'])->name('payment-notifications.index');
     Route::get('payment-notifications/count', [PaymentNotificationController::class, 'count'])->name('payment-notifications.count');
+    Route::post('payment-notifications/reprocess-bulk', [PaymentNotificationController::class, 'reprocessBulk'])->name('payment-notifications.reprocess-bulk');
     Route::post('payment-notifications/{notification}/reprocess', [PaymentNotificationController::class, 'reprocess'])->name('payment-notifications.reprocess');
 
     // Reconciliation dashboard — KPIs, tabs, and management endpoints
