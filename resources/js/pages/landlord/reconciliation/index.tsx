@@ -12,6 +12,12 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard de Conciliación', href: '/admin/reconciliation' },
 ];
 
+const KPI_ICON_CHIP_CLASS =
+    'flex h-7 w-7 items-center justify-center rounded-md bg-muted text-foreground';
+
+const KPI_CARD_LINK_CLASS =
+    'block rounded-lg border border-transparent transition-colors hover:border-primary/30 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none';
+
 export default function ReconciliationDashboard({
     matchRate,
     autoverifiedToday,
@@ -37,13 +43,13 @@ export default function ReconciliationDashboard({
                     {/* Tasa de conciliación */}
                     <Link
                         href="/admin/reconciliation/stats"
-                        className="block rounded-lg border border-transparent transition-colors hover:border-primary/30 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                        className={KPI_CARD_LINK_CLASS}
                         aria-label="Ver estadísticas de conciliación"
                     >
                         <Card data-testid="kpi-match-rate">
                             <CardHeader className="pb-2">
                                 <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                                    <span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-foreground">
+                                    <span className={KPI_ICON_CHIP_CLASS}>
                                         <Activity className="h-4 w-4" />
                                     </span>
                                     Tasa de conciliación
@@ -120,13 +126,13 @@ export default function ReconciliationDashboard({
                     {/* Autoverificados hoy */}
                     <Link
                         href="/admin/reconciliation/matched"
-                        className="block rounded-lg border border-transparent transition-colors hover:border-primary/30 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                        className={KPI_CARD_LINK_CLASS}
                         aria-label="Ver pagos matcheados"
                     >
                         <Card data-testid="kpi-autoverified">
                             <CardHeader className="pb-2">
                                 <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                                    <span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-foreground">
+                                    <span className={KPI_ICON_CHIP_CLASS}>
                                         <ShieldCheck className="h-4 w-4" />
                                     </span>
                                     Autoverificados hoy
@@ -143,13 +149,13 @@ export default function ReconciliationDashboard({
                     {/* Alertas activas */}
                     <Link
                         href="/admin/alerts"
-                        className="block rounded-lg border border-transparent transition-colors hover:border-primary/30 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                        className={KPI_CARD_LINK_CLASS}
                         aria-label="Ver alertas activas"
                     >
                         <Card data-testid="kpi-alerts">
                             <CardHeader className="pb-2">
                                 <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                                    <span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-foreground">
+                                    <span className={KPI_ICON_CHIP_CLASS}>
                                         <AlertTriangle className="h-4 w-4" />
                                     </span>
                                     Alertas activas
@@ -171,13 +177,13 @@ export default function ReconciliationDashboard({
                     {/* Notificaciones fallidas */}
                     <Link
                         href="/admin/payment-notifications?parse_status=failed"
-                        className="block rounded-lg border border-transparent transition-colors hover:border-primary/30 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                        className={KPI_CARD_LINK_CLASS}
                         aria-label="Ver notificaciones fallidas"
                     >
                         <Card data-testid="kpi-failed">
                             <CardHeader className="pb-2">
                                 <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                                    <span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-foreground">
+                                    <span className={KPI_ICON_CHIP_CLASS}>
                                         <Ban className="h-4 w-4" />
                                     </span>
                                     Notificaciones fallidas
