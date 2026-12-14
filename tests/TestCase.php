@@ -4,6 +4,7 @@ namespace Tests;
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Connection;
+use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Foundation\Testing\Attributes\Seed;
 use Illuminate\Foundation\Testing\Attributes\Seeder;
 use Illuminate\Foundation\Testing\DatabaseTransactionsManager;
@@ -22,6 +23,12 @@ abstract class TestCase extends BaseTestCase
     protected array $connectionsToTransact = [null, 'landlord'];
 
     /**
+     * Original default connection name captured before tests swap the
+     * default connection (e.g. to run tenant migrations).
+     */
+    protected ?string $baseConnectionName = null;
+
+    /**
      * Setup the test environment.
      *
      * Calls refreshDatabase() to handle both default and landlord connections
@@ -30,6 +37,35 @@ abstract class TestCase extends BaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->baseConnectionName = config('database.default');
+
+        // Tests point the tenant connection at the same physical test DB.
+        // Share the default connection's PDO and transaction level so tenant
+        // DDL/DML runs inside the same transaction and is rolled back between
+        // tests, and both connections see each other's uncommitted changes.
+        $this->app['events']->listen(
+            ConnectionEstablished::class,
+            function (ConnectionEstablished $event): void {
+                $connection = $event->connection;
+
+                if ($connection->getName() !== 'tenant') {
+                    return;
+                }
+
+                $defaultConnection = $this->app
+                    ->make('db')
+                    ->connection($this->baseConnectionName);
+
+                if (
+                    $defaultConnection->transactionLevel() > 0
+                    && $this->sharesPhysicalDatabase($defaultConnection, $connection)
+                ) {
+                    $this->copyPdo($connection, $defaultConnection);
+                    $this->copyTransactionLevel($connection, $defaultConnection);
+                }
+            },
+        );
 
         $this->refreshDatabase();
     }
@@ -116,7 +152,10 @@ abstract class TestCase extends BaseTestCase
         }
 
         $this->beforeApplicationDestroyed(function () use ($database) {
-            foreach ($this->connectionsToTransact as $name) {
+            // Roll back shared/derived connections before the default one, so
+            // a connection sharing the default PDO still sees the active
+            // transaction when checking whether the transaction vanished.
+            foreach (array_reverse($this->connectionsToTransact) as $name) {
                 $connection = $database->connection($name);
                 $dispatcher = $connection->getEventDispatcher();
 
@@ -166,6 +205,23 @@ abstract class TestCase extends BaseTestCase
         $pdoProperty = $reflection->getProperty('pdo');
         $pdoProperty->setAccessible(true);
         $pdoProperty->setValue($target, $source->getPdo());
+    }
+
+    /**
+     * Align the target connection's transaction counter with the source
+     * connection so nested transactions become savepoints on the shared PDO.
+     */
+    protected function copyTransactionLevel(Connection $target, Connection $source): void
+    {
+        $reflection = new ReflectionClass($target);
+
+        if (! $reflection->hasProperty('transactions')) {
+            return;
+        }
+
+        $transactionsProperty = $reflection->getProperty('transactions');
+        $transactionsProperty->setAccessible(true);
+        $transactionsProperty->setValue($target, $source->transactionLevel());
     }
 
     /**

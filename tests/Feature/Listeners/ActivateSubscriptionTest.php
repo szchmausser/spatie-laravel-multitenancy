@@ -223,6 +223,8 @@ test('payment verified for resource order grants entitlement to all tenant users
 });
 
 test('PaymentVerified event dispatch triggers entitlement grant via event wiring', function () {
+    Notification::fake();
+
     // Point tenant connection to landlord DB so makeCurrent() works in tests
     $testDatabase = config('database.connections.landlord.database');
     config(['database.connections.tenant.database' => $testDatabase]);
@@ -230,6 +232,23 @@ test('PaymentVerified event dispatch triggers entitlement grant via event wiring
 
     $tenant = Tenant::factory()->createQuietly();
     $tenant->updateQuietly(['database' => $testDatabase]);
+
+    // Create minimal permission schema on the tenant connection so the
+    // notification recipient lookup does not hit missing role tables.
+    Schema::connection('tenant')->create('roles', function ($table) {
+        $table->id();
+        $table->string('name');
+        $table->string('guard_name');
+        $table->timestamps();
+        $table->unique(['name', 'guard_name']);
+    });
+    Schema::connection('tenant')->create('model_has_roles', function ($table) {
+        $table->unsignedBigInteger('role_id');
+        $table->string('model_type');
+        $table->unsignedBigInteger('model_id');
+        $table->primary(['role_id', 'model_type', 'model_id']);
+        $table->foreign('role_id')->references('id')->on('roles')->cascadeOnDelete();
+    });
 
     $resource = App\Models\Resource::factory()->createQuietly();
 
