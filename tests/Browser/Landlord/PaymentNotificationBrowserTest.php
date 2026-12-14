@@ -43,6 +43,19 @@ test('index page shows notifications in list', function () {
         ->assertSee('3 registradas');
 });
 
+test('pagination navigates between pages with labelled controls', function () {
+    PaymentNotification::factory()->count(25)->create();
+
+    $this->actingAs($this->admin)
+        ->visit(route('landlord.payment-notifications.index'))
+        ->waitForText('Página 1 de 2 (25 registros)')
+        ->assertSee('Página 1 de 2 (25 registros)')
+        ->click('[aria-label="Página siguiente"]')
+        ->waitForText('Página 2 de 2 (25 registros)')
+        ->assertSee('Página 2 de 2 (25 registros)')
+        ->assertSeeIn('[aria-current="page"]', '2');
+});
+
 test('toggle expand shows raw text and parsed data', function () {
     $notification = PaymentNotification::factory()->create([
         'bank_code' => 'BNC',

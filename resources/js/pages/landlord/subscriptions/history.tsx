@@ -15,11 +15,12 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import { Pagination } from '@/components/landlord/pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Pagination } from '@/components/landlord/pagination';
-import { formatDateTime, formatDate, formatPrice } from '@/lib/utils';
 import { featureDisplayLabel } from '@/lib/features';
+import { SUBSCRIPTION_EVENT_LABELS } from '@/lib/subscription-utils';
+import { formatDateTime, formatDate, formatPrice } from '@/lib/utils';
 import { show as tenantShow } from '@/routes/landlord/tenants';
 import type { BreadcrumbItem } from '@/types';
 
@@ -78,19 +79,6 @@ function eventTypeBadgeVariant(
             return 'destructive';
         default:
             return 'outline';
-    }
-}
-
-function eventTypeLabel(eventType: string): string {
-    switch (eventType) {
-        case 'subscription_created':
-            return 'Creada';
-        case 'plan_changed':
-            return 'Cambio de plan';
-        case 'subscription_expired':
-            return 'Expirada';
-        default:
-            return eventType;
     }
 }
 
@@ -342,9 +330,9 @@ export default function SubscriptionHistory({
                                                 )}
                                                 data-testid={`history-event-type-${entry.id}`}
                                             >
-                                                {eventTypeLabel(
-                                                    entry.event_type,
-                                                )}
+                                                {SUBSCRIPTION_EVENT_LABELS[
+                                                    entry.event_type
+                                                ] ?? entry.event_type}
                                             </Badge>
                                             <span className="flex items-center gap-1 text-sm text-muted-foreground">
                                                 <Calendar className="h-3 w-3" />

@@ -1,15 +1,13 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Bell, Check, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-    StatusBadge,
-    type StatusTone,
-} from '@/components/landlord/status-badge';
+import { Head, router, usePage } from '@inertiajs/react';
+import { Bell, Check } from 'lucide-react';
+import { useState } from 'react';
 import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
+import { ServerPagination } from '@/components/landlord/pagination';
+import { StatusBadge } from '@/components/landlord/status-badge';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -19,7 +17,11 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useAlertPolling } from '@/hooks/use-alert-polling';
-import { cn, formatDateTime } from '@/lib/utils';
+import {
+    ALERT_SEVERITY_CONFIG,
+    resolveStatusConfig,
+} from '@/lib/status-labels';
+import { formatDateTime } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
 import type { Auth } from '@/types/auth';
 
@@ -65,12 +67,6 @@ interface AlertPageProps {
     };
 }
 
-const SEVERITY_CONFIG: Record<string, { label: string; tone: StatusTone }> = {
-    critical: { label: 'Crítica', tone: 'error' },
-    warning: { label: 'Advertencia', tone: 'attention' },
-    info: { label: 'Información', tone: 'neutral' },
-};
-
 function timeAgo(dateStr: string): string {
     const now = new Date();
     const date = new Date(dateStr);
@@ -114,21 +110,32 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
     const [readFilter, setReadFilter] = useState(filters.read ?? '');
     const [from, setFrom] = useState(filters.from ?? '');
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+    const [bulkProcessing, setBulkProcessing] = useState(false);
     const unreadIdsOnPage = alerts.data
         .filter((alert) => alert.read_at === null)
         .map((alert) => alert.id);
+    // Selections only count while still visible (filter/pagination changes).
+    const visibleSelectedIds = new Set(
+        [...selectedIds].filter((id) => unreadIdsOnPage.includes(id)),
+    );
     const allUnreadSelected =
         unreadIdsOnPage.length > 0 &&
         unreadIdsOnPage.every((id) => selectedIds.has(id));
 
     function toggleSelected(id: string, checked: boolean) {
         setSelectedIds((prev) => {
-            const next = new Set(prev);
+            const next = new Set(
+                [...prev].filter((selectedId) =>
+                    unreadIdsOnPage.includes(selectedId),
+                ),
+            );
+
             if (checked) {
                 next.add(id);
             } else {
                 next.delete(id);
             }
+
             return next;
         });
     }
@@ -137,18 +144,6 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
         setSelectedIds(checked ? new Set(unreadIdsOnPage) : new Set<string>());
     }
 
-    const [bulkProcessing, setBulkProcessing] = useState(false);
-
-    // Drop selections that are no longer visible (filter/pagination changed).
-    useEffect(() => {
-        setSelectedIds((prev) => {
-            const next = new Set(
-                [...prev].filter((id) => unreadIdsOnPage.includes(id)),
-            );
-            return next.size === prev.size ? prev : next;
-        });
-    }, [alerts.data]); // eslint-disable-line react-hooks/exhaustive-deps
-
     function handleBulkMarkRead() {
         if (bulkProcessing) {
             return;
@@ -156,7 +151,7 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
 
         router.post(
             '/admin/alerts/read-bulk',
-            { ids: [...selectedIds] },
+            { ids: [...visibleSelectedIds] },
             {
                 preserveScroll: true,
                 onStart: () => setBulkProcessing(true),
@@ -186,6 +181,8 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
             params.to = to;
         }
 
+        setSelectedIds(new Set());
+
         router.get('/admin/alerts', params, {
             preserveState: true,
             preserveScroll: true,
@@ -197,6 +194,7 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
         setReadFilter('all');
         setFrom('');
         setTo('');
+        setSelectedIds(new Set());
 
         router.get(
             '/admin/alerts',
@@ -212,15 +210,6 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
         router.post(`/admin/alerts/${notificationId}/read`, undefined, {
             preserveScroll: true,
         });
-    }
-
-    function getSeverityConfig(severity: string) {
-        return (
-            SEVERITY_CONFIG[severity] ?? {
-                label: severity,
-                tone: 'muted' as StatusTone,
-            }
-        );
     }
 
     const isEmpty = alerts.data.length === 0;
@@ -279,15 +268,13 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="all">Todas</SelectItem>
-                                <SelectItem value="critical">
-                                    Crítica
-                                </SelectItem>
-                                <SelectItem value="warning">
-                                    Advertencia
-                                </SelectItem>
-                                <SelectItem value="info">
-                                    Información
-                                </SelectItem>
+                                {Object.entries(ALERT_SEVERITY_CONFIG).map(
+                                    ([value, config]) => (
+                                        <SelectItem key={value} value={value}>
+                                            {config.label}
+                                        </SelectItem>
+                                    ),
+                                )}
                             </SelectContent>
                         </Select>
                     </div>
@@ -398,19 +385,21 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                                             Seleccionar no leídas
                                         </span>
                                     </div>
-                                    {selectedIds.size > 0 && (
+                                    {visibleSelectedIds.size > 0 && (
                                         <Button
                                             size="sm"
                                             onClick={handleBulkMarkRead}
                                             disabled={bulkProcessing}
                                             data-testid="bulk-mark-read-btn"
                                         >
-                                            Marcar leídas ({selectedIds.size})
+                                            Marcar leídas (
+                                            {visibleSelectedIds.size})
                                         </Button>
                                     )}
                                 </div>
                                 {alerts.data.map((alert) => {
-                                    const severityConfig = getSeverityConfig(
+                                    const severityConfig = resolveStatusConfig(
+                                        ALERT_SEVERITY_CONFIG,
                                         alert.data.severity,
                                     );
                                     const title =
@@ -427,7 +416,7 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                                                     {alert.read_at === null && (
                                                         <Checkbox
                                                             aria-label={`Marcar para leer: ${title}`}
-                                                            checked={selectedIds.has(
+                                                            checked={visibleSelectedIds.has(
                                                                 alert.id,
                                                             )}
                                                             onCheckedChange={(
@@ -486,55 +475,13 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                 </Card>
 
                 {/* Pagination */}
-                {alerts.last_page > 1 && (
-                    <div className="flex items-center justify-center gap-2">
-                        {alerts.links.map((link) => {
-                            const isDisabled = link.url === null;
-
-                            if (isDisabled) {
-                                return (
-                                    <span
-                                        key={link.label}
-                                        className="flex h-9 w-9 items-center justify-center text-sm text-muted-foreground/40"
-                                    >
-                                        {link.label.includes('Previous') ? (
-                                            <ChevronLeft className="h-4 w-4" />
-                                        ) : link.label.includes('Next') ? (
-                                            <ChevronRight className="h-4 w-4" />
-                                        ) : (
-                                            <span
-                                                dangerouslySetInnerHTML={{
-                                                    __html: link.label,
-                                                }}
-                                            />
-                                        )}
-                                    </span>
-                                );
-                            }
-
-                            return (
-                                <Link
-                                    key={`${link.label}-${link.url}`}
-                                    href={link.url!}
-                                    preserveScroll
-                                    preserveState
-                                    className={cn(
-                                        'flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm transition-colors',
-                                        link.active
-                                            ? 'bg-primary text-primary-foreground'
-                                            : 'text-muted-foreground hover:bg-muted',
-                                    )}
-                                >
-                                    <span
-                                        dangerouslySetInnerHTML={{
-                                            __html: link.label,
-                                        }}
-                                    />
-                                </Link>
-                            );
-                        })}
-                    </div>
-                )}
+                <ServerPagination
+                    currentPage={alerts.current_page}
+                    lastPage={alerts.last_page}
+                    total={alerts.total}
+                    links={alerts.links}
+                    onNavigate={() => setSelectedIds(new Set())}
+                />
             </div>
         </>
     );

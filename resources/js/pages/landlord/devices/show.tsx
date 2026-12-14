@@ -1,10 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
 import { Copy, Check, Pencil } from 'lucide-react';
 import { Fragment, useState } from 'react';
+import { ServerPagination } from '@/components/landlord/pagination';
 import { Badge } from '@/components/ui/badge';
-import { TABLE_CLASS } from '@/lib/table-styles';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { TABLE_CLASS } from '@/lib/table-styles';
 import type { DeviceShowPageProps, DeviceHeartbeat } from '@/types/models';
 
 type Props = DeviceShowPageProps;
@@ -83,18 +84,23 @@ function TokenDisplay({ token }: { token: string }) {
             <code className="rounded border bg-muted px-2 py-0.5 font-mono text-xs break-all">
                 {token}
             </code>
-            <button
+            <Button
                 type="button"
+                variant="outline"
+                size="icon"
                 onClick={handleCopy}
-                className="shrink-0 text-muted-foreground transition-colors hover:text-foreground"
+                aria-label="Copiar token"
                 title="Copiar token"
             >
                 {copied ? (
-                    <Check className="h-4 w-4 text-green-500" />
+                    <Check
+                        className="h-4 w-4 text-green-500"
+                        aria-hidden="true"
+                    />
                 ) : (
-                    <Copy className="h-4 w-4" />
+                    <Copy className="h-4 w-4" aria-hidden="true" />
                 )}
-            </button>
+            </Button>
         </div>
     );
 }
@@ -350,51 +356,13 @@ export default function DeviceShow({ device, heartbeats }: Props) {
                                     </table>
                                 </div>
 
-                                {/* Pagination */}
-                                {heartbeats.last_page > 1 && (
-                                    <div className="flex items-center justify-between border-t px-6 py-3">
-                                        <p className="text-xs text-muted-foreground">
-                                            Página {heartbeats.current_page} de{' '}
-                                            {heartbeats.last_page} (
-                                            {heartbeats.total} registros)
-                                        </p>
-                                        <div className="flex items-center gap-2">
-                                            {heartbeats.links.map((link) => {
-                                                const key = link.url
-                                                    ? `page-${link.url}`
-                                                    : `label-${link.label}`;
-
-                                                if (!link.url) {
-                                                    return (
-                                                        <span
-                                                            key={key}
-                                                            className="px-2 py-1 text-xs text-muted-foreground"
-                                                            dangerouslySetInnerHTML={{
-                                                                __html: link.label,
-                                                            }}
-                                                        />
-                                                    );
-                                                }
-
-                                                return (
-                                                    <Link
-                                                        key={key}
-                                                        href={link.url}
-                                                        preserveScroll
-                                                        className={`rounded border px-2 py-1 text-xs transition-colors ${
-                                                            link.active
-                                                                ? 'border-primary bg-primary text-primary-foreground'
-                                                                : 'hover:bg-muted'
-                                                        }`}
-                                                        dangerouslySetInnerHTML={{
-                                                            __html: link.label,
-                                                        }}
-                                                    />
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                )}
+                                <ServerPagination
+                                    currentPage={heartbeats.current_page}
+                                    lastPage={heartbeats.last_page}
+                                    total={heartbeats.total}
+                                    links={heartbeats.links}
+                                    className="mt-0 px-6 pb-4"
+                                />
                             </>
                         )}
                     </CardContent>

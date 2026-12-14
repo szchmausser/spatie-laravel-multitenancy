@@ -1,6 +1,5 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { Activity, AlertTriangle, Ban, ShieldCheck } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { ReconTabs } from '@/components/landlord/recon-tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
@@ -32,7 +31,7 @@ export default function ReconciliationDashboard({
                     Dashboard de Conciliación
                 </h1>
                 <p className="text-sm text-muted-foreground">
-                    KPIs de conciliación, pagos pendientes, matcheados y
+                    KPIs de conciliación, pagos pendientes, conciliados y
                     estadísticas.
                 </p>
 
@@ -127,7 +126,7 @@ export default function ReconciliationDashboard({
                     <Link
                         href="/admin/reconciliation/matched"
                         className={KPI_CARD_LINK_CLASS}
-                        aria-label="Ver pagos matcheados"
+                        aria-label="Ver pagos conciliados"
                     >
                         <Card data-testid="kpi-autoverified">
                             <CardHeader className="pb-2">

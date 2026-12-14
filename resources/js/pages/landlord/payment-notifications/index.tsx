@@ -1,25 +1,12 @@
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import {
-    Banknote,
-    ChevronDown,
-    ChevronLeft,
-    ChevronRight,
-    ChevronUp,
-    RefreshCw,
-} from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import {
-    TABLE_HEADER_CELL_CLASS,
-    TABLE_HEADER_ROW_CLASS,
-} from '@/lib/table-styles';
-import {
-    StatusBadge,
-    type StatusTone,
-} from '@/components/landlord/status-badge';
+import { Head, router, usePage } from '@inertiajs/react';
+import { Banknote, ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
 import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
-import { FOCUS_RING_CLASS } from '@/lib/focus-styles';
+import { ServerPagination } from '@/components/landlord/pagination';
+import { StatusBadge } from '@/components/landlord/status-badge';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
@@ -29,7 +16,6 @@ import {
     DialogFooter,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -39,6 +25,14 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { usePaymentNotificationPolling } from '@/hooks/use-payment-notification-polling';
+import {
+    PAYMENT_NOTIFICATION_STATUS_CONFIG,
+    resolveStatusConfig,
+} from '@/lib/status-labels';
+import {
+    TABLE_HEADER_CELL_CLASS,
+    TABLE_HEADER_ROW_CLASS,
+} from '@/lib/table-styles';
 import { cn, formatDateTime } from '@/lib/utils';
 import type { Auth, BreadcrumbItem } from '@/types';
 import type { PaymentNotificationPageProps } from '@/types/models';
@@ -47,12 +41,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
     { title: 'Notificaciones Bancarias', href: '/admin/payment-notifications' },
 ];
-
-const STATUS_CONFIG: Record<string, { label: string; tone: StatusTone }> = {
-    pending: { label: 'Pendiente', tone: 'attention' },
-    parsed: { label: 'Parseado', tone: 'neutral' },
-    failed: { label: 'Fallido', tone: 'error' },
-};
 
 export default function PaymentNotificationsIndex({
     notifications,
@@ -80,18 +68,28 @@ export default function PaymentNotificationsIndex({
     const failedIdsOnPage = notifications.data
         .filter((item) => item.parse_status === 'failed')
         .map((item) => item.id);
+    // Selections only count while still visible (filter/pagination changes).
+    const visibleSelectedIds = new Set(
+        [...selectedIds].filter((id) => failedIdsOnPage.includes(id)),
+    );
     const allFailedSelected =
         failedIdsOnPage.length > 0 &&
         failedIdsOnPage.every((id) => selectedIds.has(id));
 
     function toggleSelected(id: number, checked: boolean) {
         setSelectedIds((prev) => {
-            const next = new Set(prev);
+            const next = new Set(
+                [...prev].filter((selectedId) =>
+                    failedIdsOnPage.includes(selectedId),
+                ),
+            );
+
             if (checked) {
                 next.add(id);
             } else {
                 next.delete(id);
             }
+
             return next;
         });
     }
@@ -100,16 +98,6 @@ export default function PaymentNotificationsIndex({
         setSelectedIds(checked ? new Set(failedIdsOnPage) : new Set<number>());
     }
 
-    // Drop selections that are no longer visible (filter/pagination changed).
-    useEffect(() => {
-        setSelectedIds((prev) => {
-            const next = new Set(
-                [...prev].filter((id) => failedIdsOnPage.includes(id)),
-            );
-            return next.size === prev.size ? prev : next;
-        });
-    }, [notifications.data]); // eslint-disable-line react-hooks/exhaustive-deps
-
     function handleBulkReprocess() {
         if (bulkProcessing) {
             return;
@@ -117,7 +105,7 @@ export default function PaymentNotificationsIndex({
 
         router.post(
             '/admin/payment-notifications/reprocess-bulk',
-            { ids: [...selectedIds] },
+            { ids: [...visibleSelectedIds] },
             {
                 preserveScroll: true,
                 onStart: () => setBulkProcessing(true),
@@ -153,6 +141,8 @@ export default function PaymentNotificationsIndex({
             params.to = to;
         }
 
+        setSelectedIds(new Set());
+
         router.get('/admin/payment-notifications', params, {
             preserveState: true,
             preserveScroll: true,
@@ -165,6 +155,7 @@ export default function PaymentNotificationsIndex({
         setReference('');
         setFrom('');
         setTo('');
+        setSelectedIds(new Set());
 
         router.get(
             '/admin/payment-notifications',
@@ -262,11 +253,13 @@ export default function PaymentNotificationsIndex({
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="all">Todas</SelectItem>
-                                <SelectItem value="pending">
-                                    Pendiente
-                                </SelectItem>
-                                <SelectItem value="parsed">Parseado</SelectItem>
-                                <SelectItem value="failed">Fallido</SelectItem>
+                                {Object.entries(
+                                    PAYMENT_NOTIFICATION_STATUS_CONFIG,
+                                ).map(([value, config]) => (
+                                    <SelectItem key={value} value={value}>
+                                        {config.label}
+                                    </SelectItem>
+                                ))}
                             </SelectContent>
                         </Select>
                     </div>
@@ -385,10 +378,11 @@ export default function PaymentNotificationsIndex({
                             </div>
                         ) : (
                             <>
-                                {selectedIds.size > 0 && (
+                                {visibleSelectedIds.size > 0 && (
                                     <div className="mb-3 flex items-center justify-between">
                                         <p className="text-sm text-muted-foreground">
-                                            {selectedIds.size} seleccionada(s)
+                                            {visibleSelectedIds.size}{' '}
+                                            seleccionada(s)
                                         </p>
                                         <Button
                                             size="sm"
@@ -410,7 +404,8 @@ export default function PaymentNotificationsIndex({
                                             Reprocesar seleccionadas
                                         </DialogTitle>
                                         <DialogDescription>
-                                            Se encolarán {selectedIds.size}{' '}
+                                            Se encolarán{' '}
+                                            {visibleSelectedIds.size}{' '}
                                             notificaciones fallidas para
                                             reprocesar.
                                         </DialogDescription>
@@ -503,12 +498,10 @@ export default function PaymentNotificationsIndex({
                                             {notifications.data.flatMap(
                                                 (item) => {
                                                     const statusConfig =
-                                                        STATUS_CONFIG[
-                                                            item.parse_status
-                                                        ] ?? {
-                                                            label: item.parse_status,
-                                                            tone: 'muted' as StatusTone,
-                                                        };
+                                                        resolveStatusConfig(
+                                                            PAYMENT_NOTIFICATION_STATUS_CONFIG,
+                                                            item.parse_status,
+                                                        );
                                                     const isExpanded =
                                                         expandedIds.has(
                                                             item.id,
@@ -529,7 +522,7 @@ export default function PaymentNotificationsIndex({
                                                                 {isFailed && (
                                                                     <Checkbox
                                                                         aria-label={`Seleccionar notificación ${item.id}`}
-                                                                        checked={selectedIds.has(
+                                                                        checked={visibleSelectedIds.has(
                                                                             item.id,
                                                                         )}
                                                                         onCheckedChange={(
@@ -791,56 +784,13 @@ export default function PaymentNotificationsIndex({
                 </Card>
 
                 {/* Pagination */}
-                {notifications.last_page > 1 && (
-                    <div className="flex items-center justify-center gap-2">
-                        {notifications.links.map((link) => {
-                            const isDisabled = link.url === null;
-
-                            if (isDisabled) {
-                                return (
-                                    <span
-                                        key={link.label}
-                                        className="flex h-9 w-9 items-center justify-center text-sm text-muted-foreground/40"
-                                    >
-                                        {link.label.includes('Previous') ? (
-                                            <ChevronLeft className="h-4 w-4" />
-                                        ) : link.label.includes('Next') ? (
-                                            <ChevronRight className="h-4 w-4" />
-                                        ) : (
-                                            <span
-                                                dangerouslySetInnerHTML={{
-                                                    __html: link.label,
-                                                }}
-                                            />
-                                        )}
-                                    </span>
-                                );
-                            }
-
-                            return (
-                                <Link
-                                    key={`${link.label}-${link.url}`}
-                                    href={link.url!}
-                                    preserveScroll
-                                    preserveState
-                                    className={cn(
-                                        'flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm transition-colors',
-                                        FOCUS_RING_CLASS,
-                                        link.active
-                                            ? 'bg-primary text-primary-foreground'
-                                            : 'text-muted-foreground hover:bg-muted',
-                                    )}
-                                >
-                                    <span
-                                        dangerouslySetInnerHTML={{
-                                            __html: link.label,
-                                        }}
-                                    />
-                                </Link>
-                            );
-                        })}
-                    </div>
-                )}
+                <ServerPagination
+                    currentPage={notifications.current_page}
+                    lastPage={notifications.last_page}
+                    total={notifications.total}
+                    links={notifications.links}
+                    onNavigate={() => setSelectedIds(new Set())}
+                />
             </div>
         </>
     );

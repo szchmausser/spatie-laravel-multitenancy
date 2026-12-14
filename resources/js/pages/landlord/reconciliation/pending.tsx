@@ -1,24 +1,11 @@
-import { Head, Link, router, usePoll } from '@inertiajs/react';
-import {
-    Banknote,
-    ChevronDown,
-    ChevronLeft,
-    ChevronRight,
-    ChevronUp,
-    RefreshCw,
-    Search,
-    X,
-} from 'lucide-react';
+import { Head, router, usePoll } from '@inertiajs/react';
+import { Banknote, RefreshCw, Search } from 'lucide-react';
 import { useState } from 'react';
-import { PaymentDetailsCard } from '@/components/payment-details-card';
-import { Button } from '@/components/ui/button';
-import {
-    TABLE_HEADER_CELL_CLASS,
-    TABLE_HEADER_ROW_CLASS,
-} from '@/lib/table-styles';
-import { ReconTabs } from '@/components/landlord/recon-tabs';
-import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
 import { ExpandToggleButton } from '@/components/landlord/expand-toggle-button';
+import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
+import { ServerPagination } from '@/components/landlord/pagination';
+import { ReconTabs } from '@/components/landlord/recon-tabs';
+import { PaymentDetailsCard } from '@/components/payment-details-card';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
@@ -28,8 +15,11 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { cn, formatPrice, formatDateTime } from '@/lib/utils';
-import { FOCUS_RING_CLASS } from '@/lib/focus-styles';
+import {
+    TABLE_HEADER_CELL_CLASS,
+    TABLE_HEADER_ROW_CLASS,
+} from '@/lib/table-styles';
+import { formatPrice, formatDateTime } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
 import type { PendingPaymentItem, UnmatchedReference } from '@/types/models';
 
@@ -146,14 +136,6 @@ export default function PendingPayments({
         <>
             <Head title="Pagos Pendientes" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-lg p-4">
-                <p className="text-2xl font-bold">Dashboard de Conciliación</p>
-                <p className="text-sm text-muted-foreground">
-                    KPIs de conciliación, pagos pendientes, matcheados y
-                    estadísticas.
-                </p>
-
-                <ReconTabs active="pending" />
-
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-bold">Pagos Pendientes</h1>
@@ -170,15 +152,15 @@ export default function PendingPayments({
                     )}
                 </div>
 
+                <ReconTabs active="pending" />
+
                 {/* Filters */}
                 <FilterCard
                     actions={
                         <FilterActions
                             onApply={applyFilters}
                             onClear={
-                                Boolean(hasActiveFilters)
-                                    ? clearFilters
-                                    : undefined
+                                hasActiveFilters ? clearFilters : undefined
                             }
                         />
                     }
@@ -506,56 +488,12 @@ export default function PendingPayments({
                 </Card>
 
                 {/* Pagination */}
-                {payments.last_page > 1 && (
-                    <div className="flex items-center justify-center gap-2">
-                        {payments.links.map((link) => {
-                            const isDisabled = link.url === null;
-
-                            if (isDisabled) {
-                                return (
-                                    <span
-                                        key={link.label}
-                                        className="flex h-9 w-9 items-center justify-center text-sm text-muted-foreground/40"
-                                    >
-                                        {link.label.includes('Previous') ? (
-                                            <ChevronLeft className="h-4 w-4" />
-                                        ) : link.label.includes('Next') ? (
-                                            <ChevronRight className="h-4 w-4" />
-                                        ) : (
-                                            <span
-                                                dangerouslySetInnerHTML={{
-                                                    __html: link.label,
-                                                }}
-                                            />
-                                        )}
-                                    </span>
-                                );
-                            }
-
-                            return (
-                                <Link
-                                    key={`${link.label}-${link.url}`}
-                                    href={link.url!}
-                                    preserveScroll
-                                    preserveState
-                                    className={cn(
-                                        'flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm transition-colors',
-                                        FOCUS_RING_CLASS,
-                                        link.active
-                                            ? 'bg-primary text-primary-foreground'
-                                            : 'text-muted-foreground hover:bg-muted',
-                                    )}
-                                >
-                                    <span
-                                        dangerouslySetInnerHTML={{
-                                            __html: link.label,
-                                        }}
-                                    />
-                                </Link>
-                            );
-                        })}
-                    </div>
-                )}
+                <ServerPagination
+                    currentPage={payments.current_page}
+                    lastPage={payments.last_page}
+                    total={payments.total}
+                    links={payments.links}
+                />
             </div>
         </>
     );

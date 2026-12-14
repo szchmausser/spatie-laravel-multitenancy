@@ -1,25 +1,12 @@
-import { Head, Link, router, usePoll } from '@inertiajs/react';
-import {
-    CheckCircle2,
-    ChevronDown,
-    ChevronLeft,
-    ChevronRight,
-    ChevronUp,
-    RefreshCw,
-    X,
-} from 'lucide-react';
+import { Head, router, usePoll } from '@inertiajs/react';
+import { CheckCircle2, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
-import { PaymentDetailsCard } from '@/components/payment-details-card';
-import { Badge } from '@/components/ui/badge';
-import { StatusBadge } from '@/components/landlord/status-badge';
-import { Button } from '@/components/ui/button';
-import {
-    TABLE_HEADER_CELL_CLASS,
-    TABLE_HEADER_ROW_CLASS,
-} from '@/lib/table-styles';
-import { ReconTabs } from '@/components/landlord/recon-tabs';
-import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
 import { ExpandToggleButton } from '@/components/landlord/expand-toggle-button';
+import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
+import { ServerPagination } from '@/components/landlord/pagination';
+import { ReconTabs } from '@/components/landlord/recon-tabs';
+import { StatusBadge } from '@/components/landlord/status-badge';
+import { PaymentDetailsCard } from '@/components/payment-details-card';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
@@ -29,30 +16,27 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { cn, formatPrice, formatDateTime } from '@/lib/utils';
-import { FOCUS_RING_CLASS } from '@/lib/focus-styles';
+import { MATCH_STATUS_CONFIG, resolveStatusConfig } from '@/lib/status-labels';
+import {
+    TABLE_HEADER_CELL_CLASS,
+    TABLE_HEADER_ROW_CLASS,
+} from '@/lib/table-styles';
+import { formatPrice, formatDateTime } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
 import type { MatchedPaymentItem } from '@/types/models';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
     { title: 'Dashboard de Conciliación', href: '/admin/reconciliation' },
-    { title: 'Pagos Matcheados', href: '/admin/reconciliation/matched' },
+    { title: 'Pagos Conciliados', href: '/admin/reconciliation/matched' },
 ];
-
-const MATCH_STATUS_LABELS: Record<string, string> = {
-    matched: 'Conciliado',
-    unmatched: 'Sin coincidencia',
-    pending: 'Pendiente',
-    duplicate: 'Duplicado',
-};
 
 const MATCH_STATUS_OPTIONS = [
     { value: 'all', label: 'Todos' },
-    { value: 'matched', label: 'Conciliado' },
-    { value: 'unmatched', label: 'Sin coincidencia' },
-    { value: 'pending', label: 'Pendiente' },
-    { value: 'duplicate_attempt', label: 'Duplicado' },
+    ...Object.entries(MATCH_STATUS_CONFIG).map(([value, config]) => ({
+        value,
+        label: config.label,
+    })),
 ];
 
 type MatchedPageProps = {
@@ -156,19 +140,13 @@ export default function MatchedPayments({
 
     return (
         <>
-            <Head title="Pagos Matcheados" />
+            <Head title="Pagos Conciliados" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-lg p-4">
-                <p className="text-2xl font-bold">Dashboard de Conciliación</p>
-                <p className="text-sm text-muted-foreground">
-                    KPIs de conciliación, pagos pendientes, matcheados y
-                    estadísticas.
-                </p>
-
-                <ReconTabs active="matched" />
-
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold">Pagos Matcheados</h1>
+                        <h1 className="text-2xl font-bold">
+                            Pagos Conciliados
+                        </h1>
                         <p className="text-sm text-muted-foreground">
                             Pagos conciliados — revisa coincidencias automáticas
                             y manuales.
@@ -182,15 +160,15 @@ export default function MatchedPayments({
                     )}
                 </div>
 
+                <ReconTabs active="matched" />
+
                 {/* Filters */}
                 <FilterCard
                     actions={
                         <FilterActions
                             onApply={applyFilters}
                             onClear={
-                                Boolean(hasActiveFilters)
-                                    ? clearFilters
-                                    : undefined
+                                hasActiveFilters ? clearFilters : undefined
                             }
                         />
                     }
@@ -330,6 +308,13 @@ export default function MatchedPayments({
                                             const matchStatus =
                                                 payment.payment_match
                                                     ?.match_status;
+                                            const matchStatusConfig =
+                                                matchStatus
+                                                    ? resolveStatusConfig(
+                                                          MATCH_STATUS_CONFIG,
+                                                          matchStatus,
+                                                      )
+                                                    : null;
 
                                             return (
                                                 <tr
@@ -378,12 +363,22 @@ export default function MatchedPayments({
                                                                 : 'Manual'}
                                                         </StatusBadge>
                                                     </td>
-                                                    <td className="py-3 pr-4 text-xs text-muted-foreground capitalize">
-                                                        {matchStatus
-                                                            ? (MATCH_STATUS_LABELS[
-                                                                  matchStatus
-                                                              ] ?? matchStatus)
-                                                            : '—'}
+                                                    <td className="py-3 pr-4">
+                                                        {matchStatusConfig ? (
+                                                            <StatusBadge
+                                                                tone={
+                                                                    matchStatusConfig.tone
+                                                                }
+                                                            >
+                                                                {
+                                                                    matchStatusConfig.label
+                                                                }
+                                                            </StatusBadge>
+                                                        ) : (
+                                                            <span className="text-xs text-muted-foreground">
+                                                                —
+                                                            </span>
+                                                        )}
                                                     </td>
                                                     <td className="py-3 pr-4 text-xs text-muted-foreground">
                                                         {payment.payment_match
@@ -430,56 +425,12 @@ export default function MatchedPayments({
                 </Card>
 
                 {/* Pagination */}
-                {payments.last_page > 1 && (
-                    <div className="flex items-center justify-center gap-2">
-                        {payments.links.map((link) => {
-                            const isDisabled = link.url === null;
-
-                            if (isDisabled) {
-                                return (
-                                    <span
-                                        key={link.label}
-                                        className="flex h-9 w-9 items-center justify-center text-sm text-muted-foreground/40"
-                                    >
-                                        {link.label.includes('Previous') ? (
-                                            <ChevronLeft className="h-4 w-4" />
-                                        ) : link.label.includes('Next') ? (
-                                            <ChevronRight className="h-4 w-4" />
-                                        ) : (
-                                            <span
-                                                dangerouslySetInnerHTML={{
-                                                    __html: link.label,
-                                                }}
-                                            />
-                                        )}
-                                    </span>
-                                );
-                            }
-
-                            return (
-                                <Link
-                                    key={`${link.label}-${link.url}`}
-                                    href={link.url!}
-                                    preserveScroll
-                                    preserveState
-                                    className={cn(
-                                        'flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm transition-colors',
-                                        FOCUS_RING_CLASS,
-                                        link.active
-                                            ? 'bg-primary text-primary-foreground'
-                                            : 'text-muted-foreground hover:bg-muted',
-                                    )}
-                                >
-                                    <span
-                                        dangerouslySetInnerHTML={{
-                                            __html: link.label,
-                                        }}
-                                    />
-                                </Link>
-                            );
-                        })}
-                    </div>
-                )}
+                <ServerPagination
+                    currentPage={payments.current_page}
+                    lastPage={payments.last_page}
+                    total={payments.total}
+                    links={payments.links}
+                />
             </div>
         </>
     );

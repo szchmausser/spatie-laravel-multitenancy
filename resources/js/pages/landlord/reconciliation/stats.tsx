@@ -1,15 +1,11 @@
 import { Head, router, usePoll } from '@inertiajs/react';
-import { Banknote, BarChart3, RefreshCw, X } from 'lucide-react';
+import { Banknote, BarChart3, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { ReconTabs } from '@/components/landlord/recon-tabs';
 import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
+import { ReconTabs } from '@/components/landlord/recon-tabs';
+import { StatusBadge } from '@/components/landlord/status-badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import {
-    StatusBadge,
-    type StatusTone,
-} from '@/components/landlord/status-badge';
 import {
     Select,
     SelectContent,
@@ -17,6 +13,10 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import {
+    PAYMENT_STATUS_CONFIG,
+    resolveStatusConfig,
+} from '@/lib/status-labels';
 import { formatPrice } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
 import type { ReconciliationStats } from '@/types/models';
@@ -43,12 +43,6 @@ type StatsPageProps = {
     };
     tenants: Record<string, string>;
     pollingInterval: number;
-};
-
-const STATUS_LABELS: Record<string, { label: string; tone: StatusTone }> = {
-    pending: { label: 'Pendientes', tone: 'attention' },
-    verified: { label: 'Verificados', tone: 'neutral' },
-    cancelled: { label: 'Cancelados', tone: 'error' },
 };
 
 export default function ReconciliationStatsPage({
@@ -116,14 +110,6 @@ export default function ReconciliationStatsPage({
         <>
             <Head title="Estadísticas de Conciliación" />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-lg p-4">
-                <p className="text-2xl font-bold">Dashboard de Conciliación</p>
-                <p className="text-sm text-muted-foreground">
-                    KPIs de conciliación, pagos pendientes, matcheados y
-                    estadísticas.
-                </p>
-
-                <ReconTabs active="stats" />
-
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-bold">Estadísticas</h1>
@@ -139,14 +125,14 @@ export default function ReconciliationStatsPage({
                     )}
                 </div>
 
+                <ReconTabs active="stats" />
+
                 {/* Filters */}
                 <FilterCard
                     actions={
                         <FilterActions
                             onApply={applyFilters}
-                            onClear={
-                                Boolean(hasFilters) ? clearFilters : undefined
-                            }
+                            onClear={hasFilters ? clearFilters : undefined}
                         />
                     }
                 >
@@ -267,12 +253,10 @@ export default function ReconciliationStatsPage({
                                 {Object.entries(stats.by_status).length > 0 ? (
                                     Object.entries(stats.by_status).map(
                                         ([status, count]) => {
-                                            const cfg = STATUS_LABELS[
-                                                status
-                                            ] ?? {
-                                                label: status,
-                                                tone: 'muted' as StatusTone,
-                                            };
+                                            const cfg = resolveStatusConfig(
+                                                PAYMENT_STATUS_CONFIG,
+                                                status,
+                                            );
 
                                             return (
                                                 <div

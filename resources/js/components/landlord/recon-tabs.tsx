@@ -1,11 +1,6 @@
 import { Link } from '@inertiajs/react';
-import {
-    Activity,
-    BarChart3,
-    CheckCircle2,
-    ListChecks,
-    type LucideIcon,
-} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { Activity, BarChart3, CheckCircle2, ListChecks } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export type ReconTabKey = 'kpis' | 'pending' | 'matched' | 'stats';
@@ -30,7 +25,7 @@ const RECON_TABS: Array<{
     },
     {
         key: 'matched',
-        label: 'Matcheados',
+        label: 'Conciliados',
         icon: CheckCircle2,
         href: '/admin/reconciliation/matched',
     },

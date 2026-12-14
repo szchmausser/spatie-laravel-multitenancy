@@ -85,7 +85,7 @@ test('tab navigation loads pending page', function () {
 test('tab navigation loads matched page', function () {
     $this->actingAs($this->admin)
         ->visit(route('landlord.reconciliation.matched'))
-        ->waitForText('Pagos Matcheados')
+        ->waitForText('Pagos Conciliados')
         ->assertSee('No hay pagos conciliados');
 });
 
@@ -118,6 +118,16 @@ test('pending tab shows payment rows and expand detail', function () {
 test('matched tab shows empty state', function () {
     $this->actingAs($this->admin)
         ->visit(route('landlord.reconciliation.matched'))
-        ->waitForText('Pagos Matcheados')
+        ->waitForText('Pagos Conciliados')
         ->assertSee('No hay pagos conciliados');
+});
+
+test('matched tab translates duplicate_attempt match status', function () {
+    PaymentMatch::factory()->createQuietly(['match_status' => 'duplicate_attempt']);
+
+    $this->actingAs($this->admin)
+        ->visit(route('landlord.reconciliation.matched'))
+        ->waitForText('Pagos Conciliados')
+        ->assertSeeIn('[data-testid="matched-payments-table"]', 'Duplicado')
+        ->assertDontSee('duplicate_attempt');
 });
