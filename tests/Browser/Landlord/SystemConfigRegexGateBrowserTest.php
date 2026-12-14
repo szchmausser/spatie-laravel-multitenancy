@@ -26,6 +26,7 @@ test('regex config edit requires confirmation before persisting', function () {
         ->fill('[data-testid="input-value"]', $newValue)
         ->click('[data-testid="save-config-btn"]')
         ->waitForText('Advertencia: este cambio afecta')
+        ->assertSee($oldValue)
         ->assertSee($newValue);
 
     // First save must NOT persist: the confirmation gate is showing.
