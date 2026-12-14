@@ -6,6 +6,7 @@ import {
     StatusBadge,
     type StatusTone,
 } from '@/components/landlord/status-badge';
+import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -144,10 +145,14 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
         setFrom('');
         setTo('');
 
-        router.get('/admin/alerts', {}, {
-            preserveState: true,
-            preserveScroll: true,
-        });
+        router.get(
+            '/admin/alerts',
+            {},
+            {
+                preserveState: true,
+                preserveScroll: true,
+            },
+        );
     }
 
     function markAsRead(notificationId: string) {
@@ -191,124 +196,108 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                 </p>
 
                 {/* Filters */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">Filtros</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex flex-wrap items-end gap-4">
-                            <div className="flex flex-col gap-1.5">
-                                <label
-                                    htmlFor="filter-severity"
-                                    className="text-xs font-medium text-muted-foreground"
-                                >
-                                    Severidad
-                                </label>
-                                <Select
-                                    value={severity}
-                                    onValueChange={(val) => {
-                                        setSeverity(val);
-                                    }}
-                                >
-                                    <SelectTrigger
-                                        id="filter-severity"
-                                        className="w-[160px]"
-                                    >
-                                        <SelectValue placeholder="Todas" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="all">
-                                            Todas
-                                        </SelectItem>
-                                        <SelectItem value="critical">
-                                            Crítica
-                                        </SelectItem>
-                                        <SelectItem value="warning">
-                                            Advertencia
-                                        </SelectItem>
-                                        <SelectItem value="info">
-                                            Información
-                                        </SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="flex flex-col gap-1.5">
-                                <label
-                                    htmlFor="filter-read"
-                                    className="text-xs font-medium text-muted-foreground"
-                                >
-                                    Estado
-                                </label>
-                                <Select
-                                    value={readFilter}
-                                    onValueChange={(val) => {
-                                        setReadFilter(val);
-                                    }}
-                                >
-                                    <SelectTrigger
-                                        id="filter-read"
-                                        className="w-[160px]"
-                                    >
-                                        <SelectValue placeholder="Todas" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="all">
-                                            Todas
-                                        </SelectItem>
-                                        <SelectItem value="false">
-                                            No leídas
-                                        </SelectItem>
-                                        <SelectItem value="true">
-                                            Leídas
-                                        </SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="flex flex-col gap-1.5">
-                                <label
-                                    htmlFor="filter-from"
-                                    className="text-xs font-medium text-muted-foreground"
-                                >
-                                    Desde
-                                </label>
-                                <Input
-                                    id="filter-from"
-                                    type="date"
-                                    value={from}
-                                    onChange={(e) => setFrom(e.target.value)}
-                                    className="w-[180px]"
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1.5">
-                                <label
-                                    htmlFor="filter-to"
-                                    className="text-xs font-medium text-muted-foreground"
-                                >
-                                    Hasta
-                                </label>
-                                <Input
-                                    id="filter-to"
-                                    type="date"
-                                    value={to}
-                                    onChange={(e) => setTo(e.target.value)}
-                                    className="w-[180px]"
-                                />
-                            </div>
-
-                            <Button onClick={applyFilters}>Filtrar</Button>
-                            <Button
-                                variant="outline"
-                                onClick={clearFilters}
-                                data-testid="clear-filters-btn"
+                <FilterCard
+                    actions={
+                        <FilterActions
+                            onApply={applyFilters}
+                            onClear={clearFilters}
+                            clearTestId="clear-filters-btn"
+                        />
+                    }
+                >
+                    <div className="flex flex-col gap-1.5">
+                        <label
+                            htmlFor="filter-severity"
+                            className="text-xs font-medium text-muted-foreground"
+                        >
+                            Severidad
+                        </label>
+                        <Select
+                            value={severity}
+                            onValueChange={(val) => {
+                                setSeverity(val);
+                            }}
+                        >
+                            <SelectTrigger
+                                id="filter-severity"
+                                className="w-[160px]"
                             >
-                                Limpiar
-                            </Button>
-                        </div>
-                    </CardContent>
-                </Card>
+                                <SelectValue placeholder="Todas" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Todas</SelectItem>
+                                <SelectItem value="critical">
+                                    Crítica
+                                </SelectItem>
+                                <SelectItem value="warning">
+                                    Advertencia
+                                </SelectItem>
+                                <SelectItem value="info">
+                                    Información
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                        <label
+                            htmlFor="filter-read"
+                            className="text-xs font-medium text-muted-foreground"
+                        >
+                            Estado
+                        </label>
+                        <Select
+                            value={readFilter}
+                            onValueChange={(val) => {
+                                setReadFilter(val);
+                            }}
+                        >
+                            <SelectTrigger
+                                id="filter-read"
+                                className="w-[160px]"
+                            >
+                                <SelectValue placeholder="Todas" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Todas</SelectItem>
+                                <SelectItem value="false">No leídas</SelectItem>
+                                <SelectItem value="true">Leídas</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                        <label
+                            htmlFor="filter-from"
+                            className="text-xs font-medium text-muted-foreground"
+                        >
+                            Desde
+                        </label>
+                        <Input
+                            id="filter-from"
+                            type="date"
+                            value={from}
+                            onChange={(e) => setFrom(e.target.value)}
+                            className="w-[180px]"
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                        <label
+                            htmlFor="filter-to"
+                            className="text-xs font-medium text-muted-foreground"
+                        >
+                            Hasta
+                        </label>
+                        <Input
+                            id="filter-to"
+                            type="date"
+                            value={to}
+                            onChange={(e) => setTo(e.target.value)}
+                            className="w-[180px]"
+                        />
+                    </div>
+                </FilterCard>
 
                 {/* Alert list */}
                 <Card>
@@ -356,7 +345,9 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                                             <div className="min-w-0 flex-1 space-y-2">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <StatusBadge
-                                                        tone={severityConfig.tone}
+                                                        tone={
+                                                            severityConfig.tone
+                                                        }
                                                     >
                                                         {severityConfig.label}
                                                     </StatusBadge>

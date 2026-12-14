@@ -462,7 +462,7 @@ export default function MatchedPayments({
                                     preserveScroll
                                     preserveState
                                     className={cn(
-                                        'flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm transition-colors',
+                                        'flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm transition-colors focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none',
                                         link.active
                                             ? 'bg-primary text-primary-foreground'
                                             : 'text-muted-foreground hover:bg-muted',

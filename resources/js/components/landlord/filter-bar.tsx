@@ -35,19 +35,34 @@ export function FilterCard({
 export function FilterActions({
     onApply,
     onClear,
+    applyTestId,
+    clearTestId,
+    clearLabel = 'Limpiar',
 }: {
     onApply: () => void;
     /** When provided, a Limpiar action is rendered next to Filtrar. */
     onClear?: () => void;
+    applyTestId?: string;
+    clearTestId?: string;
+    clearLabel?: string;
 }) {
     return (
         <>
-            <Button className="min-h-9" onClick={onApply}>
+            <Button
+                className="min-h-9"
+                onClick={onApply}
+                data-testid={applyTestId}
+            >
                 Filtrar
             </Button>
             {onClear && (
-                <Button variant="ghost" className="min-h-9" onClick={onClear}>
-                    <X className="mr-1 h-4 w-4" /> Limpiar
+                <Button
+                    variant="ghost"
+                    className="min-h-9"
+                    onClick={onClear}
+                    data-testid={clearTestId}
+                >
+                    <X className="mr-1 h-4 w-4" /> {clearLabel}
                 </Button>
             )}
         </>

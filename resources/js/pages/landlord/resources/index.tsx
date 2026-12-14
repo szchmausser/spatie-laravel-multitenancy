@@ -12,6 +12,10 @@ import {
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
+import {
+    TABLE_HEADER_CELL_CLASS,
+    TABLE_HEADER_ROW_CLASS,
+} from '@/lib/table-styles';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -144,65 +148,58 @@ export default function ResourcesIndex({
             </div>
 
             {/* Reference table: resource state semantics */}
-            <Card className="mb-6">
-                <CardHeader>
-                    <CardTitle className="text-base">
-                        Semántica de acceso a recursos
-                    </CardTitle>
-                    <CardDescription>
-                        <code>is_premium = true</code> significa que el recurso
-                        se puede comprar individualmente. Los planes dan acceso
-                        explícito — no hay jerarquía de planes.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <table className="w-full text-sm">
-                        <thead>
-                            <tr className="border-b text-left text-muted-foreground">
-                                <th className="pb-2 font-medium">is_premium</th>
-                                <th className="pb-2 font-medium">
-                                    Tiene plan(es)
-                                </th>
-                                <th className="pb-2 font-medium">
-                                    Significado
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr className="border-b">
-                                <td className="py-2 font-mono text-xs">
-                                    false
-                                </td>
-                                <td className="py-2 font-mono text-xs">
-                                    false
-                                </td>
-                                <td className="py-2">Gratis para todos</td>
-                            </tr>
-                            <tr className="border-b">
-                                <td className="py-2 font-mono text-xs">
-                                    false
-                                </td>
-                                <td className="py-2 font-mono text-xs">true</td>
-                                <td className="py-2">
-                                    Solo por plan (no comprable)
-                                </td>
-                            </tr>
-                            <tr className="border-b">
-                                <td className="py-2 font-mono text-xs">true</td>
-                                <td className="py-2 font-mono text-xs">
-                                    false
-                                </td>
-                                <td className="py-2">Solo comprable</td>
-                            </tr>
-                            <tr>
-                                <td className="py-2 font-mono text-xs">true</td>
-                                <td className="py-2 font-mono text-xs">true</td>
-                                <td className="py-2">Comprable y por plan</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </CardContent>
-            </Card>
+            <details className="mb-6 rounded-lg border bg-card px-6 py-4">
+                <summary className="cursor-pointer rounded-md text-base font-semibold focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none">
+                    Semántica de acceso a recursos
+                    <span className="ml-2 text-xs font-normal text-muted-foreground">
+                        ¿Qué significa cada acceso?
+                    </span>
+                </summary>
+                <p className="mt-2 text-sm text-muted-foreground">
+                    <code>is_premium = true</code> significa que el recurso se
+                    puede comprar individualmente. Los planes dan acceso
+                    explícito — no hay jerarquía de planes.
+                </p>
+                <table className="mt-4 w-full text-sm">
+                    <thead>
+                        <tr className={TABLE_HEADER_ROW_CLASS}>
+                            <th className={TABLE_HEADER_CELL_CLASS}>
+                                is_premium
+                            </th>
+                            <th className={TABLE_HEADER_CELL_CLASS}>
+                                Tiene plan(es)
+                            </th>
+                            <th className={TABLE_HEADER_CELL_CLASS}>
+                                Significado
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr className="border-b">
+                            <td className="py-2 font-mono text-xs">false</td>
+                            <td className="py-2 font-mono text-xs">false</td>
+                            <td className="py-2">Gratis para todos</td>
+                        </tr>
+                        <tr className="border-b">
+                            <td className="py-2 font-mono text-xs">false</td>
+                            <td className="py-2 font-mono text-xs">true</td>
+                            <td className="py-2">
+                                Solo por plan (no comprable)
+                            </td>
+                        </tr>
+                        <tr className="border-b">
+                            <td className="py-2 font-mono text-xs">true</td>
+                            <td className="py-2 font-mono text-xs">false</td>
+                            <td className="py-2">Solo comprable</td>
+                        </tr>
+                        <tr>
+                            <td className="py-2 font-mono text-xs">true</td>
+                            <td className="py-2 font-mono text-xs">true</td>
+                            <td className="py-2">Comprable y por plan</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </details>
 
             <Card>
                 <CardHeader>

@@ -17,6 +17,7 @@ import {
     StatusBadge,
     type StatusTone,
 } from '@/components/landlord/status-badge';
+import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -163,153 +164,131 @@ export default function PaymentNotificationsIndex({
                 </p>
 
                 {/* Filters */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">Filtros</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex flex-wrap items-end gap-4">
-                            <div className="flex flex-col gap-1.5">
-                                <label
-                                    htmlFor="filter-parse-status"
-                                    className="text-xs font-medium text-muted-foreground"
-                                >
-                                    Estado
-                                </label>
-                                <Select
-                                    value={parseStatus}
-                                    onValueChange={(val) => {
-                                        setParseStatus(val);
-                                    }}
-                                >
-                                    <SelectTrigger
-                                        id="filter-parse-status"
-                                        data-testid="filter-parse-status"
-                                        className="w-[160px]"
-                                    >
-                                        <SelectValue placeholder="Todas" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="all">
-                                            Todas
-                                        </SelectItem>
-                                        <SelectItem value="pending">
-                                            Pendiente
-                                        </SelectItem>
-                                        <SelectItem value="parsed">
-                                            Parseado
-                                        </SelectItem>
-                                        <SelectItem value="failed">
-                                            Fallido
-                                        </SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="flex flex-col gap-1.5">
-                                <label
-                                    htmlFor="filter-bank-code"
-                                    className="text-xs font-medium text-muted-foreground"
-                                >
-                                    Banco
-                                </label>
-                                <Select
-                                    value={bankCode}
-                                    onValueChange={(val) => {
-                                        setBankCode(val);
-                                    }}
-                                >
-                                    <SelectTrigger
-                                        id="filter-bank-code"
-                                        data-testid="filter-bank-code"
-                                        className="w-[180px]"
-                                    >
-                                        <SelectValue placeholder="Todos" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="all">
-                                            Todos
-                                        </SelectItem>
-                                        {bank_codes.map((code) => (
-                                            <SelectItem key={code} value={code}>
-                                                {code}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="flex flex-col gap-1.5">
-                                <label
-                                    htmlFor="filter-reference"
-                                    className="text-xs font-medium text-muted-foreground"
-                                >
-                                    Referencia
-                                </label>
-                                <Input
-                                    id="filter-reference"
-                                    data-testid="filter-reference"
-                                    type="text"
-                                    value={reference}
-                                    onChange={(e) =>
-                                        setReference(e.target.value)
-                                    }
-                                    placeholder="Ref. bancaria"
-                                    className="w-[180px]"
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1.5">
-                                <label
-                                    htmlFor="filter-from"
-                                    className="text-xs font-medium text-muted-foreground"
-                                >
-                                    Desde
-                                </label>
-                                <Input
-                                    id="filter-from"
-                                    data-testid="filter-from"
-                                    type="date"
-                                    value={from}
-                                    onChange={(e) => setFrom(e.target.value)}
-                                    className="w-[180px]"
-                                />
-                            </div>
-
-                            <div className="flex flex-col gap-1.5">
-                                <label
-                                    htmlFor="filter-to"
-                                    className="text-xs font-medium text-muted-foreground"
-                                >
-                                    Hasta
-                                </label>
-                                <Input
-                                    id="filter-to"
-                                    data-testid="filter-to"
-                                    type="date"
-                                    value={to}
-                                    onChange={(e) => setTo(e.target.value)}
-                                    className="w-[180px]"
-                                />
-                            </div>
-
-                            <Button
-                                data-testid="filter-btn"
-                                onClick={applyFilters}
+                <FilterCard
+                    actions={
+                        <FilterActions
+                            onApply={applyFilters}
+                            onClear={clearFilters}
+                            applyTestId="filter-btn"
+                            clearTestId="clear-filters-btn"
+                            clearLabel="Limpiar filtros"
+                        />
+                    }
+                >
+                    <div className="flex flex-col gap-1.5">
+                        <label
+                            htmlFor="filter-parse-status"
+                            className="text-xs font-medium text-muted-foreground"
+                        >
+                            Estado
+                        </label>
+                        <Select
+                            value={parseStatus}
+                            onValueChange={(val) => {
+                                setParseStatus(val);
+                            }}
+                        >
+                            <SelectTrigger
+                                id="filter-parse-status"
+                                data-testid="filter-parse-status"
+                                className="w-[160px]"
                             >
-                                Filtrar
-                            </Button>
+                                <SelectValue placeholder="Todas" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Todas</SelectItem>
+                                <SelectItem value="pending">
+                                    Pendiente
+                                </SelectItem>
+                                <SelectItem value="parsed">Parseado</SelectItem>
+                                <SelectItem value="failed">Fallido</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
 
-                            <Button
-                                variant="outline"
-                                data-testid="clear-filters-btn"
-                                onClick={clearFilters}
+                    <div className="flex flex-col gap-1.5">
+                        <label
+                            htmlFor="filter-bank-code"
+                            className="text-xs font-medium text-muted-foreground"
+                        >
+                            Banco
+                        </label>
+                        <Select
+                            value={bankCode}
+                            onValueChange={(val) => {
+                                setBankCode(val);
+                            }}
+                        >
+                            <SelectTrigger
+                                id="filter-bank-code"
+                                data-testid="filter-bank-code"
+                                className="w-[180px]"
                             >
-                                Limpiar filtros
-                            </Button>
-                        </div>
-                    </CardContent>
-                </Card>
+                                <SelectValue placeholder="Todos" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">Todos</SelectItem>
+                                {bank_codes.map((code) => (
+                                    <SelectItem key={code} value={code}>
+                                        {code}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                        <label
+                            htmlFor="filter-reference"
+                            className="text-xs font-medium text-muted-foreground"
+                        >
+                            Referencia
+                        </label>
+                        <Input
+                            id="filter-reference"
+                            data-testid="filter-reference"
+                            type="text"
+                            value={reference}
+                            onChange={(e) => setReference(e.target.value)}
+                            placeholder="Ref. bancaria"
+                            className="w-[180px]"
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                        <label
+                            htmlFor="filter-from"
+                            className="text-xs font-medium text-muted-foreground"
+                        >
+                            Desde
+                        </label>
+                        <Input
+                            id="filter-from"
+                            data-testid="filter-from"
+                            type="date"
+                            value={from}
+                            onChange={(e) => setFrom(e.target.value)}
+                            className="w-[180px]"
+                        />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                        <label
+                            htmlFor="filter-to"
+                            className="text-xs font-medium text-muted-foreground"
+                        >
+                            Hasta
+                        </label>
+                        <Input
+                            id="filter-to"
+                            data-testid="filter-to"
+                            type="date"
+                            value={to}
+                            onChange={(e) => setTo(e.target.value)}
+                            className="w-[180px]"
+                        />
+                    </div>
+                </FilterCard>
 
                 {/* Notification list */}
                 <Card>
@@ -684,7 +663,7 @@ export default function PaymentNotificationsIndex({
                                     preserveScroll
                                     preserveState
                                     className={cn(
-                                        'flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm transition-colors',
+                                        'flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm transition-colors focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none',
                                         link.active
                                             ? 'bg-primary text-primary-foreground'
                                             : 'text-muted-foreground hover:bg-muted',
