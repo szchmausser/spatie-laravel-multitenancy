@@ -159,7 +159,7 @@ export default function InviteCodeIndex({ codes }: PageProps) {
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center gap-2">
                                                         <Button
-                                                            variant="ghost"
+                                                            variant="outline"
                                                             size="sm"
                                                             asChild
                                                         >
@@ -207,7 +207,7 @@ function DeleteDialog({ code }: { code: DeviceInviteCode }) {
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     className="min-h-9 min-w-9"
                     aria-label={`Eliminar código ${code.code}`}

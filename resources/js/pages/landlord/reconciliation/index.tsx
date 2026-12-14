@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { AlertTriangle, Ban, ShieldCheck } from 'lucide-react';
+import { Activity, AlertTriangle, Ban, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ReconTabs } from '@/components/landlord/recon-tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -37,12 +37,15 @@ export default function ReconciliationDashboard({
                     {/* Tasa de conciliación */}
                     <Link
                         href="/admin/reconciliation/stats"
-                        className="block rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                        className="block rounded-lg border border-transparent transition-colors hover:border-primary/30 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
                         aria-label="Ver estadísticas de conciliación"
                     >
                         <Card data-testid="kpi-match-rate">
                             <CardHeader className="pb-2">
-                                <CardTitle className="text-sm font-medium text-muted-foreground">
+                                <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+                                    <span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-foreground">
+                                        <Activity className="h-4 w-4" />
+                                    </span>
                                     Tasa de conciliación
                                 </CardTitle>
                             </CardHeader>
@@ -117,13 +120,15 @@ export default function ReconciliationDashboard({
                     {/* Autoverificados hoy */}
                     <Link
                         href="/admin/reconciliation/matched"
-                        className="block rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                        className="block rounded-lg border border-transparent transition-colors hover:border-primary/30 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
                         aria-label="Ver pagos matcheados"
                     >
                         <Card data-testid="kpi-autoverified">
                             <CardHeader className="pb-2">
                                 <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                                    <ShieldCheck className="h-4 w-4" />
+                                    <span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-foreground">
+                                        <ShieldCheck className="h-4 w-4" />
+                                    </span>
                                     Autoverificados hoy
                                 </CardTitle>
                             </CardHeader>
@@ -138,13 +143,15 @@ export default function ReconciliationDashboard({
                     {/* Alertas activas */}
                     <Link
                         href="/admin/alerts"
-                        className="block rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                        className="block rounded-lg border border-transparent transition-colors hover:border-primary/30 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
                         aria-label="Ver alertas activas"
                     >
                         <Card data-testid="kpi-alerts">
                             <CardHeader className="pb-2">
                                 <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                                    <AlertTriangle className="h-4 w-4" />
+                                    <span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-foreground">
+                                        <AlertTriangle className="h-4 w-4" />
+                                    </span>
                                     Alertas activas
                                 </CardTitle>
                             </CardHeader>
@@ -152,7 +159,7 @@ export default function ReconciliationDashboard({
                                 <p
                                     className={cn(
                                         'text-3xl font-bold',
-                                        activeAlerts > 0 && 'text-red-500',
+                                        activeAlerts > 0 && 'text-destructive',
                                     )}
                                 >
                                     {activeAlerts}
@@ -164,13 +171,15 @@ export default function ReconciliationDashboard({
                     {/* Notificaciones fallidas */}
                     <Link
                         href="/admin/payment-notifications?parse_status=failed"
-                        className="block rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                        className="block rounded-lg border border-transparent transition-colors hover:border-primary/30 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
                         aria-label="Ver notificaciones fallidas"
                     >
                         <Card data-testid="kpi-failed">
                             <CardHeader className="pb-2">
                                 <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                                    <Ban className="h-4 w-4" />
+                                    <span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-foreground">
+                                        <Ban className="h-4 w-4" />
+                                    </span>
                                     Notificaciones fallidas
                                 </CardTitle>
                             </CardHeader>
@@ -179,7 +188,7 @@ export default function ReconciliationDashboard({
                                     className={cn(
                                         'text-3xl font-bold',
                                         failedNotifications > 0 &&
-                                            'text-yellow-500',
+                                            'text-amber-600 dark:text-amber-400',
                                     )}
                                 >
                                     {failedNotifications}

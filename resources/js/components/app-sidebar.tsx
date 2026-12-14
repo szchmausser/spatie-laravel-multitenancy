@@ -154,6 +154,11 @@ export function AppSidebar() {
                                         <SidebarMenuItem key={item.title}>
                                             <SidebarMenuButton
                                                 asChild
+                                                className={
+                                                    isCurrentUrl(item.href)
+                                                        ? 'border-l-2 border-l-primary pl-2'
+                                                        : 'border-l-2 border-l-transparent pl-2'
+                                                }
                                                 isActive={isCurrentUrl(
                                                     item.href,
                                                 )}
