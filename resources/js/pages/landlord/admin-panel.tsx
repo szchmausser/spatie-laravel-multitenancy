@@ -75,7 +75,9 @@ export default function AdminPanel({
                             }`}
                         >
                             <div className="flex items-center gap-2">
-                                <Banknote className="h-4 w-4 shrink-0" />
+                                <Banknote
+                                    className={`h-4 w-4 shrink-0 ${pendingCount > 0 ? 'text-destructive' : ''}`}
+                                />
                                 <span className="text-sm font-medium">
                                     Pagos sin procesar
                                 </span>
@@ -105,7 +107,9 @@ export default function AdminPanel({
                             }`}
                         >
                             <div className="flex items-center gap-2">
-                                <AlertTriangle className="h-4 w-4 shrink-0" />
+                                <AlertTriangle
+                                    className={`h-4 w-4 shrink-0 ${newAlerts > 0 ? 'text-destructive' : unreadAlerts > 0 ? 'text-amber-600 dark:text-amber-400' : ''}`}
+                                />
                                 <span className="text-sm font-medium">
                                     Alertas
                                 </span>
@@ -164,7 +168,9 @@ export default function AdminPanel({
                                                 <Card className="transition-colors hover:bg-muted/40">
                                                     <CardHeader className="p-3">
                                                         <div className="flex items-center gap-2">
-                                                            <Icon className="h-4 w-4 shrink-0" />
+                                                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
+                                                                <Icon className="h-4 w-4" />
+                                                            </span>
                                                             <CardTitle className="text-sm">
                                                                 {item.title}
                                                             </CardTitle>

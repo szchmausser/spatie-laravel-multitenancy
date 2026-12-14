@@ -130,7 +130,7 @@ export default function DeviceIndex({ devices }: PageProps) {
                     <Card>
                         <CardContent className="p-0">
                             <div className="overflow-x-auto">
-                                <table className="w-full text-sm">
+                                <table className="w-full text-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-muted/40">
                                     <thead>
                                         <tr className={TABLE_HEADER_ROW_CLASS}>
                                             <th
@@ -268,7 +268,7 @@ export default function DeviceIndex({ devices }: PageProps) {
                                                 <td className="px-4 py-3">
                                                     <div className="flex items-center gap-2">
                                                         <Button
-                                                            variant="ghost"
+                                                            variant="outline"
                                                             size="sm"
                                                             className="min-h-9 min-w-9"
                                                             asChild
@@ -281,7 +281,7 @@ export default function DeviceIndex({ devices }: PageProps) {
                                                             </Link>
                                                         </Button>
                                                         <Button
-                                                            variant="ghost"
+                                                            variant="outline"
                                                             size="sm"
                                                             className="min-h-9 min-w-9"
                                                             asChild
@@ -328,7 +328,7 @@ function DeleteDialog({ device }: { device: Device }) {
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     className="min-h-9 min-w-9"
                     data-testid={`delete-device-${device.id}`}

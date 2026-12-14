@@ -86,7 +86,7 @@ export default function NotificationHistory({ logs }: HistoryProps) {
                         className="rounded-lg border"
                         data-testid="history-table"
                     >
-                        <table className="w-full text-sm">
+                        <table className="w-full text-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-muted/40">
                             <thead>
                                 <tr className={TABLE_HEADER_ROW_CLASS}>
                                     <th className={TABLE_HEADER_CELL_CLASS}>
