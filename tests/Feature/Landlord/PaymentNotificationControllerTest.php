@@ -230,8 +230,11 @@ test('bulk reprocess dispatches failed notifications and skips non-failed ones',
     ]);
 
     $response->assertRedirect();
-    $response->assertSessionHas('warning');
+    $response->assertSessionHas('warning', '2 encoladas para reprocesar; 1 omitidas (no fallidas).');
     Bus::assertDispatchedTimes(IngestPaymentNotification::class, 2);
+    Bus::assertDispatched(IngestPaymentNotification::class, fn ($job) => $job->notification->id === $failed1->id);
+    Bus::assertDispatched(IngestPaymentNotification::class, fn ($job) => $job->notification->id === $failed2->id);
+    Bus::assertNotDispatched(IngestPaymentNotification::class, fn ($job) => $job->notification->id === $parsed->id);
 });
 
 test('bulk reprocess validates ids', function () {
@@ -252,4 +255,32 @@ test('non-admin user gets 403 on bulk reprocess', function () {
 
     $this->post(route('landlord.payment-notifications.reprocess-bulk'), ['ids' => [1]])
         ->assertForbidden();
+});
+
+test('bulk reprocess with all failed ids flashes success summary', function () {
+    $this->actingAs($this->admin);
+
+    Bus::fake();
+
+    $failed = PaymentNotification::factory()->failed()->create();
+
+    $this->post(route('landlord.payment-notifications.reprocess-bulk'), [
+        'ids' => [$failed->id],
+    ])
+        ->assertRedirect()
+        ->assertSessionHas('success', '1 notificaciones encoladas para reprocesar.');
+
+    Bus::assertDispatched(IngestPaymentNotification::class, fn ($job) => $job->notification->id === $failed->id);
+});
+
+test('bulk reprocess rejects more than 100 ids', function () {
+    $this->actingAs($this->admin);
+
+    $failed = PaymentNotification::factory()->failed()->create();
+
+    $this->from(route('landlord.payment-notifications.index'))
+        ->post(route('landlord.payment-notifications.reprocess-bulk'), [
+            'ids' => array_fill(0, 101, $failed->id),
+        ])
+        ->assertSessionHasErrors('ids');
 });

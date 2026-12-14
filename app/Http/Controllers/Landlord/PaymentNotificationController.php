@@ -117,6 +117,7 @@ class PaymentNotificationController extends Controller
 
         $queued = 0;
         $skipped = 0;
+        $errors = 0;
 
         foreach (PaymentNotification::whereIn('id', $validated['ids'])->get() as $notification) {
             if ($notification->parse_status !== 'failed') {
@@ -125,8 +126,16 @@ class PaymentNotificationController extends Controller
                 continue;
             }
 
-            IngestPaymentNotification::dispatch($notification);
-            $queued++;
+            try {
+                IngestPaymentNotification::dispatch($notification);
+                $queued++;
+            } catch (\Throwable) {
+                $errors++;
+            }
+        }
+
+        if ($errors > 0) {
+            return redirect()->back()->with('warning', "{$queued} encoladas para reprocesar; {$skipped} omitidas (no fallidas); {$errors} con error al encolar.");
         }
 
         if ($skipped > 0) {

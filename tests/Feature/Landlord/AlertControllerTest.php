@@ -431,3 +431,65 @@ test('bulk read validates ids', function () {
         ->post(route('landlord.alerts.read-bulk'), ['ids' => []])
         ->assertSessionHasErrors('ids');
 });
+
+test('bulk read ignores alerts from another owner and non-system notifications', function () {
+    $this->withoutMiddleware(ValidateCsrfToken::class);
+    $this->actingAs($this->admin);
+
+    $otherAdmin = Landlord::factory()->create();
+    $foreign = $otherAdmin->notifications()->create([
+        'id' => Str::uuid(),
+        'type' => 'App\Notifications\SystemAlert',
+        'notifiable_type' => Landlord::class,
+        'notifiable_id' => $otherAdmin->id,
+        'data' => [
+            'category' => 'system',
+            'type' => 'test_alert',
+            'message' => 'Foreign alert',
+            'severity' => 'info',
+        ],
+    ]);
+    $nonSystem = $this->admin->notifications()->create([
+        'id' => Str::uuid(),
+        'type' => 'App\Notifications\SystemAlert',
+        'notifiable_type' => Landlord::class,
+        'notifiable_id' => $this->admin->id,
+        'data' => [
+            'category' => 'payment',
+            'type' => 'test_alert',
+            'message' => 'Non-system alert',
+            'severity' => 'info',
+        ],
+    ]);
+
+    $this->post(route('landlord.alerts.read-bulk'), [
+        'ids' => [(string) $foreign->id, (string) $nonSystem->id],
+    ])->assertOk();
+
+    expect($otherAdmin->notifications()->find($foreign->id)?->read_at)->toBeNull()
+        ->and($this->admin->notifications()->find($nonSystem->id)?->read_at)->toBeNull();
+});
+
+test('bulk read rejects more than 100 ids', function () {
+    $this->withoutMiddleware(ValidateCsrfToken::class);
+    $this->actingAs($this->admin);
+
+    $notification = $this->admin->notifications()->create([
+        'id' => Str::uuid(),
+        'type' => 'App\Notifications\SystemAlert',
+        'notifiable_type' => Landlord::class,
+        'notifiable_id' => $this->admin->id,
+        'data' => [
+            'category' => 'system',
+            'type' => 'test_alert',
+            'message' => 'Cap test',
+            'severity' => 'info',
+        ],
+    ]);
+
+    $this->from(route('landlord.alerts.index'))
+        ->post(route('landlord.alerts.read-bulk'), [
+            'ids' => array_fill(0, 101, (string) $notification->id),
+        ])
+        ->assertSessionHasErrors('ids');
+});

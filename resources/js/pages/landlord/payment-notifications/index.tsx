@@ -7,7 +7,7 @@ import {
     ChevronUp,
     RefreshCw,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import {
     TABLE_HEADER_CELL_CLASS,
@@ -76,6 +76,7 @@ export default function PaymentNotificationsIndex({
     const [submittingId, setSubmittingId] = useState<number | null>(null);
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [bulkConfirmOpen, setBulkConfirmOpen] = useState(false);
+    const [bulkProcessing, setBulkProcessing] = useState(false);
     const failedIdsOnPage = notifications.data
         .filter((item) => item.parse_status === 'failed')
         .map((item) => item.id);
@@ -99,12 +100,28 @@ export default function PaymentNotificationsIndex({
         setSelectedIds(checked ? new Set(failedIdsOnPage) : new Set<number>());
     }
 
+    // Drop selections that are no longer visible (filter/pagination changed).
+    useEffect(() => {
+        setSelectedIds((prev) => {
+            const next = new Set(
+                [...prev].filter((id) => failedIdsOnPage.includes(id)),
+            );
+            return next.size === prev.size ? prev : next;
+        });
+    }, [notifications.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
     function handleBulkReprocess() {
+        if (bulkProcessing) {
+            return;
+        }
+
         router.post(
             '/admin/payment-notifications/reprocess-bulk',
             { ids: [...selectedIds] },
             {
                 preserveScroll: true,
+                onStart: () => setBulkProcessing(true),
+                onFinish: () => setBulkProcessing(false),
                 onSuccess: () => {
                     setBulkConfirmOpen(false);
                     setSelectedIds(new Set());
@@ -405,6 +422,7 @@ export default function PaymentNotificationsIndex({
                                             </DialogClose>
                                             <Button
                                                 onClick={handleBulkReprocess}
+                                                disabled={bulkProcessing}
                                                 data-testid="confirm-bulk-reprocess-btn"
                                             >
                                                 Reprocesar
@@ -610,7 +628,7 @@ export default function PaymentNotificationsIndex({
                                                                 className="border-b"
                                                             >
                                                                 <td
-                                                                    colSpan={6}
+                                                                    colSpan={7}
                                                                     className="bg-muted/30 px-4 pt-0 pb-4"
                                                                 >
                                                                     <div className="space-y-3 pt-3">

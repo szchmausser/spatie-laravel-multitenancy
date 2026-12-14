@@ -1,6 +1,6 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Bell, Check, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -137,12 +137,30 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
         setSelectedIds(checked ? new Set(unreadIdsOnPage) : new Set<string>());
     }
 
+    const [bulkProcessing, setBulkProcessing] = useState(false);
+
+    // Drop selections that are no longer visible (filter/pagination changed).
+    useEffect(() => {
+        setSelectedIds((prev) => {
+            const next = new Set(
+                [...prev].filter((id) => unreadIdsOnPage.includes(id)),
+            );
+            return next.size === prev.size ? prev : next;
+        });
+    }, [alerts.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
     function handleBulkMarkRead() {
+        if (bulkProcessing) {
+            return;
+        }
+
         router.post(
             '/admin/alerts/read-bulk',
             { ids: [...selectedIds] },
             {
                 preserveScroll: true,
+                onStart: () => setBulkProcessing(true),
+                onFinish: () => setBulkProcessing(false),
                 onSuccess: () => setSelectedIds(new Set()),
             },
         );
@@ -384,6 +402,7 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                                         <Button
                                             size="sm"
                                             onClick={handleBulkMarkRead}
+                                            disabled={bulkProcessing}
                                             data-testid="bulk-mark-read-btn"
                                         >
                                             Marcar leídas ({selectedIds.size})
