@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Copy, Check, Pencil } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { TABLE_CLASS } from '@/lib/table-styles';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { DeviceShowPageProps, DeviceHeartbeat } from '@/types/models';
@@ -292,7 +293,7 @@ export default function DeviceShow({ device, heartbeats }: Props) {
                         ) : (
                             <>
                                 <div className="overflow-x-auto">
-                                    <table className="w-full text-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-muted/40">
+                                    <table className={TABLE_CLASS}>
                                         <thead>
                                             <tr className="border-b text-left text-muted-foreground">
                                                 <th className="px-6 py-3 font-medium">

@@ -40,6 +40,14 @@ export default function AdminPanel({
         polling_interval_seconds,
     );
 
+    // New alerts (destructive) take priority over unread-only (amber).
+    const alertsIconClass =
+        newAlerts > 0
+            ? 'text-destructive'
+            : unreadAlerts > 0
+              ? 'text-amber-600 dark:text-amber-400'
+              : '';
+
     const alertsSummary =
         [
             newAlerts > 0 ? `${newAlerts} nuevas` : null,
@@ -108,7 +116,7 @@ export default function AdminPanel({
                         >
                             <div className="flex items-center gap-2">
                                 <AlertTriangle
-                                    className={`h-4 w-4 shrink-0 ${newAlerts > 0 ? 'text-destructive' : unreadAlerts > 0 ? 'text-amber-600 dark:text-amber-400' : ''}`}
+                                    className={`h-4 w-4 shrink-0 ${alertsIconClass}`}
                                 />
                                 <span className="text-sm font-medium">
                                     Alertas

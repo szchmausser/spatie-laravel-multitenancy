@@ -3,6 +3,7 @@ import { Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Pagination } from '@/components/landlord/pagination';
 import {
+    TABLE_CLASS,
     TABLE_HEADER_CELL_CLASS,
     TABLE_HEADER_ROW_CLASS,
 } from '@/lib/table-styles';
@@ -86,7 +87,7 @@ export default function NotificationHistory({ logs }: HistoryProps) {
                         className="rounded-lg border"
                         data-testid="history-table"
                     >
-                        <table className="w-full text-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-muted/40">
+                        <table className={TABLE_CLASS}>
                             <thead>
                                 <tr className={TABLE_HEADER_ROW_CLASS}>
                                     <th className={TABLE_HEADER_CELL_CLASS}>

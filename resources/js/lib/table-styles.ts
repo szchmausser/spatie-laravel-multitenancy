@@ -8,3 +8,6 @@ export const TABLE_HEADER_ROW_CLASS =
 
 export const TABLE_HEADER_CELL_CLASS =
     'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide';
+
+export const TABLE_CLASS =
+    'w-full text-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-muted/40';

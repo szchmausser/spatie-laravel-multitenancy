@@ -3,6 +3,7 @@ import { Check, Copy, Eye, Plus, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import {
+    TABLE_CLASS,
     TABLE_HEADER_CELL_CLASS,
     TABLE_HEADER_ROW_CLASS,
 } from '@/lib/table-styles';
@@ -130,7 +131,7 @@ export default function DeviceIndex({ devices }: PageProps) {
                     <Card>
                         <CardContent className="p-0">
                             <div className="overflow-x-auto">
-                                <table className="w-full text-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-muted/40">
+                                <table className={TABLE_CLASS}>
                                     <thead>
                                         <tr className={TABLE_HEADER_ROW_CLASS}>
                                             <th

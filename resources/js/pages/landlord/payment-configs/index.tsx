@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { TABLE_CLASS } from '@/lib/table-styles';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -81,7 +82,7 @@ export default function PaymentConfigIndex({ configsByType }: PageProps) {
                                 </CardHeader>
                                 <CardContent className="p-0">
                                     <div className="overflow-x-auto">
-                                        <table className="w-full text-sm [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-muted/40">
+                                        <table className={TABLE_CLASS}>
                                             <thead>
                                                 <tr className="border-b text-left text-muted-foreground">
                                                     <th className="px-6 py-3 font-medium">
