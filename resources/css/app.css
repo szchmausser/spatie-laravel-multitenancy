@@ -132,6 +132,30 @@
     --sidebar-ring: oklch(0.65 0 0);
 }
 
+/* Landlord console rail: permanent dark sidebar (DESIGN.md
+   "La sala de control"), scoped to the admin Sidebar only.
+   Both primitive and @theme alias vars are pinned because the
+   aliases resolve at :root and would otherwise stay light. */
+.landlord-sidebar {
+    color: oklch(0.985 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.985 0 0);
+    --sidebar-primary-foreground: oklch(0.205 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(0.269 0 0);
+    --sidebar-ring: oklch(0.65 0 0);
+    --color-sidebar: oklch(0.205 0 0);
+    --color-sidebar-foreground: oklch(0.985 0 0);
+    --color-sidebar-primary: oklch(0.985 0 0);
+    --color-sidebar-primary-foreground: oklch(0.205 0 0);
+    --color-sidebar-accent: oklch(0.269 0 0);
+    --color-sidebar-accent-foreground: oklch(0.985 0 0);
+    --color-sidebar-border: oklch(0.269 0 0);
+    --color-sidebar-ring: oklch(0.65 0 0);
+}
+
 @layer base {
     * {
         @apply border-border;

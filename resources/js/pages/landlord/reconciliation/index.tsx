@@ -152,7 +152,13 @@ export default function ReconciliationDashboard({
                         className={KPI_CARD_LINK_CLASS}
                         aria-label="Ver alertas activas"
                     >
-                        <Card data-testid="kpi-alerts">
+                        <Card
+                            data-testid="kpi-alerts"
+                            className={cn(
+                                activeAlerts > 0 &&
+                                    'border-l-4 border-l-destructive',
+                            )}
+                        >
                             <CardHeader className="pb-2">
                                 <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                                     <span className={KPI_ICON_CHIP_CLASS}>
@@ -180,7 +186,13 @@ export default function ReconciliationDashboard({
                         className={KPI_CARD_LINK_CLASS}
                         aria-label="Ver notificaciones fallidas"
                     >
-                        <Card data-testid="kpi-failed">
+                        <Card
+                            data-testid="kpi-failed"
+                            className={cn(
+                                failedNotifications > 0 &&
+                                    'border-l-4 border-l-amber-500',
+                            )}
+                        >
                             <CardHeader className="pb-2">
                                 <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                                     <span className={KPI_ICON_CHIP_CLASS}>
