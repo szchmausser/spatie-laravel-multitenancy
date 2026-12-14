@@ -30,6 +30,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { cn, formatPrice, formatDateTime } from '@/lib/utils';
+import { FOCUS_RING_CLASS } from '@/lib/focus-styles';
 import type { BreadcrumbItem } from '@/types';
 import type { MatchedPaymentItem } from '@/types/models';
 
@@ -462,7 +463,8 @@ export default function MatchedPayments({
                                     preserveScroll
                                     preserveState
                                     className={cn(
-                                        'flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm transition-colors focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none',
+                                        'flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm transition-colors',
+                                        FOCUS_RING_CLASS,
                                         link.active
                                             ? 'bg-primary text-primary-foreground'
                                             : 'text-muted-foreground hover:bg-muted',

@@ -18,6 +18,7 @@ import {
     type StatusTone,
 } from '@/components/landlord/status-badge';
 import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
+import { FOCUS_RING_CLASS } from '@/lib/focus-styles';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -663,7 +664,8 @@ export default function PaymentNotificationsIndex({
                                     preserveScroll
                                     preserveState
                                     className={cn(
-                                        'flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm transition-colors focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none',
+                                        'flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm transition-colors',
+                                        FOCUS_RING_CLASS,
                                         link.active
                                             ? 'bg-primary text-primary-foreground'
                                             : 'text-muted-foreground hover:bg-muted',

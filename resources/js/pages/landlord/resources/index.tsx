@@ -16,6 +16,7 @@ import {
     TABLE_HEADER_CELL_CLASS,
     TABLE_HEADER_ROW_CLASS,
 } from '@/lib/table-styles';
+import { FOCUS_RING_CLASS } from '@/lib/focus-styles';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -149,7 +150,9 @@ export default function ResourcesIndex({
 
             {/* Reference table: resource state semantics */}
             <details className="mb-6 rounded-lg border bg-card px-6 py-4">
-                <summary className="cursor-pointer rounded-md text-base font-semibold focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none">
+                <summary
+                    className={`cursor-pointer rounded-md text-base font-semibold ${FOCUS_RING_CLASS}`}
+                >
                     Semántica de acceso a recursos
                     <span className="ml-2 text-xs font-normal text-muted-foreground">
                         ¿Qué significa cada acceso?

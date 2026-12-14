@@ -42,7 +42,9 @@ export function FilterActions({
     onApply: () => void;
     /** When provided, a Limpiar action is rendered next to Filtrar. */
     onClear?: () => void;
+    /** Page-level browser-test hooks (e.g. payment-notifications filter-btn). */
     applyTestId?: string;
+    /** Page-level browser-test hooks (e.g. clear-filters-btn). */
     clearTestId?: string;
     clearLabel?: string;
 }) {
