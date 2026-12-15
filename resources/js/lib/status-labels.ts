@@ -1,4 +1,4 @@
-import type { StatusTone } from '@/components/landlord/status-badge';
+import type { StatusTone } from '@/lib/status-styles';
 
 export type StatusConfig = {
     label: string;
@@ -14,6 +14,22 @@ export const PAYMENT_STATUS_CONFIG: Record<string, StatusConfig> = {
     pending: { label: 'Pendientes', tone: 'attention' },
     verified: { label: 'Verificados', tone: 'neutral' },
     cancelled: { label: 'Cancelados', tone: 'error' },
+};
+
+export const SUBSCRIPTION_STATUS_CONFIG: Record<string, StatusConfig> = {
+    active: { label: 'activo', tone: 'success' },
+    expired: { label: 'expirado', tone: 'error' },
+    cancelled: { label: 'cancelado', tone: 'error' },
+    trialing: { label: 'en prueba', tone: 'info' },
+    unknown: { label: 'desconocido', tone: 'muted' },
+};
+
+export const ORDER_STATUS_CONFIG: Record<string, StatusConfig> = {
+    pending: { label: 'pendiente', tone: 'attention' },
+    paid: { label: 'pagada', tone: 'success' },
+    cancelled: { label: 'cancelada', tone: 'error' },
+    expired: { label: 'expirada', tone: 'error' },
+    failed: { label: 'fallida', tone: 'error' },
 };
 
 export const PAYMENT_NOTIFICATION_STATUS_CONFIG: Record<string, StatusConfig> =

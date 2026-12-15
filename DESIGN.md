@@ -1,6 +1,6 @@
 ---
-name: Spatie Laravel Multitenancy — Landlord Console
-description: Operate-mode admin console for a multitenancy SaaS operator: control-room clarity over tenants, payments and devices.
+name: Spatie Laravel Multitenancy — Product UI
+description: Operate-mode product console (landlord, admin, tenant, billing, settings, auth) built on one shared component system: control-room clarity, flat tonal surfaces, one reserved attention accent and tokenized semantic states.
 colors:
   ink: "oklch(0.145 0 0)"
   paper: "oklch(1 0 0)"
@@ -11,7 +11,19 @@ colors:
   border-line: "oklch(0.922 0 0)"
   focus-ring: "oklch(0.55 0 0)"
   attention-amber: "oklch(0.828 0.189 84.429)"
+  attention-surface: "oklch(0.987 0.022 95.277)"
+  attention-ink: "oklch(0.555 0.163 48.998)"
+  attention-border: "oklch(0.879 0.169 91.605)"
+  success: "oklch(0.52 0.13 150)"
+  success-surface: "oklch(0.962 0.044 156.743)"
+  success-border: "oklch(0.871 0.12 154)"
+  info: "oklch(0.5 0.15 250)"
+  info-surface: "oklch(0.97 0.014 254.604)"
+  info-border: "oklch(0.882 0.059 254.128)"
   alert-red: "oklch(0.577 0.245 27.325)"
+  alert-surface: "oklch(0.971 0.013 17.38)"
+  alert-border: "oklch(0.885 0.062 18.334)"
+  overlay: "oklch(0 0 0 / 0.8)"
   sidebar-paper: "oklch(0.985 0 0)"
   paper-dark: "oklch(0.145 0 0)"
   ink-dark: "oklch(0.985 0 0)"
@@ -87,15 +99,15 @@ components:
     padding: "0.375rem 0.5rem"
 ---
 
-# Design System: Spatie Laravel Multitenancy — Landlord Console
+# Design System: Spatie Laravel Multitenancy — Product UI
 
 ## Overview
 
 **Creative North Star: "La sala de control"**
 
-This is an Operate surface: an authenticated admin console where one operator keeps many tenant businesses running — proving incoming bank payments, watching devices, and steering plans and subscriptions. The design behaves like a control room, not a marketing site: familiar patterns, instant scannability, and zero decorative friction between the operator and the next exception to resolve.
+This design system covers the whole product console — the landlord operator surface (tenants, payments, devices, reconciliation), admin, tenant, billing, settings and auth. The landlord panel remains the most controlled expression, but every screen shares the same primitives, spacing rhythm, state languages and flat surface treatment: familiar patterns, instant scannability, and zero decorative friction between the user and the next task.
 
-The visual system is restrained by doctrine: a monochrome neutral base, one sans family, flat tonal layering, and a single reserved accent — attention amber — that only appears when something needs the operator. Brand lives in precise details (the queued "Necesita atención" section, grouped navigation, live count badges), never in ornament. The landlord UI is Spanish-language; enum values, routes, and keys underneath stay unchanged, and only display text is localized. This file's frontmatter is normative; `.impeccable/design.json` is a derived sidecar regenerated from this file via `impeccable document`, never edited independently.
+The visual system is restrained by doctrine: a monochrome neutral base, one sans family, flat tonal layering, tokenized semantic success/info states, and a single reserved accent — attention amber — that only appears when something needs attention. Brand lives in precise details (the queued "Necesita atención" section, grouped navigation, live count badges), never in ornament. Display text on the landlord side is Spanish; enum values, routes, and keys underneath stay unchanged, and only display text is localized. Shared components keep copy as props so each surface keeps its language. This file's frontmatter is normative; `.impeccable/design.json` is a derived sidecar regenerated from this file via `impeccable document`, never edited independently.
 
 **Key Characteristics:**
 
@@ -126,7 +138,10 @@ A near-black ink on white paper, dark mode inverted with the same discipline. Co
 - **Border Line** (oklch(0.922 0 0)): hairline borders on cards, inputs, dividers.
 - **Sidebar Paper** (oklch(0.985 0 0)): the navigation rail sits one tonal step below the content paper so the chrome reads as a second layer.
 - **Focus Ring** (oklch(0.55 0 0)): keyboard focus outline, solid (never at reduced opacity), at least 3:1 against its surface in both modes.
-- **Alert Red** (oklch(0.577 0.245 27.325)): destructive actions and error text only.
+- **Alert Red** (oklch(0.577 0.245 27.325)): destructive actions and error text only; surfaces use `--destructive-surface`/`--destructive-border`.
+- **Success / Info** (oklch(0.52 0.13 150) / oklch(0.5 0.15 250)): tokenized semantic positive/informational states (green/blue desaturated) paired with surface/border tokens and dark-mode equivalents. Never introduce raw Tailwind hues (`text-green-*`, `bg-blue-*`, `text-amber-*`); use `StatusBadge`, `Badge`, `Alert` or the semantic tokens.
+- **Attention surfaces** (`--attention-surface` / `--attention-border` / `--attention-foreground`): amber tinted containers for warnings and unread/attention counts, with dark-mode parity.
+- **Overlay** (oklch(0 0 0 / 0.8)): modal and drawer scrim token.
 - **Dark set** (paper-dark, ink-dark, border-dark, focus-ring-dark, sidebar-dark): the same roles inverted for dark mode; the focus ring lightens to stay visible on dark surfaces.
 
 ### Named Rules
@@ -172,10 +187,10 @@ Contained and precise: familiar Operate components with every state present (def
 
 ### Buttons
 
-- **Shape:** medium radius (0.5rem), height 36px default (`h-9`), 40px large.
+- **Shape:** medium radius (0.5rem), height 36px (`h-9`) for default and compact `sm` (narrower horizontal padding), 40px large; icon buttons are 36px (`size-9`). No ad-hoc `h-7`/`h-8`/`h-10` overrides on call sites.
 - **Primary:** ink background, paper text; the single filled action per view.
-- **Hover / Focus:** subtle background shift on hover; focus-visible is a solid 3px ring in the focus token at full opacity — never reduced-opacity rings.
-- **Secondary / Ghost / Tertiary:** outline (transparent with border) for the standard secondary action; ghost for row-level icon actions, always with an accessible name.
+- **States:** hover, pressed (`active`), focus-visible solid 3px ring in the focus token at full opacity, disabled 50%, loading with spinner + `aria-busy` (never text-only swaps). Destructive buttons use the red fill with a neutral focus ring and tokenized on-color.
+- **Secondary / Ghost / Tertiary:** outline (transparent with border) for the standard secondary action and dialog cancel; ghost for row-level icon actions, always with an accessible name.
 
 ### Cards / Containers
 
@@ -183,7 +198,18 @@ Contained and precise: familiar Operate components with every state present (def
 - **Background:** card surface token; page shells may sit directly on the background without a card.
 - **Shadow Strategy:** flat at rest per the Flat-By-Default Rule.
 - **Border:** 1px border token.
+- **Variants:** `default` (24px rhythm), `dense` (16px), `flush` for tables/lists with edge-to-edge dividers, and `stat` for KPI cards. Header divider is optional; KPI/filter headers omit it.
 - **Internal Padding:** 24px header/content rhythm (16px on dense operational cards).
+
+### Shared Structural Components
+
+- `PageShell`/`PageHeader`: one page container rhythm (`p-6` padded, `p-4` dense) and one `h1` with description, meta badges and right-aligned actions.
+- `SectionCard`, `TableCard`, `ListCard`/`ListRow`: consistent card/list/table shells; tables always scroll horizontally inside their card and share header/cell/hover/empty tokens.
+- `EmptyState`, `RowActions`/`IconActionButton`, `Pagination`/`ServerPagination`: unified empty states, 36px row targets with mandatory accessible labels, and one pagination implementation.
+- `Field`, `SubmitButton`, `FormActions`, `FormPage`: field label + control + hint/error with `aria-invalid`/`aria-describedby` wiring; consistent form pages with cancel/submit in the header.
+- `ConfirmDialog`: standard confirmation header/footer, outline cancel, destructive/confirm action with loading, and close-on-success semantics. Trigger elements keep their own `data-testid`.
+- `StatusBadge`: tones `error | attention | success | info | neutral | muted` mapped to shared Badge variants; labels come from per-domain maps in `lib/status-labels.ts`.
+- `PollingIndicator`: static refresh icon with `aria-live` status copy (no perpetual spinner).
 
 ### Inputs / Fields
 
@@ -226,3 +252,5 @@ One contract: the middleware derives `flash.toasts[]` (error, warning, success �
 - **Don't** encode meaning in glyphs alone (`5n`, `⚠` suffixes) or color alone.
 - **Don't** add heavy shadows, glassmorphism, or animated page-load choreography — motion is 150–250ms and only signals state.
 - **Don't** duplicate label/nav maps per page; extend the shared source.
+- **Don't** use raw Tailwind color scales (`green-*`, `red-*`, `amber-*`, `blue-*`, `gray-*`) in product UI; use semantic tokens, `StatusBadge`, `Badge` or `Alert` variants.
+- **Don't** create one-off button heights, card paddings, focus rings or table class strings; consume the shared primitives and structural components.

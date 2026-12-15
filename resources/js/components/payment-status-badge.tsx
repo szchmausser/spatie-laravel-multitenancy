@@ -1,77 +1,29 @@
-import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
+import { StatusBadge } from '@/components/ui/status-badge';
+import type { StatusTone } from '@/lib/status-styles';
 
 type PaymentStatusBadgeProps = {
     status: string;
 };
 
-const statusConfig: Record<
-    string,
-    {
-        variant: 'default' | 'secondary' | 'destructive' | 'outline';
-        className: string;
-        label: string;
-    }
-> = {
-    pending: {
-        variant: 'outline',
-        className: 'border-amber-300 bg-amber-50 text-amber-700',
-        label: 'Pendiente',
-    },
-    verified: {
-        variant: 'default',
-        className: '',
-        label: 'Verificado',
-    },
-    cancelled: {
-        variant: 'destructive',
-        className: '',
-        label: 'Cancelado',
-    },
-    paid: {
-        variant: 'default',
-        className: '',
-        label: 'Pagado',
-    },
-    active: {
-        variant: 'default',
-        className: '',
-        label: 'Activo',
-    },
-    trialing: {
-        variant: 'outline',
-        className: 'border-amber-300 bg-amber-50 text-amber-700',
-        label: 'Prueba',
-    },
-    expired: {
-        variant: 'destructive',
-        className: '',
-        label: 'Expirado',
-    },
+const statusConfig: Record<string, { tone: StatusTone; label: string }> = {
+    pending: { tone: 'attention', label: 'Pendiente' },
+    verified: { tone: 'success', label: 'Verificado' },
+    cancelled: { tone: 'error', label: 'Cancelado' },
+    paid: { tone: 'success', label: 'Pagado' },
+    active: { tone: 'success', label: 'Activo' },
+    trialing: { tone: 'info', label: 'Prueba' },
+    expired: { tone: 'error', label: 'Expirado' },
 };
 
-/**
- * Renders a colored badge for Order or Payment status strings.
- *
- * Color scheme:
- * - Pending / trialing → Orange (waiting for action)
- * - Verified / paid / active → Green (completed successfully)
- * - Cancelled / expired → Red (rejected or terminated)
- */
 export function PaymentStatusBadge({ status }: PaymentStatusBadgeProps) {
     const config = statusConfig[status] ?? {
-        variant: 'outline' as const,
-        className: '',
+        tone: 'muted' as const,
         label: status,
     };
 
     return (
-        <Badge
-            variant={config.variant}
-            className={cn(config.className)}
-            data-testid={`status-badge-${status}`}
-        >
+        <StatusBadge tone={config.tone} testId={`status-badge-${status}`}>
             {config.label}
-        </Badge>
+        </StatusBadge>
     );
 }

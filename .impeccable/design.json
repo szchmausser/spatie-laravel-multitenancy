@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-12T13:59:06Z",
-  "title": "Design System: Spatie Laravel Multitenancy — Landlord Console",
+  "title": "Design System: Spatie Laravel Multitenancy — Product UI",
   "extensions": {
     "colorMeta": {
       "ink": {
@@ -79,6 +79,81 @@
           "oklch(0.96 0.025 27)"
         ]
       },
+      "success": {
+        "role": "neutral",
+        "displayName": "Semantic Success",
+        "canonical": "oklch(0.52 0.13 150)",
+        "tonalRamp": [
+          "oklch(0.2 0.05 150)",
+          "oklch(0.32 0.08 150)",
+          "oklch(0.42 0.11 150)",
+          "oklch(0.52 0.13 150)",
+          "oklch(0.64 0.13 150)",
+          "oklch(0.76 0.1 150)",
+          "oklch(0.87 0.06 150)",
+          "oklch(0.96 0.03 150)"
+        ]
+      },
+      "info": {
+        "role": "neutral",
+        "displayName": "Semantic Info",
+        "canonical": "oklch(0.5 0.15 250)",
+        "tonalRamp": [
+          "oklch(0.2 0.06 250)",
+          "oklch(0.31 0.09 250)",
+          "oklch(0.41 0.12 250)",
+          "oklch(0.5 0.15 250)",
+          "oklch(0.62 0.14 250)",
+          "oklch(0.75 0.11 250)",
+          "oklch(0.87 0.06 250)",
+          "oklch(0.96 0.02 250)"
+        ]
+      },
+      "attention-surface": {
+        "role": "primary",
+        "displayName": "Attention Surface",
+        "canonical": "oklch(0.987 0.022 95.277)",
+        "tonalRamp": [
+          "oklch(0.25 0.05 84)",
+          "oklch(0.38 0.08 84)",
+          "oklch(0.52 0.11 84)",
+          "oklch(0.66 0.13 84)",
+          "oklch(0.78 0.13 84)",
+          "oklch(0.87 0.1 84)",
+          "oklch(0.94 0.05 84)",
+          "oklch(0.987 0.022 95.277)"
+        ]
+      },
+      "attention-ink": {
+        "role": "primary",
+        "displayName": "Attention Ink",
+        "canonical": "oklch(0.555 0.163 48.998)",
+        "tonalRamp": [
+          "oklch(0.2 0.05 48)",
+          "oklch(0.32 0.09 48)",
+          "oklch(0.44 0.13 48)",
+          "oklch(0.555 0.163 48.998)",
+          "oklch(0.67 0.16 48)",
+          "oklch(0.79 0.12 48)",
+          "oklch(0.89 0.07 48)",
+          "oklch(0.96 0.03 48)"
+        ]
+      },
+      "overlay": {
+        "role": "neutral",
+        "displayName": "Overlay Scrim",
+        "canonical": "oklch(0 0 0 / 0.8)",
+        "tonalRamp": [
+          "oklch(0 0 0 / 0.9)",
+          "oklch(0.1 0 0 / 0.85)",
+          "oklch(0.2 0 0 / 0.75)",
+          "oklch(0.3 0 0 / 0.65)",
+          "oklch(0.45 0 0 / 0.5)",
+          "oklch(0.6 0 0 / 0.35)",
+          "oklch(0.8 0 0 / 0.2)",
+          "oklch(0.95 0 0 / 0.1)"
+        ]
+      },
       "focus-ring": {
         "role": "neutral",
         "displayName": "Focus Ring",
@@ -153,7 +228,7 @@
       "refersTo": "button-primary",
       "description": "The single filled action per view (Guardar, Confirmar, Enviar).",
       "html": "<button class=\"ds-btn-primary\">Guardar</button>",
-      "css": ".ds-btn-primary { background: var(--color-primary); color: var(--color-primary-foreground); border: none; border-radius: 0.5rem; padding: 0.5rem 1rem; font: 500 0.875rem 'Instrument Sans', sans-serif; cursor: pointer; transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: oklch(0.28 0 0); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-ring); } .ds-btn-primary:disabled { opacity: 0.5; pointer-events: none; }"
+      "css": ".ds-btn-primary { background: var(--color-primary); color: var(--color-primary-foreground); border: none; border-radius: 0.5rem; height: 2.25rem; padding: 0.5rem 1rem; font: 500 0.875rem 'Instrument Sans', sans-serif; cursor: pointer; transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: color-mix(in oklab, var(--color-primary) 90%, transparent); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-ring); } .ds-btn-primary:disabled { opacity: 0.5; pointer-events: none; }"
     },
     {
       "name": "Destructive Button",
@@ -161,7 +236,7 @@
       "refersTo": "button-destructive",
       "description": "Destructive confirms (Eliminar, Retirar) — always paired with an explanatory dialog.",
       "html": "<button class=\"ds-btn-destructive\">Eliminar</button>",
-      "css": ".ds-btn-destructive { background: var(--color-destructive); color: #ffffff; border: none; border-radius: 0.5rem; padding: 0.5rem 1rem; font: 500 0.875rem 'Instrument Sans', sans-serif; cursor: pointer; transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-destructive:hover { background: oklch(0.5 0.22 27); } .ds-btn-destructive:focus-visible { outline: none; box-shadow: 0 0 0 3px oklch(0.577 0.245 27.325 / 0.35); } .ds-btn-destructive:disabled { opacity: 0.5; pointer-events: none; }"
+      "css": ".ds-btn-destructive { background: var(--color-destructive); color: var(--color-destructive-on); border: none; border-radius: 0.5rem; height: 2.25rem; padding: 0.5rem 1rem; font: 500 0.875rem 'Instrument Sans', sans-serif; cursor: pointer; transition: background 0.2s cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-destructive:hover { background: color-mix(in oklab, var(--color-destructive) 90%, transparent); } .ds-btn-destructive:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--color-ring); } .ds-btn-destructive:disabled { opacity: 0.5; pointer-events: none; }"
     },
     {
       "name": "Outline Button",
@@ -193,7 +268,7 @@
       "refersTo": "badge-attention",
       "description": "Amber count pill for unread/pending attention; number plus words, never glyphs alone.",
       "html": "<span class=\"ds-badge-attention\">5 sin leer</span>",
-      "css": ".ds-badge-attention { background: #fffbeb; color: #b45309; border: 1px solid #fcd34d; border-radius: 9999px; padding: 0.125rem 0.5rem; font: 500 0.75rem 'Instrument Sans', sans-serif; }"
+      "css": ".ds-badge-attention { background: var(--color-attention-surface); color: var(--color-attention-foreground); border: 1px solid var(--color-attention-border); border-radius: 9999px; padding: 0.125rem 0.5rem; font: 500 0.75rem 'Instrument Sans', sans-serif; }"
     },
     {
       "name": "Sidebar Nav Item",
@@ -214,13 +289,14 @@
   ],
   "narrative": {
     "northStar": "La sala de control",
-    "overview": "This is an Operate surface: an authenticated admin console where one operator keeps many tenant businesses running — proving incoming bank payments, watching devices, and steering plans and subscriptions. The design behaves like a control room, not a marketing site: familiar patterns, instant scannability, and zero decorative friction between the operator and the next exception to resolve. The visual system is restrained by doctrine: a monochrome neutral base, one sans family, flat tonal layering, and a single reserved accent — attention amber — that only appears when something needs the operator. Brand lives in precise details (the queued Necesita atención section, grouped navigation, live count badges), never in ornament. The landlord UI is Spanish-language; enum values, routes, and keys underneath stay unchanged, and only display text is localized.",
+    "overview": "This design system covers the whole product console — the landlord operator surface (tenants, payments, devices, reconciliation), admin, tenant, billing, settings and auth. The landlord panel remains the most controlled expression, but every screen shares the same primitives, spacing rhythm, state languages and flat surface treatment: familiar patterns, instant scannability, and zero decorative friction between the user and the next task. The visual system is restrained by doctrine: a monochrome neutral base, one sans family, flat tonal layering, tokenized semantic success/info states, and a single reserved accent — attention amber — that only appears when something needs attention. Brand lives in precise details (the queued Necesita atención section, grouped navigation, live count badges), never in ornament. Display text on the landlord side is Spanish; enum values, routes, and keys underneath stay unchanged, and only display text is localized. Shared components keep copy as props so each surface keeps its language.",
     "keyCharacteristics": [
       "Monochrome oklch neutrals with an amber reserved exclusively for attention states",
       "One type family (Instrument Sans) on a fixed rem scale; no display pairing",
       "Flat tonal surfaces separated by hairline borders, not shadows",
       "Single-source navigation (admin-nav) and status label maps — no duplicated vocabularies",
-      "Spanish display copy everywhere on the landlord side; values never translated"
+      "Tokenized semantic success/info states with dark-mode parity; no raw Tailwind hues",
+      "Shared primitives and structural components for pages, cards, lists, tables, fields and dialogs"
     ],
     "rules": [
       {
@@ -230,7 +306,7 @@
       },
       {
         "name": "The One Voice Rule",
-        "body": "Status is spoken with text labels backed by one shared map per domain (subscription and order labels in lib/subscription-utils); color is never the only carrier of meaning.",
+        "body": "Status is spoken with text labels backed by one shared map per domain (subscription and order labels in lib/status-labels); color is never the only carrier of meaning.",
         "section": "colors"
       },
       {
@@ -250,7 +326,7 @@
       "Do use the solid 3px focus ring at full opacity, ≥3:1 in both modes.",
       "Do localize display text via the shared label maps; keys and enum values never change.",
       "Do give every icon-only control an accessible name in the page's language.",
-      "Do derive navigation and status vocabularies from their single sources (admin-nav, lib/subscription-utils)."
+      "Do derive navigation and status vocabularies from their single sources (admin-nav, lib/status-labels)."
     ],
     "donts": [
       "Don't introduce decorative hues, gradients, or a second accent competing with amber.",
@@ -258,7 +334,9 @@
       "Don't ship hover-only actions (the device token copy is always visible and focuseable).",
       "Don't encode meaning in glyphs alone (5n, ⚠ suffixes) or color alone.",
       "Don't add heavy shadows, glassmorphism, or animated page-load choreography — motion is 150–250ms and only signals state.",
-      "Don't duplicate label/nav maps per page; extend the shared source."
+      "Don't duplicate label/nav maps per page; extend the shared source.",
+      "Don't use raw Tailwind color scales (green-*, red-*, amber-*, blue-*, gray-*) in product UI; use semantic tokens, StatusBadge, Badge or Alert variants.",
+      "Don't create one-off button heights, card paddings, focus rings or table class strings; consume the shared primitives and structural components."
     ]
   }
 }
