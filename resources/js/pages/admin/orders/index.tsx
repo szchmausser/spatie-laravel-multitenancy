@@ -3,7 +3,7 @@ import { Search, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 import { PaymentStatusBadge } from '@/components/payment-status-badge';
 import { EmptyState } from '@/components/shared/empty-state';
-import { ListCard, ListRow } from '@/components/shared/list';
+import { EntityCard, EntityGrid } from '@/components/shared/list';
 import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { LabeledActionButton } from '@/components/shared/row-actions';
 import { Input } from '@/components/ui/input';
@@ -79,15 +79,10 @@ export default function OrdersPage({ orders }: OrdersPageProps) {
                 <PageHeader
                     title="Órdenes"
                     description="Órdenes de compra creadas por los tenants"
-                />
-
-                <ListCard
-                    title="Órdenes"
-                    description={`${filteredOrders.length} orden(es) encontrada(s)`}
                     actions={
-                        <div className="flex items-center gap-2">
+                        <div className="relative">
                             <Search
-                                className="h-4 w-4 text-muted-foreground"
+                                className="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
                                 aria-hidden="true"
                             />
                             <Input
@@ -96,75 +91,87 @@ export default function OrdersPage({ orders }: OrdersPageProps) {
                                 placeholder="Buscar por inquilino, plan o ID..."
                                 value={filter}
                                 onChange={(e) => setFilter(e.target.value)}
-                                className="max-w-sm"
+                                className="w-[280px] pl-8"
                             />
                         </div>
                     }
-                >
+                />
+
+                <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="text-base font-semibold">Órdenes</h2>
+                        <p className="text-sm text-muted-foreground">
+                            {filteredOrders.length} orden(es) encontrada(s)
+                        </p>
+                    </div>
+
                     {filteredOrders.length === 0 ? (
                         <EmptyState
+                            variant="card"
                             icon={ShoppingCart}
                             title="No hay órdenes registradas"
                         />
                     ) : (
-                        filteredOrders.map((order) => {
-                            const hasPendingPayment = order.payments.some(
-                                (p) =>
-                                    p.status === 'pending' && p.transaction_id,
-                            );
-                            const hasVerifiedPayment = order.payments.some(
-                                (p) => p.status === 'verified',
-                            );
+                        <EntityGrid>
+                            {filteredOrders.map((order) => {
+                                const hasPendingPayment = order.payments.some(
+                                    (p) =>
+                                        p.status === 'pending' &&
+                                        p.transaction_id,
+                                );
+                                const hasVerifiedPayment = order.payments.some(
+                                    (p) => p.status === 'verified',
+                                );
 
-                            return (
-                                <ListRow
-                                    key={order.id}
-                                    actions={
-                                        <LabeledActionButton
-                                            href={`/admin/orders/${order.id}`}
-                                        >
-                                            Ver detalle
-                                        </LabeledActionButton>
-                                    }
-                                >
-                                    <div className="space-y-1">
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <span className="font-medium">
-                                                {order.tenant.name}
-                                            </span>
-                                            <PaymentStatusBadge
-                                                status={order.status}
-                                            />
-                                            {hasPendingPayment && (
-                                                <StatusBadge tone="attention">
-                                                    Pago reportado
-                                                </StatusBadge>
-                                            )}
-                                            {hasVerifiedPayment && (
-                                                <StatusBadge tone="success">
-                                                    Verificado
-                                                </StatusBadge>
-                                            )}
-                                        </div>
-                                        <div className="text-sm text-muted-foreground">
+                                return (
+                                    <EntityCard
+                                        key={order.id}
+                                        title={order.tenant.name}
+                                        icon={ShoppingCart}
+                                        badges={
+                                            <>
+                                                <PaymentStatusBadge
+                                                    status={order.status}
+                                                />
+                                                {hasPendingPayment && (
+                                                    <StatusBadge tone="attention">
+                                                        Pago reportado
+                                                    </StatusBadge>
+                                                )}
+                                                {hasVerifiedPayment && (
+                                                    <StatusBadge tone="success">
+                                                        Verificado
+                                                    </StatusBadge>
+                                                )}
+                                            </>
+                                        }
+                                        actions={
+                                            <LabeledActionButton
+                                                href={`/admin/orders/${order.id}`}
+                                            >
+                                                Ver detalle
+                                            </LabeledActionButton>
+                                        }
+                                    >
+                                        <p className="text-sm text-muted-foreground">
                                             #{order.id} ·{' '}
                                             {order.plan?.name ??
                                                 order.resource?.name ??
                                                 'Unknown'}{' '}
                                             · {formatPrice(order.total_cents)}
-                                        </div>
-                                        <div className="text-xs text-muted-foreground">
+                                        </p>
+                                        <p className="text-xs text-muted-foreground">
                                             Creada:{' '}
                                             {formatDateTime(order.created_at)}
                                             {order.expires_at &&
                                                 ` · Expira: ${formatDateTime(order.expires_at)}`}
-                                        </div>
-                                    </div>
-                                </ListRow>
-                            );
-                        })
+                                        </p>
+                                    </EntityCard>
+                                );
+                            })}
+                        </EntityGrid>
                     )}
-                </ListCard>
+                </div>
             </PageShell>
         </>
     );

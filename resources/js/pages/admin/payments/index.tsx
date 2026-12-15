@@ -3,7 +3,7 @@ import { Banknote, Eye, Search } from 'lucide-react';
 import { useState } from 'react';
 import { PaymentStatusBadge } from '@/components/payment-status-badge';
 import { EmptyState } from '@/components/shared/empty-state';
-import { ListCard, ListRow } from '@/components/shared/list';
+import { EntityCard, EntityGrid } from '@/components/shared/list';
 import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { LabeledActionButton } from '@/components/shared/row-actions';
 import { Badge } from '@/components/ui/badge';
@@ -118,15 +118,10 @@ export default function PaymentsIndexPage({ payments }: PaymentsPageProps) {
                 <PageHeader
                     title="Pagos"
                     description="Todos los pagos reportados por los tenants"
-                />
-
-                <ListCard
-                    title="Pagos reportados"
-                    description={`${filteredPayments.length} pago(s) encontrado(s)`}
                     actions={
-                        <div className="flex items-center gap-2">
+                        <div className="relative">
                             <Search
-                                className="h-4 w-4 text-muted-foreground"
+                                className="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
                                 aria-hidden="true"
                             />
                             <Input
@@ -134,48 +129,60 @@ export default function PaymentsIndexPage({ payments }: PaymentsPageProps) {
                                 placeholder="Buscar por tenant, referencia o ID..."
                                 value={filter}
                                 onChange={(e) => setFilter(e.target.value)}
-                                className="max-w-sm"
+                                className="w-[280px] pl-8"
                             />
                         </div>
                     }
-                >
+                />
+
+                <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="text-base font-semibold">
+                            Pagos reportados
+                        </h2>
+                        <p className="text-sm text-muted-foreground">
+                            {filteredPayments.length} pago(s) encontrado(s)
+                        </p>
+                    </div>
+
                     {filteredPayments.length === 0 ? (
                         <EmptyState
+                            variant="card"
                             icon={Banknote}
                             title="No hay pagos registrados"
                         />
                     ) : (
-                        filteredPayments.map((payment) => (
-                            <ListRow
-                                key={payment.id}
-                                actions={
-                                    <LabeledActionButton
-                                        icon={Eye}
-                                        href={`/admin/orders/${payment.order.id}`}
-                                    >
-                                        Ver orden
-                                    </LabeledActionButton>
-                                }
-                            >
-                                <div className="space-y-1">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="font-medium">
-                                            {payment.tenant.name}
-                                        </span>
-                                        <PaymentStatusBadge
-                                            status={payment.status}
-                                        />
-                                        <Badge
-                                            variant="outline"
-                                            className="text-xs"
+                        <EntityGrid>
+                            {filteredPayments.map((payment) => (
+                                <EntityCard
+                                    key={payment.id}
+                                    title={payment.tenant.name}
+                                    icon={Banknote}
+                                    badges={
+                                        <>
+                                            <PaymentStatusBadge
+                                                status={payment.status}
+                                            />
+                                            <Badge
+                                                variant="outline"
+                                                className="text-xs"
+                                            >
+                                                {paymentMethodLabel(
+                                                    payment.payment_method,
+                                                )}
+                                            </Badge>
+                                        </>
+                                    }
+                                    actions={
+                                        <LabeledActionButton
+                                            icon={Eye}
+                                            href={`/admin/orders/${payment.order.id}`}
                                         >
-                                            {paymentMethodLabel(
-                                                payment.payment_method,
-                                            )}
-                                        </Badge>
-                                    </div>
-
-                                    <div className="text-sm text-muted-foreground">
+                                            Ver orden
+                                        </LabeledActionButton>
+                                    }
+                                >
+                                    <p className="text-sm text-muted-foreground">
                                         #{payment.id} ·{' '}
                                         {formatPrice(payment.amount_cents)}
                                         {payment.transaction_id && (
@@ -184,8 +191,7 @@ export default function PaymentsIndexPage({ payments }: PaymentsPageProps) {
                                                 · Ref: {payment.transaction_id}
                                             </>
                                         )}
-                                    </div>
-
+                                    </p>
                                     <div className="space-y-0.5 text-xs text-muted-foreground">
                                         <div>
                                             Orden #{payment.order.id} ·{' '}
@@ -196,7 +202,7 @@ export default function PaymentsIndexPage({ payments }: PaymentsPageProps) {
                                             {formatDateTime(payment.created_at)}
                                         </div>
                                         {detailSummary(payment) && (
-                                            <div className="text-xs text-muted-foreground/70">
+                                            <div className="text-muted-foreground/70">
                                                 {detailSummary(payment)}
                                             </div>
                                         )}
@@ -207,11 +213,11 @@ export default function PaymentsIndexPage({ payments }: PaymentsPageProps) {
                                             </div>
                                         )}
                                     </div>
-                                </div>
-                            </ListRow>
-                        ))
+                                </EntityCard>
+                            ))}
+                        </EntityGrid>
                     )}
-                </ListCard>
+                </div>
             </PageShell>
         </>
     );

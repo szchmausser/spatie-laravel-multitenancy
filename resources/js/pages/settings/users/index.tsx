@@ -3,7 +3,7 @@ import { Eye, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
-import { ListCard, ListRow } from '@/components/shared/list';
+import { EntityCard, EntityGrid } from '@/components/shared/list';
 import { PageHeader } from '@/components/shared/page-shell';
 import { LabeledActionButton } from '@/components/shared/row-actions';
 import { Button } from '@/components/ui/button';
@@ -74,14 +74,21 @@ export default function UsersIndex({
                 />
             </div>
 
-            <ListCard>
-                {users.data.length === 0 ? (
-                    <EmptyState icon={Users} title="No users found." />
-                ) : (
-                    users.data.map((user) => (
-                        <ListRow
+            {users.data.length === 0 ? (
+                <EmptyState
+                    variant="card"
+                    icon={Users}
+                    title="No users found."
+                />
+            ) : (
+                <EntityGrid>
+                    {users.data.map((user) => (
+                        <EntityCard
                             key={user.id}
                             testId={`user-row-${user.id}`}
+                            title={user.name}
+                            titleTestId={`user-name-${user.id}`}
+                            icon={Users}
                             actions={
                                 <>
                                     <LabeledActionButton
@@ -136,35 +143,23 @@ export default function UsersIndex({
                                 </>
                             }
                         >
-                            <div className="space-y-1">
-                                <p
-                                    className="flex items-center gap-2 font-medium"
-                                    data-testid={`user-name-${user.id}`}
-                                >
-                                    <Users
-                                        className="h-4 w-4 text-muted-foreground"
-                                        aria-hidden="true"
-                                    />
-                                    {user.name}
-                                </p>
-                                <p
-                                    className="text-sm text-muted-foreground"
-                                    data-testid={`user-email-${user.id}`}
-                                >
-                                    {user.email}
-                                </p>
-                                <div className="mt-1 flex items-center gap-2">
-                                    <StatusBadge tone="muted">
-                                        {user.roles.length > 0
-                                            ? user.roles[0].name
-                                            : 'No role'}
-                                    </StatusBadge>
-                                </div>
+                            <p
+                                className="text-sm text-muted-foreground"
+                                data-testid={`user-email-${user.id}`}
+                            >
+                                {user.email}
+                            </p>
+                            <div className="flex items-center gap-2">
+                                <StatusBadge tone="muted">
+                                    {user.roles.length > 0
+                                        ? user.roles[0].name
+                                        : 'No role'}
+                                </StatusBadge>
                             </div>
-                        </ListRow>
-                    ))
-                )}
-            </ListCard>
+                        </EntityCard>
+                    ))}
+                </EntityGrid>
+            )}
 
             {users.links.length > 3 && (
                 <div className="flex justify-center gap-1">

@@ -9,7 +9,7 @@ import {
 import { useState } from 'react';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Field } from '@/components/shared/field';
-import { ListCard, ListRow } from '@/components/shared/list';
+import { EntityCard, EntityGrid } from '@/components/shared/list';
 import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { SectionCard } from '@/components/shared/section-card';
 import {
@@ -500,17 +500,22 @@ export default function SalesPage({
                 </TableCard>
 
                 {/* Recent Orders */}
-                <ListCard
-                    title="Órdenes recientes"
-                    description="Últimas 10 órdenes de todos los inquilinos"
-                >
+                <div className="space-y-3">
+                    <div>
+                        <h2 className="text-base font-semibold">
+                            Órdenes recientes
+                        </h2>
+                        <p className="text-sm text-muted-foreground">
+                            Últimas 10 órdenes de todos los inquilinos
+                        </p>
+                    </div>
                     {recentOrders.length === 0 ? (
-                        <EmptyState title="Sin órdenes encontradas" />
+                        <EmptyState
+                            variant="card"
+                            title="Sin órdenes encontradas"
+                        />
                     ) : (
-                        <div
-                            className="divide-y"
-                            data-testid="recent-orders-list"
-                        >
+                        <EntityGrid testId="recent-orders-list">
                             {recentOrders.map((order) => {
                                 const status = resolveStatusConfig(
                                     ORDER_STATUS_CONFIG,
@@ -518,34 +523,29 @@ export default function SalesPage({
                                 );
 
                                 return (
-                                    <ListRow key={order.id}>
-                                        <div className="space-y-1">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <span className="font-medium">
-                                                    {order.tenant.name}
-                                                </span>
-                                                <StatusBadge tone={status.tone}>
-                                                    {status.label}
-                                                </StatusBadge>
-                                            </div>
-                                            <div className="text-sm text-muted-foreground">
-                                                {order.buyable?.name ??
-                                                    'Desconocido'}{' '}
-                                                ·{' '}
-                                                {formatPrice(order.total_cents)}
-                                            </div>
-                                            <div className="text-xs text-muted-foreground">
-                                                {formatDateTime(
-                                                    order.created_at,
-                                                )}
-                                            </div>
-                                        </div>
-                                    </ListRow>
+                                    <EntityCard
+                                        key={order.id}
+                                        title={order.tenant.name}
+                                        badges={
+                                            <StatusBadge tone={status.tone}>
+                                                {status.label}
+                                            </StatusBadge>
+                                        }
+                                    >
+                                        <p className="text-sm text-muted-foreground">
+                                            {order.buyable?.name ??
+                                                'Desconocido'}{' '}
+                                            · {formatPrice(order.total_cents)}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground">
+                                            {formatDateTime(order.created_at)}
+                                        </p>
+                                    </EntityCard>
                                 );
                             })}
-                        </div>
+                        </EntityGrid>
                     )}
-                </ListCard>
+                </div>
             </PageShell>
         </>
     );

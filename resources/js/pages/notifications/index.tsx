@@ -2,7 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { Bell, Check, CheckCheck } from 'lucide-react';
 import type { MouseEvent } from 'react';
 import { EmptyState } from '@/components/shared/empty-state';
-import { ListCard, ListRow } from '@/components/shared/list';
+import { EntityCard, EntityGrid } from '@/components/shared/list';
 import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Button } from '@/components/ui/button';
 import { cn, formatDateTime } from '@/lib/utils';
@@ -54,62 +54,77 @@ function NotificationItem({ notification }: { notification: Notification }) {
         }
     };
 
+    const actions =
+        !notification.read_at || notification.data.url ? (
+            <>
+                {!notification.read_at && (
+                    <Button variant="ghost" size="sm" onClick={markAsRead}>
+                        <Check className="h-3 w-3" aria-hidden="true" />
+                        Leído
+                    </Button>
+                )}
+                {notification.data.url && (
+                    <button
+                        type="button"
+                        onClick={handleClick}
+                        className="text-xs font-medium whitespace-nowrap text-primary hover:underline"
+                    >
+                        Ver orden →
+                    </button>
+                )}
+            </>
+        ) : undefined;
+
     return (
-        <ListRow
-            className={cn(
-                'transition-colors',
-                notification.data.url ? 'hover:bg-accent' : '',
-                !notification.read_at ? 'bg-muted/30' : '',
-            )}
-            actions={
-                <>
-                    {!notification.read_at && (
-                        <Button variant="ghost" size="sm" onClick={markAsRead}>
-                            <Check className="h-3 w-3" aria-hidden="true" />
-                            Leído
-                        </Button>
-                    )}
-                    {notification.data.url && (
-                        <span className="text-xs font-medium whitespace-nowrap text-primary">
-                            Ver orden →
-                        </span>
-                    )}
-                </>
+        <EntityCard
+            className={!notification.read_at ? 'bg-muted/20' : undefined}
+            title={
+                notification.data.title ? (
+                    <button
+                        type="button"
+                        className="text-left hover:underline disabled:no-underline"
+                        onClick={handleClick}
+                        disabled={!notification.data.url}
+                    >
+                        {notification.data.title}
+                    </button>
+                ) : undefined
             }
+            icon={Bell}
+            badges={
+                <span
+                    className={cn(
+                        'h-2.5 w-2.5 rounded-full',
+                        notification.type.includes('ExpiringWarning')
+                            ? 'bg-attention'
+                            : notification.type.includes('Expired')
+                              ? 'bg-destructive'
+                              : 'bg-info',
+                    )}
+                    aria-hidden="true"
+                />
+            }
+            actions={actions}
         >
             <button
                 type="button"
-                className="flex min-w-0 flex-1 items-center gap-4 text-left"
+                className="block w-full space-y-1 text-left disabled:cursor-default"
                 onClick={handleClick}
                 disabled={!notification.data.url}
             >
-                <div className="shrink-0">
-                    {notification.type.includes('ExpiringWarning') ? (
-                        <div className="h-2.5 w-2.5 rounded-full bg-attention" />
-                    ) : notification.type.includes('Expired') ? (
-                        <div className="h-2.5 w-2.5 rounded-full bg-destructive" />
-                    ) : (
-                        <div className="h-2.5 w-2.5 rounded-full bg-info" />
-                    )}
-                </div>
-                <div className="min-w-0 flex-1">
-                    {notification.data.title && (
-                        <p className="text-sm font-semibold">
-                            {notification.data.title}
-                        </p>
-                    )}
-                    <p className="text-sm">{notification.data.message}</p>
-                    {notification.data.days_remaining !== undefined && (
-                        <p className="text-xs text-muted-foreground">
-                            {notification.data.days_remaining} day(s) remaining
-                        </p>
-                    )}
-                    <p className="mt-1 text-xs text-muted-foreground">
-                        {formatDateTime(notification.created_at)}
-                    </p>
-                </div>
+                <span className="block text-sm">
+                    {notification.data.message}
+                </span>
+                {notification.data.days_remaining !== undefined && (
+                    <span className="block text-xs text-muted-foreground">
+                        {notification.data.days_remaining} day(s) remaining
+                    </span>
+                )}
+                <span className="mt-1 block text-xs text-muted-foreground">
+                    {formatDateTime(notification.created_at)}
+                </span>
             </button>
-        </ListRow>
+        </EntityCard>
     );
 }
 
@@ -165,34 +180,34 @@ export default function NotificationsPage({ unread, read }: Props) {
                 ) : (
                     <>
                         {unread.length > 0 && (
-                            <div>
-                                <h2 className="mb-2 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+                            <div className="space-y-2">
+                                <h2 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                                     No leídas
                                 </h2>
-                                <ListCard>
+                                <EntityGrid>
                                     {unread.map((notification) => (
                                         <NotificationItem
                                             key={notification.id}
                                             notification={notification}
                                         />
                                     ))}
-                                </ListCard>
+                                </EntityGrid>
                             </div>
                         )}
 
                         {read.length > 0 && (
-                            <div>
-                                <h2 className="mb-2 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+                            <div className="space-y-2">
+                                <h2 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                                     Leídas
                                 </h2>
-                                <ListCard>
+                                <EntityGrid>
                                     {read.map((notification) => (
                                         <NotificationItem
                                             key={notification.id}
                                             notification={notification}
                                         />
                                     ))}
-                                </ListCard>
+                                </EntityGrid>
                             </div>
                         )}
                     </>

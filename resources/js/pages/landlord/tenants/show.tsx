@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
-import { ListCard, ListRow } from '@/components/shared/list';
+import { EntityCard, EntityGrid } from '@/components/shared/list';
 import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { SectionCard } from '@/components/shared/section-card';
 import { Button } from '@/components/ui/button';
@@ -387,64 +387,55 @@ export default function TenantShow({
                 </SectionCard>
             </div>
 
-            <div data-testid="orders-card">
-                <ListCard
-                    title={
-                        <span className="flex items-center gap-2">
-                            <ShoppingCart
-                                className="h-4 w-4"
-                                aria-hidden="true"
-                            />
-                            Órdenes
-                        </span>
-                    }
-                    description="Órdenes de compra creadas por este inquilino."
-                >
-                    {orders.length === 0 ? (
-                        <EmptyState
-                            icon={ShoppingCart}
-                            title="Este inquilino todavía no tiene órdenes."
-                            testId="no-orders"
-                        />
-                    ) : (
-                        <div data-testid="orders-list">
-                            {orders.map((order) => {
-                                const orderStatusConfig = resolveStatusConfig(
-                                    ORDER_STATUS_CONFIG,
-                                    order.status,
-                                );
+            <div data-testid="orders-card" className="space-y-3">
+                <div>
+                    <h2 className="flex items-center gap-2 text-base font-semibold">
+                        <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+                        Órdenes
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                        Órdenes de compra creadas por este inquilino.
+                    </p>
+                </div>
+                {orders.length === 0 ? (
+                    <EmptyState
+                        variant="card"
+                        icon={ShoppingCart}
+                        title="Este inquilino todavía no tiene órdenes."
+                        testId="no-orders"
+                    />
+                ) : (
+                    <EntityGrid testId="orders-list">
+                        {orders.map((order) => {
+                            const orderStatusConfig = resolveStatusConfig(
+                                ORDER_STATUS_CONFIG,
+                                order.status,
+                            );
 
-                                return (
-                                    <ListRow key={order.id}>
-                                        <div className="space-y-1">
-                                            <div className="flex items-center gap-2">
-                                                <span className="font-medium">
-                                                    {order.buyable?.name ??
-                                                        'Desconocido'}
-                                                </span>
-                                                <StatusBadge
-                                                    tone={
-                                                        orderStatusConfig.tone
-                                                    }
-                                                >
-                                                    {orderStatusConfig.label}
-                                                </StatusBadge>
-                                            </div>
-                                            <div className="text-sm text-muted-foreground">
-                                                {formatPrice(order.total_cents)}
-                                            </div>
-                                            <div className="text-xs text-muted-foreground">
-                                                {formatDateTime(
-                                                    order.created_at,
-                                                )}
-                                            </div>
-                                        </div>
-                                    </ListRow>
-                                );
-                            })}
-                        </div>
-                    )}
-                </ListCard>
+                            return (
+                                <EntityCard
+                                    key={order.id}
+                                    title={order.buyable?.name ?? 'Desconocido'}
+                                    icon={ShoppingCart}
+                                    badges={
+                                        <StatusBadge
+                                            tone={orderStatusConfig.tone}
+                                        >
+                                            {orderStatusConfig.label}
+                                        </StatusBadge>
+                                    }
+                                >
+                                    <p className="text-sm font-medium">
+                                        {formatPrice(order.total_cents)}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground">
+                                        {formatDateTime(order.created_at)}
+                                    </p>
+                                </EntityCard>
+                            );
+                        })}
+                    </EntityGrid>
+                )}
             </div>
         </PageShell>
     );

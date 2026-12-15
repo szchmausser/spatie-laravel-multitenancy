@@ -5,7 +5,7 @@ import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
 import { ServerPagination } from '@/components/landlord/pagination';
 import { StatusBadge } from '@/components/landlord/status-badge';
 import { EmptyState } from '@/components/shared/empty-state';
-import { ListCard } from '@/components/shared/list';
+import { EntityCard, EntityGrid } from '@/components/shared/list';
 import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -341,31 +341,29 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                 </FilterCard>
 
                 {/* Alert list */}
-                <ListCard
-                    title={
-                        <>
-                            Alertas
-                            {alerts.total > 0 && (
-                                <span className="ml-2 text-sm font-normal text-muted-foreground">
-                                    ({alerts.total}{' '}
-                                    {alerts.total === 1
-                                        ? 'registrada'
-                                        : 'registradas'}
-                                    )
-                                </span>
-                            )}
-                        </>
-                    }
-                >
-                    {isEmpty ? (
-                        <EmptyState
-                            icon={Bell}
-                            title="No hay alertas de sistema"
-                            description="Cuando ocurran incidentes automáticos, aparecerán aquí."
-                        />
-                    ) : (
-                        <div className="divide-y" data-testid="alerts-list">
-                            <div className="mb-3 flex items-center justify-between">
+                {isEmpty ? (
+                    <EmptyState
+                        variant="card"
+                        icon={Bell}
+                        title="No hay alertas de sistema"
+                        description="Cuando ocurran incidentes automáticos, aparecerán aquí."
+                    />
+                ) : (
+                    <div className="space-y-3" data-testid="alerts-list">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <h2 className="text-base font-semibold">
+                                Alertas
+                                {alerts.total > 0 && (
+                                    <span className="ml-2 text-sm font-normal text-muted-foreground">
+                                        ({alerts.total}{' '}
+                                        {alerts.total === 1
+                                            ? 'registrada'
+                                            : 'registradas'}
+                                        )
+                                    </span>
+                                )}
+                            </h2>
+                            <div className="flex flex-wrap items-center gap-3">
                                 <div className="flex items-center gap-2">
                                     <Checkbox
                                         aria-label="Seleccionar no leídas visibles"
@@ -393,6 +391,8 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                                     </Button>
                                 )}
                             </div>
+                        </div>
+                        <EntityGrid>
                             {alerts.data.map((alert) => {
                                 const severityConfig = resolveStatusConfig(
                                     ALERT_SEVERITY_CONFIG,
@@ -402,14 +402,26 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                                     alert.data.title ?? alert.data.type;
 
                                 return (
-                                    <div
+                                    <EntityCard
                                         key={alert.id}
-                                        className="flex items-start justify-between gap-4 py-4"
-                                        data-testid={`alert-row-${alert.id}`}
-                                    >
-                                        <div className="min-w-0 flex-1 space-y-2">
-                                            <div className="flex flex-wrap items-center gap-2">
+                                        testId={`alert-row-${alert.id}`}
+                                        title={title}
+                                        icon={Bell}
+                                        badges={
+                                            <>
                                                 {alert.read_at === null && (
+                                                    <span className="h-2 w-2 rounded-full bg-attention" />
+                                                )}
+                                                <StatusBadge
+                                                    tone={severityConfig.tone}
+                                                >
+                                                    {severityConfig.label}
+                                                </StatusBadge>
+                                            </>
+                                        }
+                                        actions={
+                                            alert.read_at === null ? (
+                                                <>
                                                     <Checkbox
                                                         aria-label={`Marcar para leer: ${title}`}
                                                         checked={visibleSelectedIds.has(
@@ -426,49 +438,36 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                                                         }
                                                         data-testid={`alert-select-${alert.id}`}
                                                     />
-                                                )}
-                                                <StatusBadge
-                                                    tone={severityConfig.tone}
-                                                >
-                                                    {severityConfig.label}
-                                                </StatusBadge>
-                                                <span className="font-medium">
-                                                    {title}
-                                                </span>
-                                                {alert.read_at === null && (
-                                                    <span className="h-2 w-2 rounded-full bg-attention" />
-                                                )}
-                                            </div>
-                                            <p className="line-clamp-2 text-sm text-muted-foreground">
-                                                {alert.data.message}
-                                            </p>
-                                            <p className="text-xs text-muted-foreground/60">
-                                                {timeAgo(alert.created_at)}
-                                            </p>
-                                        </div>
-                                        {alert.read_at === null && (
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() =>
-                                                    markAsRead(alert.id)
-                                                }
-                                                data-testid={`mark-read-btn-${alert.id}`}
-                                                className="shrink-0"
-                                            >
-                                                <Check
-                                                    className="h-4 w-4"
-                                                    aria-hidden="true"
-                                                />
-                                                Leída
-                                            </Button>
-                                        )}
-                                    </div>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            markAsRead(alert.id)
+                                                        }
+                                                        data-testid={`mark-read-btn-${alert.id}`}
+                                                    >
+                                                        <Check
+                                                            className="h-4 w-4"
+                                                            aria-hidden="true"
+                                                        />
+                                                        Leída
+                                                    </Button>
+                                                </>
+                                            ) : undefined
+                                        }
+                                    >
+                                        <p className="line-clamp-2 text-sm text-muted-foreground">
+                                            {alert.data.message}
+                                        </p>
+                                        <p className="text-xs text-muted-foreground/60">
+                                            {timeAgo(alert.created_at)}
+                                        </p>
+                                    </EntityCard>
                                 );
                             })}
-                        </div>
-                    )}
-                </ListCard>
+                        </EntityGrid>
+                    </div>
+                )}
 
                 {/* Pagination */}
                 <ServerPagination

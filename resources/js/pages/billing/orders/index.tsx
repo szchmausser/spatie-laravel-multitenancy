@@ -3,7 +3,7 @@ import { Eye, Clock, Package, FileText } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { PaymentStatusBadge } from '@/components/payment-status-badge';
 import { EmptyState } from '@/components/shared/empty-state';
-import { ListCard, ListRow } from '@/components/shared/list';
+import { EntityCard, EntityGrid } from '@/components/shared/list';
 import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Button } from '@/components/ui/button';
 import { formatPrice, formatDateTime } from '@/lib/utils';
@@ -51,19 +51,39 @@ export default function OrdersIndex({ orders }: { orders: Order[] }) {
                     description="View your orders and payment history."
                 />
 
-                <ListCard
-                    title="Your Orders"
-                    description="All purchase orders and their payment status."
-                >
+                <div className="space-y-3">
+                    <div>
+                        <h2 className="text-base font-semibold">Your Orders</h2>
+                        <p className="text-sm text-muted-foreground">
+                            All purchase orders and their payment status.
+                        </p>
+                    </div>
+
                     {orders.length === 0 ? (
-                        <EmptyState title="No orders yet. Purchase a plan or resource to get started." />
+                        <EmptyState
+                            variant="card"
+                            title="No orders yet. Purchase a plan or resource to get started."
+                        />
                     ) : (
-                        <div className="divide-y" data-testid="orders-list">
+                        <EntityGrid testId="orders-list">
                             {orders.map((order) => {
+                                const Icon = order.plan ? Package : FileText;
+
                                 return (
-                                    <ListRow
+                                    <EntityCard
                                         key={order.id}
                                         testId={`order-row-${order.id}`}
+                                        title={
+                                            order.plan?.name ??
+                                            order.resource?.name ??
+                                            'Unknown'
+                                        }
+                                        icon={Icon}
+                                        badges={
+                                            <PaymentStatusBadge
+                                                status={order.status}
+                                            />
+                                        }
                                         actions={
                                             <Button
                                                 variant="outline"
@@ -74,59 +94,49 @@ export default function OrdersIndex({ orders }: { orders: Order[] }) {
                                                 <Link
                                                     href={`/billing/orders/${order.id}`}
                                                 >
-                                                    <Eye className="h-4 w-4" />
+                                                    <Eye
+                                                        className="h-4 w-4"
+                                                        aria-hidden="true"
+                                                    />
                                                     View
                                                 </Link>
                                             </Button>
                                         }
                                     >
-                                        <div className="space-y-1">
-                                            <div className="flex items-center gap-2">
-                                                {order.plan ? (
-                                                    <Package className="h-4 w-4 text-muted-foreground" />
-                                                ) : (
-                                                    <FileText className="h-4 w-4 text-muted-foreground" />
-                                                )}
-                                                <span className="font-medium">
-                                                    {order.plan?.name ??
-                                                        order.resource?.name ??
-                                                        'Unknown'}
-                                                </span>
-                                                <PaymentStatusBadge
-                                                    status={order.status}
+                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                                            <span>
+                                                Total:{' '}
+                                                {formatPrice(order.total_cents)}
+                                            </span>
+                                            <span className="flex items-center gap-1">
+                                                <Clock
+                                                    className="h-3 w-3"
+                                                    aria-hidden="true"
                                                 />
-                                            </div>
-                                            <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                                                <span>
-                                                    Total:{' '}
-                                                    {formatPrice(
-                                                        order.total_cents,
-                                                    )}
-                                                </span>
-                                                <span className="flex items-center gap-1">
-                                                    <Clock className="h-3 w-3" />
-                                                    Creada:{' '}
-                                                    {formatDateTime(
-                                                        order.created_at,
-                                                    )}
-                                                </span>
-                                                {order.expires_at && (
-                                                    <span className="flex items-center gap-1">
-                                                        <Clock className="h-3 w-3" />
-                                                        Expira:{' '}
-                                                        {formatDateTime(
-                                                            order.expires_at,
-                                                        )}
-                                                    </span>
+                                                Creada:{' '}
+                                                {formatDateTime(
+                                                    order.created_at,
                                                 )}
-                                            </div>
+                                            </span>
+                                            {order.expires_at && (
+                                                <span className="flex items-center gap-1">
+                                                    <Clock
+                                                        className="h-3 w-3"
+                                                        aria-hidden="true"
+                                                    />
+                                                    Expira:{' '}
+                                                    {formatDateTime(
+                                                        order.expires_at,
+                                                    )}
+                                                </span>
+                                            )}
                                         </div>
-                                    </ListRow>
+                                    </EntityCard>
                                 );
                             })}
-                        </div>
+                        </EntityGrid>
                     )}
-                </ListCard>
+                </div>
             </PageShell>
         </>
     );

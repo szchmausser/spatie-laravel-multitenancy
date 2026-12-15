@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
-import { ListCard } from '@/components/shared/list';
+import { EntityCard, EntityGrid } from '@/components/shared/list';
 import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -205,98 +205,52 @@ export default function ResourcesIndex({
                 </div>
             </details>
 
-            <ListCard>
-                {filtered.length === 0 ? (
-                    <EmptyState
-                        icon={resources.length === 0 ? FileText : Search}
-                        title={
-                            resources.length === 0
-                                ? 'Todavía no hay recursos. Publica el primero para hacerlo disponible a inquilinos pagos.'
-                                : 'Ningún recurso coincide con tu búsqueda.'
-                        }
-                    />
-                ) : (
-                    <div data-testid="resources-list">
-                        {filtered.map((resource) => (
-                            <div
-                                key={resource.id}
-                                className="flex flex-wrap items-center justify-between gap-4 p-4"
-                                data-testid={`resource-row-${resource.id}`}
-                            >
-                                <div className="min-w-0 flex-1 space-y-1">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <FileText
-                                            className="h-4 w-4 shrink-0 text-muted-foreground"
-                                            aria-hidden="true"
-                                        />
-                                        <span
-                                            className="font-medium"
-                                            data-testid={`resource-name-${resource.id}`}
+            {filtered.length === 0 ? (
+                <EmptyState
+                    variant="card"
+                    icon={resources.length === 0 ? FileText : Search}
+                    title={
+                        resources.length === 0
+                            ? 'Todavía no hay recursos. Publica el primero para hacerlo disponible a inquilinos pagos.'
+                            : 'Ningún recurso coincide con tu búsqueda.'
+                    }
+                />
+            ) : (
+                <EntityGrid testId="resources-list">
+                    {filtered.map((resource) => (
+                        <EntityCard
+                            key={resource.id}
+                            testId={`resource-row-${resource.id}`}
+                            title={resource.name}
+                            titleTestId={`resource-name-${resource.id}`}
+                            icon={FileText}
+                            badges={
+                                <>
+                                    <AccessBadge
+                                        isPremium={resource.is_premium}
+                                        hasPlans={
+                                            resource.has_plans_assigned ?? false
+                                        }
+                                    />
+                                    {resource.is_active ? (
+                                        <StatusBadge
+                                            tone="success"
+                                            testId={`resource-active-badge-${resource.id}`}
                                         >
-                                            {resource.name}
-                                        </span>
-                                        <AccessBadge
-                                            isPremium={resource.is_premium}
-                                            hasPlans={
-                                                resource.has_plans_assigned ??
-                                                false
-                                            }
-                                        />
-                                        {resource.is_active ? (
-                                            <StatusBadge
-                                                tone="success"
-                                                testId={`resource-active-badge-${resource.id}`}
-                                            >
-                                                Activo
-                                            </StatusBadge>
-                                        ) : (
-                                            <StatusBadge
-                                                tone="muted"
-                                                testId={`resource-retired-badge-${resource.id}`}
-                                            >
-                                                Retirado
-                                            </StatusBadge>
-                                        )}
-                                    </div>
-                                    {resource.included_in_plan_names &&
-                                        resource.included_in_plan_names.length >
-                                            0 && (
-                                            <div className="mt-1 flex flex-wrap gap-1">
-                                                {resource.included_in_plan_names.map(
-                                                    (name) => (
-                                                        <Badge
-                                                            key={name}
-                                                            variant="outline"
-                                                            className="text-xs"
-                                                        >
-                                                            {name}
-                                                        </Badge>
-                                                    ),
-                                                )}
-                                            </div>
-                                        )}
-                                    <p className="text-sm text-muted-foreground">
-                                        {resource.slug} · {resource.mime_type} ·{' '}
-                                        {resource.formatted_file_size ?? '—'}
-                                    </p>
-                                    {resource.description && (
-                                        <p className="line-clamp-2 max-w-2xl text-sm text-muted-foreground">
-                                            {resource.description}
-                                        </p>
+                                            Activo
+                                        </StatusBadge>
+                                    ) : (
+                                        <StatusBadge
+                                            tone="muted"
+                                            testId={`resource-retired-badge-${resource.id}`}
+                                        >
+                                            Retirado
+                                        </StatusBadge>
                                     )}
-                                    {resource.is_premium &&
-                                        resource.price_cents > 0 && (
-                                            <p
-                                                className="text-sm font-medium"
-                                                data-testid={`resource-price-${resource.id}`}
-                                            >
-                                                {formatPrice(
-                                                    resource.price_cents,
-                                                )}
-                                            </p>
-                                        )}
-                                </div>
-                                <div className="flex shrink-0 gap-2">
+                                </>
+                            }
+                            actions={
+                                <>
                                     <Button
                                         variant="outline"
                                         size="sm"
@@ -367,12 +321,47 @@ export default function ResourcesIndex({
                                             }
                                         />
                                     )}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </ListCard>
+                                </>
+                            }
+                        >
+                            {resource.included_in_plan_names &&
+                                resource.included_in_plan_names.length > 0 && (
+                                    <div className="flex flex-wrap gap-1">
+                                        {resource.included_in_plan_names.map(
+                                            (name) => (
+                                                <Badge
+                                                    key={name}
+                                                    variant="outline"
+                                                    className="text-xs"
+                                                >
+                                                    {name}
+                                                </Badge>
+                                            ),
+                                        )}
+                                    </div>
+                                )}
+                            <p className="text-sm text-muted-foreground">
+                                {resource.slug} · {resource.mime_type} ·{' '}
+                                {resource.formatted_file_size ?? '—'}
+                            </p>
+                            {resource.description && (
+                                <p className="line-clamp-2 text-sm text-muted-foreground">
+                                    {resource.description}
+                                </p>
+                            )}
+                            {resource.is_premium &&
+                                resource.price_cents > 0 && (
+                                    <p
+                                        className="text-sm font-medium"
+                                        data-testid={`resource-price-${resource.id}`}
+                                    >
+                                        {formatPrice(resource.price_cents)}
+                                    </p>
+                                )}
+                        </EntityCard>
+                    ))}
+                </EntityGrid>
+            )}
         </PageShell>
     );
 }

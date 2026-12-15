@@ -204,7 +204,7 @@ Contained and precise: familiar Operate components with every state present (def
 ### Shared Structural Components
 
 - `PageShell`/`PageHeader`: one page container rhythm (`p-6` padded, `p-4` dense) and one `h1` with description, meta badges and right-aligned actions.
-- `SectionCard`, `TableCard`, `ListCard`/`ListRow`: consistent card/list/table shells; tables always scroll horizontally inside their card and share header/cell/hover/empty tokens.
+- `SectionCard`, `TableCard`, `EntityGrid`/`EntityCard`: consistent card/table shells; tables always scroll horizontally inside their card and share header/cell/hover/empty tokens. Entity lists (tenants, plans, resources, subscriptions, orders, users, roles, alerts, notifications) render as independent cards in a responsive grid (gap-4), each with header/body/footer separation — never flattened into a single `divide-y` block.
 - `EmptyState`, `RowActions`/`IconActionButton`, `Pagination`/`ServerPagination`: unified empty states, 36px row targets with mandatory accessible labels, and one pagination implementation.
 - `Field`, `SubmitButton`, `FormActions`, `FormPage`: field label + control + hint/error with `aria-invalid`/`aria-describedby` wiring; consistent form pages with cancel/submit in the header.
 - `ConfirmDialog`: standard confirmation header/footer, outline cancel, destructive/confirm action with loading, and close-on-success semantics. Trigger elements keep their own `data-testid`.

@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { EmptyState } from '@/components/shared/empty-state';
-import { ListCard, ListRow } from '@/components/shared/list';
+import { EntityCard, EntityGrid } from '@/components/shared/list';
 import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -70,96 +70,86 @@ export default function SubscriptionsIndex({
                 }
             />
 
-            <ListCard>
-                {filtered.length === 0 ? (
-                    <EmptyState
-                        icon={subscriptions.length === 0 ? Receipt : Search}
-                        title={
-                            subscriptions.length === 0
-                                ? 'Todavía no hay suscripciones. Asigna un plan a un inquilino para crear la primera.'
-                                : 'Ninguna suscripción coincide con tu búsqueda.'
-                        }
-                    />
-                ) : (
-                    <div data-testid="subscriptions-list">
-                        {filtered.map((sub) => {
-                            const statusConfig = resolveStatusConfig(
-                                SUBSCRIPTION_STATUS_CONFIG,
-                                sub.status,
-                            );
+            {filtered.length === 0 ? (
+                <EmptyState
+                    variant="card"
+                    icon={subscriptions.length === 0 ? Receipt : Search}
+                    title={
+                        subscriptions.length === 0
+                            ? 'Todavía no hay suscripciones. Asigna un plan a un inquilino para crear la primera.'
+                            : 'Ninguna suscripción coincide con tu búsqueda.'
+                    }
+                />
+            ) : (
+                <EntityGrid testId="subscriptions-list">
+                    {filtered.map((sub) => {
+                        const statusConfig = resolveStatusConfig(
+                            SUBSCRIPTION_STATUS_CONFIG,
+                            sub.status,
+                        );
 
-                            return (
-                                <ListRow
-                                    key={sub.id}
-                                    testId={`subscription-row-${sub.id}`}
-                                    actions={
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            asChild
-                                            data-testid={`view-subscription-btn-${sub.id}`}
-                                        >
-                                            <Link href={show(sub.id).url}>
-                                                <Eye
-                                                    className="h-4 w-4"
-                                                    aria-hidden="true"
-                                                />
-                                                Ver
-                                            </Link>
-                                        </Button>
-                                    }
-                                >
-                                    <div className="space-y-1">
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <Receipt
-                                                className="h-4 w-4 text-muted-foreground"
+                        return (
+                            <EntityCard
+                                key={sub.id}
+                                testId={`subscription-row-${sub.id}`}
+                                title={
+                                    sub.tenant?.name ?? 'Inquilino desconocido'
+                                }
+                                titleTestId={`subscription-tenant-${sub.id}`}
+                                icon={Receipt}
+                                badges={
+                                    <StatusBadge
+                                        tone={statusConfig.tone}
+                                        testId={`subscription-status-${sub.id}`}
+                                    >
+                                        {statusConfig.label}
+                                    </StatusBadge>
+                                }
+                                actions={
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        asChild
+                                        data-testid={`view-subscription-btn-${sub.id}`}
+                                    >
+                                        <Link href={show(sub.id).url}>
+                                            <Eye
+                                                className="h-4 w-4"
                                                 aria-hidden="true"
                                             />
-                                            <span
-                                                className="font-medium"
-                                                data-testid={`subscription-tenant-${sub.id}`}
-                                            >
-                                                {sub.tenant?.name ??
-                                                    'Inquilino desconocido'}
-                                            </span>
-                                            <StatusBadge
-                                                tone={statusConfig.tone}
-                                                testId={`subscription-status-${sub.id}`}
-                                            >
-                                                {statusConfig.label}
-                                            </StatusBadge>
-                                        </div>
-                                        <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-                                            <span className="flex items-center gap-1">
-                                                <Package
-                                                    className="h-3 w-3"
-                                                    aria-hidden="true"
-                                                />
-                                                {sub.plan?.name ??
-                                                    'Plan desconocido'}
-                                            </span>
-                                            <span className="flex items-center gap-1">
-                                                <Building
-                                                    className="h-3 w-3"
-                                                    aria-hidden="true"
-                                                />
-                                                {sub.tenant?.domain ?? '—'}
-                                            </span>
-                                            <span className="flex items-center gap-1">
-                                                <Calendar
-                                                    className="h-3 w-3"
-                                                    aria-hidden="true"
-                                                />
-                                                {formatDateTime(sub.created_at)}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </ListRow>
-                            );
-                        })}
-                    </div>
-                )}
-            </ListCard>
+                                            Ver
+                                        </Link>
+                                    </Button>
+                                }
+                            >
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground">
+                                    <span className="flex items-center gap-1.5">
+                                        <Package
+                                            className="h-3.5 w-3.5"
+                                            aria-hidden="true"
+                                        />
+                                        {sub.plan?.name ?? 'Plan desconocido'}
+                                    </span>
+                                    <span className="flex items-center gap-1.5">
+                                        <Building
+                                            className="h-3.5 w-3.5"
+                                            aria-hidden="true"
+                                        />
+                                        {sub.tenant?.domain ?? '—'}
+                                    </span>
+                                    <span className="flex items-center gap-1.5 text-xs">
+                                        <Calendar
+                                            className="h-3 w-3"
+                                            aria-hidden="true"
+                                        />
+                                        {formatDateTime(sub.created_at)}
+                                    </span>
+                                </div>
+                            </EntityCard>
+                        );
+                    })}
+                </EntityGrid>
+            )}
         </PageShell>
     );
 }
