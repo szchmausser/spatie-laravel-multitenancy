@@ -23,9 +23,18 @@ test('resources table has the expected columns', function () {
         ->toContain('mime_type')
         ->toContain('is_premium')
         ->toContain('price_cents')
+        ->toContain('access_days')
         ->toContain('is_active')
         ->toContain('created_at')
         ->toContain('updated_at');
+});
+
+test('resources.access_days is nullable', function () {
+    $column = collect(Schema::connection('landlord')->getColumns('resources'))
+        ->firstWhere('name', 'access_days');
+
+    expect($column)->not->toBeNull();
+    expect($column['nullable'])->toBeTrue();
 });
 
 test('resources.slug has a unique index', function () {
@@ -48,9 +57,18 @@ test('entitlements table has the expected columns', function () {
         ->toContain('resource_id')
         ->toContain('granted_via')
         ->toContain('granted_at')
+        ->toContain('starts_at')
         ->toContain('expires_at')
         ->toContain('created_at')
         ->toContain('updated_at');
+});
+
+test('entitlements.starts_at is nullable', function () {
+    $column = collect(Schema::connection('landlord')->getColumns('entitlements'))
+        ->firstWhere('name', 'starts_at');
+
+    expect($column)->not->toBeNull();
+    expect($column['nullable'])->toBeTrue();
 });
 
 test('entitlements has the dedup unique constraint', function () {

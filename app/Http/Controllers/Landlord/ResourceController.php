@@ -94,6 +94,7 @@ class ResourceController extends Controller
             'mime_type' => $file->getMimeType(),
             'is_premium' => $validated['is_premium'],
             'price_cents' => $validated['price_cents'] ?? 0,
+            'access_days' => $validated['access_days'] ?? null,
             'is_active' => $validated['is_active'],
         ]);
 
@@ -136,6 +137,7 @@ class ResourceController extends Controller
             'description' => $validated['description'] ?? null,
             'is_premium' => $validated['is_premium'],
             'price_cents' => $validated['price_cents'] ?? 0,
+            'access_days' => $validated['access_days'] ?? null,
             'is_active' => $validated['is_active'],
         ];
 
@@ -194,6 +196,7 @@ class ResourceController extends Controller
             'file' => ['required', 'file', 'max:102400'],
             'is_premium' => ['required', 'boolean'],
             'price_cents' => ['required_if:is_premium,1', 'integer', 'min:0'],
+            'access_days' => ['nullable', 'integer', 'min:1'],
             'is_active' => ['required', 'boolean'],
             'plan_ids' => ['nullable', 'array'],
             'plan_ids.*' => ['exists:plans,id'],
@@ -215,6 +218,7 @@ class ResourceController extends Controller
             'file' => ['nullable', 'file', 'max:102400'],
             'is_premium' => ['required', 'boolean'],
             'price_cents' => ['required_if:is_premium,1', 'integer', 'min:0'],
+            'access_days' => ['nullable', 'integer', 'min:1'],
             'is_active' => ['required', 'boolean'],
             'plan_ids' => ['nullable', 'array'],
             'plan_ids.*' => ['exists:plans,id'],

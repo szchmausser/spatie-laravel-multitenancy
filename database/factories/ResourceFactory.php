@@ -31,6 +31,7 @@ class ResourceFactory extends Factory
             'mime_type' => 'application/pdf',
             'is_premium' => false,
             'price_cents' => 0,
+            'access_days' => null,
             'is_active' => true,
         ];
     }
@@ -53,6 +54,14 @@ class ResourceFactory extends Factory
     public function inactive(): static
     {
         return $this->state(['is_active' => false]);
+    }
+
+    /**
+     * Limit purchased access to the given number of days.
+     */
+    public function withAccessDays(int $days): static
+    {
+        return $this->state(['access_days' => $days]);
     }
 
     /**

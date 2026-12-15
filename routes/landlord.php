@@ -4,6 +4,7 @@ use App\Http\Controllers\Landlord\AdminPanelController;
 use App\Http\Controllers\Landlord\AlertController;
 use App\Http\Controllers\Landlord\DeviceController;
 use App\Http\Controllers\Landlord\DeviceInviteCodeController;
+use App\Http\Controllers\Landlord\EntitlementController;
 use App\Http\Controllers\Landlord\NotificationController;
 use App\Http\Controllers\Landlord\OrderController;
 use App\Http\Controllers\Landlord\PaymentController;
@@ -47,6 +48,12 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])->prefix('admin
     Route::get('/tenants/{tenant}/edit', [TenantController::class, 'edit'])->name('tenants.edit');
     Route::put('/tenants/{tenant}', [TenantController::class, 'update'])->name('tenants.update');
     Route::delete('/tenants/{tenant}', [TenantController::class, 'destroy'])->name('tenants.destroy');
+
+    // Manual entitlement management (explicit validity range)
+    Route::post('/tenants/{tenant}/entitlements', [EntitlementController::class, 'store'])
+        ->name('entitlements.store');
+    Route::delete('/tenants/{tenant}/entitlements/{entitlement}', [EntitlementController::class, 'destroy'])
+        ->name('entitlements.destroy');
 
     // Plan management
     Route::resource('plans', PlanController::class)->except('show');

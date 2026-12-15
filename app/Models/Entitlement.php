@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EntitlementGrantVia;
 use Database\Factories\EntitlementFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -34,6 +35,7 @@ class Entitlement extends Model
         'resource_id',
         'granted_via',
         'granted_at',
+        'starts_at',
         'expires_at',
     ];
 
@@ -42,6 +44,7 @@ class Entitlement extends Model
         return [
             'granted_via' => EntitlementGrantVia::class,
             'granted_at' => 'datetime',
+            'starts_at' => 'datetime',
             'expires_at' => 'datetime',
         ];
     }
@@ -63,18 +66,39 @@ class Entitlement extends Model
     }
 
     /**
-     * Check whether this entitlement is still valid at the given
-     * moment in time. An entitlement without an expiry is always
-     * valid; one with `expires_at` in the past is not.
+     * Check whether this entitlement is valid at the given moment in
+     * time: `starts_at` must be null or in the past, and `expires_at`
+     * must be null or in the future.
      */
     public function isValid(?\DateTimeInterface $at = null): bool
     {
-        if ($this->expires_at === null) {
-            return true;
-        }
-
         $at = $at ?? now();
 
-        return $this->expires_at->greaterThan($at);
+        if ($this->starts_at !== null && $this->starts_at->greaterThan($at)) {
+            return false;
+        }
+
+        if ($this->expires_at !== null && ! $this->expires_at->greaterThan($at)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Scope to entitlements whose validity window contains the given
+     * moment (defaults to now).
+     */
+    public function scopeValid(Builder $query, ?\DateTimeInterface $at = null): Builder
+    {
+        $at = $at ?? now();
+
+        return $query
+            ->where(function (Builder $q) use ($at): void {
+                $q->whereNull('starts_at')->orWhere('starts_at', '<=', $at);
+            })
+            ->where(function (Builder $q) use ($at): void {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>', $at);
+            });
     }
 }

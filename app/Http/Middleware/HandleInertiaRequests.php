@@ -106,6 +106,7 @@ class HandleInertiaRequests extends Middleware
                 ->exists(),
             'has_entitlements' => Entitlement::query()
                 ->where('tenant_id', $current->id)
+                ->valid()
                 ->exists(),
             'has_premium_zone' => $current->hasFeature('premium-zone'),
         ];

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Landlord;
 
 use App\Http\Controllers\Controller;
+use App\Models\Entitlement;
 use App\Models\Order;
 use App\Models\Plan;
+use App\Models\Resource;
 use App\Models\Tenant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -135,10 +137,33 @@ class TenantController extends Controller
                 'buyable_type' => $order->buyable_type,
             ]);
 
+        $entitlements = Entitlement::query()
+            ->with('resource:id,name,slug')
+            ->where('tenant_id', $tenant->id)
+            ->orderByDesc('granted_at')
+            ->get()
+            ->map(fn (Entitlement $entitlement) => [
+                'id' => $entitlement->id,
+                'resource_id' => $entitlement->resource_id,
+                'resource_name' => $entitlement->resource?->name,
+                'resource_slug' => $entitlement->resource?->slug,
+                'granted_via' => $entitlement->granted_via->value,
+                'granted_at' => $entitlement->granted_at?->toIso8601String(),
+                'starts_at' => $entitlement->starts_at?->toIso8601String(),
+                'expires_at' => $entitlement->expires_at?->toIso8601String(),
+                'is_valid' => $entitlement->isValid(),
+            ]);
+
+        $availableResources = Resource::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug', 'is_active']);
+
         return Inertia::render('landlord/tenants/show', [
             'tenant' => $tenant,
             'subscription' => $tenant->subscription,
             'availablePlans' => Plan::query()->where('is_active', true)->orderBy('price_cents')->get(),
+            'availableResources' => $availableResources,
+            'entitlements' => $entitlements,
             'orders' => $orders,
         ]);
     }

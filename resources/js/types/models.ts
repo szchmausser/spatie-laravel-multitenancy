@@ -17,6 +17,8 @@ export type Resource = {
     mime_type: string | null;
     is_premium: boolean;
     price_cents: number;
+    /** Optional purchase access duration in days (null = permanent). */
+    access_days?: number | null;
     is_active: boolean;
     /** Tenant-only: whether the current user can download this resource. */
     can_download?: boolean;
@@ -26,10 +28,28 @@ export type Resource = {
     has_entitlement?: boolean;
     /** Tenant-only: whether the resource is included in the current tenant's plan. */
     is_included_in_plan?: boolean;
+    /** Tenant-only: start of the active access window (ISO 8601). */
+    access_starts_at?: string | null;
+    /** Tenant-only: end of the active access window (ISO 8601). */
+    access_expires_at?: string | null;
+    /** Tenant-only: end of the most recent expired explicit entitlement (ISO 8601). */
+    access_expired_at?: string | null;
     has_plans_assigned?: boolean;
     included_in_plan_names?: string[];
     /** Plans that include this resource (loaded on edit). */
     plans?: Plan[];
+};
+
+export type Entitlement = {
+    id: number;
+    resource_id: number;
+    resource_name: string | null;
+    resource_slug: string | null;
+    granted_via: 'plan' | 'purchase' | 'admin';
+    granted_at: string | null;
+    starts_at: string | null;
+    expires_at: string | null;
+    is_valid: boolean;
 };
 
 export type Plan = {

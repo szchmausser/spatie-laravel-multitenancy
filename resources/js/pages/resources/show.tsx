@@ -8,6 +8,7 @@ import {
     Sparkles,
 } from 'lucide-react';
 import { useState } from 'react';
+import { AccessValidity } from '@/components/resources/access-validity';
 import { BuyResourceDialog } from '@/components/resources/buy-resource-dialog';
 import { PageShell } from '@/components/shared/page-shell';
 import { Badge } from '@/components/ui/badge';
@@ -166,6 +167,11 @@ export default function ResourceShow({ resource }: { resource: Resource }) {
                                     </div>
                                 )}
                         </dl>
+
+                        <AccessValidity
+                            resource={resource}
+                            testIdPrefix="resource-show"
+                        />
 
                         <Separator />
 

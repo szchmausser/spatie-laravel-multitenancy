@@ -1,7 +1,9 @@
 <?php
 
 use App\Enums\EntitlementGrantVia;
+use App\Enums\OrderStatus;
 use App\Enums\SubscriptionStatus;
+use App\Events\PaymentVerified;
 use App\Models\Entitlement;
 use App\Models\Order;
 use App\Models\Payment;
@@ -12,6 +14,7 @@ use App\Models\Tenant;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Multitenancy\Http\Middleware\EnsureValidTenantSession;
@@ -329,6 +332,262 @@ test('download is granted by the plan even when an explicit entitlement is expir
 
     $response->assertOk();
     expect($response->streamedContent())->toBe($body);
+});
+
+// ---------- validity window ----------
+
+test('catalog and detail expose access_days and the active entitlement window', function () {
+    $resource = Resource::factory()->withAccessDays(30)->premium()->create(['slug' => 'timed-pack']);
+    $tenant = makePaidTenant('basic');
+    $user = makeUserFor($tenant);
+
+    $entitlement = Entitlement::factory()->forDays(30)->create([
+        'tenant_id' => $tenant->id,
+        'resource_id' => $resource->id,
+    ]);
+    $entitlement->refresh();
+
+    switchToTenant($tenant);
+
+    $this->actingAs($user)
+        ->get(route('resources.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('resources', 1)
+            ->where('resources.0.slug', 'timed-pack')
+            ->where('resources.0.access_days', 30)
+            ->where('resources.0.can_download', true)
+            ->where('resources.0.has_explicit_entitlement', true)
+            ->where('resources.0.access_starts_at', $entitlement->starts_at->toIso8601String())
+            ->where('resources.0.access_expires_at', $entitlement->expires_at->toIso8601String())
+            ->where('resources.0.access_expired_at', null)
+        );
+
+    $this->actingAs($user)
+        ->get(route('resources.show', 'timed-pack'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('resource.access_days', 30)
+            ->where('resource.access_starts_at', $entitlement->starts_at->toIso8601String())
+            ->where('resource.access_expires_at', $entitlement->expires_at->toIso8601String())
+            ->where('resource.access_expired_at', null)
+            ->where('resource.can_download', true)
+        );
+});
+
+test('future entitlement is not active in the catalog and blocks download', function () {
+    $resource = Resource::factory()->withFile('resources/future.pdf', 'application/pdf', 0)->premium()->create();
+    $tenant = makePaidTenant('basic');
+    $user = makeUserFor($tenant);
+
+    Entitlement::factory()->future()->create([
+        'tenant_id' => $tenant->id,
+        'resource_id' => $resource->id,
+    ]);
+
+    switchToTenant($tenant);
+    Storage::disk('local')->put('resources/future.pdf', 'future content');
+    $resource->update(['file_size_bytes' => strlen('future content')]);
+
+    $this->actingAs($user)
+        ->get(route('resources.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('resources.0.can_download', false)
+            ->where('resources.0.has_explicit_entitlement', false)
+            ->where('resources.0.access_starts_at', null)
+            ->where('resources.0.access_expires_at', null)
+            ->where('resources.0.access_expired_at', null)
+        );
+
+    $this->actingAs($user)
+        ->get(route('resources.download', $resource->slug))
+        ->assertForbidden();
+});
+
+test('expired entitlement is not active in the catalog and blocks download', function () {
+    $resource = Resource::factory()->withFile('resources/expired-window.pdf', 'application/pdf', 0)->premium()->create();
+    $tenant = makePaidTenant('basic');
+    $user = makeUserFor($tenant);
+
+    $entitlement = Entitlement::factory()->expired()->create([
+        'tenant_id' => $tenant->id,
+        'resource_id' => $resource->id,
+    ]);
+    $entitlement->refresh();
+
+    switchToTenant($tenant);
+    Storage::disk('local')->put('resources/expired-window.pdf', 'expired content');
+    $resource->update(['file_size_bytes' => strlen('expired content')]);
+
+    $this->actingAs($user)
+        ->get(route('resources.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('resources.0.can_download', false)
+            ->where('resources.0.has_explicit_entitlement', false)
+            ->where('resources.0.access_starts_at', null)
+            ->where('resources.0.access_expires_at', null)
+            ->where('resources.0.access_expired_at', $entitlement->expires_at->toIso8601String())
+        );
+
+    $this->actingAs($user)
+        ->get(route('resources.show', $resource->slug))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('resource.can_download', false)
+            ->where('resource.access_expired_at', $entitlement->expires_at->toIso8601String())
+        );
+
+    $this->actingAs($user)
+        ->get(route('resources.download', $resource->slug))
+        ->assertForbidden();
+});
+
+test('download streams a premium resource while a timed entitlement window is active', function () {
+    $resource = Resource::factory()->withFile('resources/windowed.pdf', 'application/pdf', 0)->premium()->create();
+    $tenant = makePaidTenant('basic');
+    $user = makeUserFor($tenant);
+
+    Entitlement::factory()->forDays(7)->create([
+        'tenant_id' => $tenant->id,
+        'resource_id' => $resource->id,
+    ]);
+
+    switchToTenant($tenant);
+    $body = 'windowed content';
+    Storage::disk('local')->put('resources/windowed.pdf', $body);
+    $resource->update(['file_size_bytes' => strlen($body)]);
+
+    $response = $this->actingAs($user)->get(route('resources.download', $resource->slug));
+
+    $response->assertOk();
+    expect($response->streamedContent())->toBe($body);
+});
+
+test('purchased resource with one access day is downloadable immediately and forbidden after three days', function () {
+    $this->travelTo(Carbon::parse('2026-12-15 12:00:00'));
+
+    $resource = Resource::factory()
+        ->withFile('resources/one-day.pdf', 'application/pdf', 0)
+        ->withAccessDays(1)
+        ->premium()
+        ->create(['slug' => 'one-day-pack']);
+    $tenant = makePaidTenant('basic');
+    $user = makeUserFor($tenant);
+
+    $order = Order::factory()->forResource()->createQuietly([
+        'tenant_id' => $tenant->id,
+        'resource_id' => $resource->id,
+        'total_cents' => 1000,
+        'status' => OrderStatus::Pending,
+    ]);
+    $payment = Payment::factory()->verified()->createQuietly([
+        'order_id' => $order->id,
+        'tenant_id' => $tenant->id,
+        'amount_cents' => 1000,
+    ]);
+
+    event(new PaymentVerified($payment));
+
+    $entitlement = Entitlement::query()
+        ->where('tenant_id', $tenant->id)
+        ->where('resource_id', $resource->id)
+        ->sole();
+
+    expect($entitlement->granted_via->value)->toBe('purchase');
+    expect($entitlement->starts_at->toDateTimeString())->toBe('2026-12-15 12:00:00');
+    expect($entitlement->expires_at->toDateTimeString())->toBe('2026-12-16 12:00:00');
+
+    switchToTenant($tenant);
+    $body = 'one-day content';
+    Storage::disk('local')->put('resources/one-day.pdf', $body);
+    $resource->update(['file_size_bytes' => strlen($body)]);
+
+    $this->actingAs($user)
+        ->get(route('resources.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('resources.0.can_download', true)
+            ->where('resources.0.has_explicit_entitlement', true)
+        );
+
+    $response = $this->actingAs($user)
+        ->get(route('resources.download', $resource->slug));
+
+    $response->assertOk();
+    expect($response->streamedContent())->toBe($body);
+
+    $this->travelTo(Carbon::parse('2026-12-18 12:00:00'));
+
+    $this->actingAs($user)
+        ->get(route('resources.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('resources.0.can_download', false)
+            ->where('resources.0.has_explicit_entitlement', false)
+            ->where('resources.0.access_starts_at', null)
+            ->where('resources.0.access_expires_at', null)
+            ->where('resources.0.access_expired_at', $entitlement->expires_at->toIso8601String())
+        );
+
+    $this->actingAs($user)
+        ->get(route('resources.download', $resource->slug))
+        ->assertForbidden();
+});
+
+test('plan-included access exposes the subscription period as the validity window', function () {
+    $resource = Resource::factory()->premium()->create();
+    $tenant = makePaidTenant('premium');
+    $tenant->subscription->plan->resources()->attach($resource->id);
+
+    $subscription = $tenant->subscription;
+    $subscription->update(['ends_at' => now()->addDays(15)]);
+    $subscription->refresh();
+
+    $user = makeUserFor($tenant);
+    switchToTenant($tenant);
+
+    $this->actingAs($user)
+        ->get(route('resources.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('resources', 1)
+            ->where('resources.0.is_included_in_plan', true)
+            ->where('resources.0.can_download', true)
+            ->where('resources.0.access_starts_at', $subscription->created_at->toIso8601String())
+            ->where('resources.0.access_expires_at', $subscription->ends_at->toIso8601String())
+        );
+});
+
+test('an expired subscription no longer grants plan-included access', function () {
+    $resource = Resource::factory()->withFile('resources/plan-expired.pdf', 'application/pdf', 0)->premium()->create();
+    $tenant = makePaidTenant('premium');
+    $tenant->subscription->plan->resources()->attach($resource->id);
+    $tenant->subscription->update([
+        'status' => SubscriptionStatus::Expired,
+        'ends_at' => now()->subDay(),
+    ]);
+
+    $user = makeUserFor($tenant);
+    switchToTenant($tenant);
+
+    $body = 'plan content';
+    Storage::disk('local')->put('resources/plan-expired.pdf', $body);
+    $resource->update(['file_size_bytes' => strlen($body)]);
+
+    $this->actingAs($user)
+        ->get(route('resources.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('resources', 1)
+            ->where('resources.0.is_included_in_plan', false)
+            ->where('resources.0.can_download', false)
+        );
+
+    $this->actingAs($user)
+        ->get(route('resources.download', $resource->slug))
+        ->assertForbidden();
 });
 
 // ---------- helpers ----------

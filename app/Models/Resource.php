@@ -41,6 +41,7 @@ class Resource extends Model
         'mime_type',
         'is_premium',
         'price_cents',
+        'access_days',
         'is_active',
     ];
 
@@ -76,6 +77,7 @@ class Resource extends Model
             'is_premium' => 'boolean',
             'is_active' => 'boolean',
             'price_cents' => 'integer',
+            'access_days' => 'integer',
             'file_size_bytes' => 'integer',
         ];
     }

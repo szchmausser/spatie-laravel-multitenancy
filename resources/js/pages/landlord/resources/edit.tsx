@@ -45,6 +45,7 @@ export default function ResourcesEdit({
                         description: resource.description ?? '',
                         is_premium: resource.is_premium,
                         price_cents: resource.price_cents,
+                        access_days: resource.access_days ?? null,
                         is_active: resource.is_active,
                     }}
                     currentFile={{

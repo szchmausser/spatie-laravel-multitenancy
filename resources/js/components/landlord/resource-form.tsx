@@ -28,6 +28,7 @@ type ResourceFormProps = {
         description?: string;
         is_premium?: boolean;
         price_cents?: number;
+        access_days?: number | null;
         is_active?: boolean;
     };
     /** Edit-only: current file info to display */
@@ -325,6 +326,22 @@ export function ResourceForm({
                                 />
                             </Field>
                         )}
+                        <Field
+                            label="Días de acceso (opcional)"
+                            id="access_days"
+                            error={errors.access_days}
+                            hint="Días de acceso que recibe el inquilino al comprar este recurso. Déjalo vacío para acceso permanente."
+                        >
+                            <Input
+                                name="access_days"
+                                data-testid="input-access-days"
+                                type="number"
+                                min={1}
+                                step={1}
+                                defaultValue={defaults?.access_days ?? ''}
+                                placeholder="Ej. 30"
+                            />
+                        </Field>
                     </CardContent>
                 </Card>
 

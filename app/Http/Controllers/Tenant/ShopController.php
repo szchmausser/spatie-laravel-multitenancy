@@ -18,6 +18,7 @@ class ShopController extends Controller
         $tenant = Tenant::current();
         $subscription = $tenant?->subscription;
         $currentPlan = $subscription?->plan;
+        $activeSubscription = $subscription?->isCurrentlyValid() ? $subscription : null;
 
         $plans = Plan::query()
             ->active()
@@ -27,25 +28,46 @@ class ShopController extends Controller
         $resources = Resource::query()
             ->active()
             ->get()
-            ->map(function (Resource $r) use ($tenant, $currentPlan) {
-                $hasEntitlement = $tenant
+            ->map(function (Resource $r) use ($tenant, $activeSubscription) {
+                $validEntitlement = $tenant
                     ? Entitlement::query()
                         ->where('tenant_id', $tenant->id)
                         ->where('resource_id', $r->id)
-                        ->where(function ($q) {
-                            $q->whereNull('expires_at')
-                                ->orWhere('expires_at', '>', now());
-                        })
-                        ->exists()
-                    : false;
+                        ->valid()
+                        ->first()
+                    : null;
+                $hasEntitlement = $validEntitlement !== null;
 
-                $isIncludedInPlan = $tenant && $currentPlan
-                    ? $currentPlan->resources()
+                $isIncludedInPlan = $activeSubscription !== null
+                    && $activeSubscription->plan !== null
+                    && $activeSubscription->plan->resources()
                         ->where('resource_id', $r->id)
-                        ->exists()
-                    : false;
+                        ->exists();
 
                 $hasPlansAssigned = $r->plans()->exists();
+
+                $accessStartsAt = $validEntitlement?->starts_at;
+                $accessExpiresAt = $validEntitlement?->expires_at;
+
+                if ($validEntitlement === null && $isIncludedInPlan) {
+                    $accessStartsAt = $activeSubscription->created_at;
+                    $accessExpiresAt = $activeSubscription->ends_at;
+                }
+
+                $canDownload = $hasEntitlement || $isIncludedInPlan
+                    || (! $r->is_premium && ! $hasPlansAssigned);
+
+                $accessExpiredAt = null;
+
+                if (! $canDownload && $tenant) {
+                    $accessExpiredAt = Entitlement::query()
+                        ->where('tenant_id', $tenant->id)
+                        ->where('resource_id', $r->id)
+                        ->whereNotNull('expires_at')
+                        ->where('expires_at', '<=', now())
+                        ->orderByDesc('expires_at')
+                        ->first()?->expires_at;
+                }
 
                 return [
                     'id' => $r->id,
@@ -55,17 +77,20 @@ class ShopController extends Controller
                     'is_premium' => $r->is_premium,
                     'has_plans_assigned' => $hasPlansAssigned,
                     'price_cents' => $r->price_cents,
+                    'access_days' => $r->access_days,
                     'file_size_bytes' => $r->file_size_bytes,
                     'formatted_file_size' => $r->formattedFileSize(),
                     'mime_type' => $r->mime_type,
                     'has_entitlement' => $hasEntitlement,
                     'is_included_in_plan' => $isIncludedInPlan,
+                    'access_starts_at' => $accessStartsAt?->toIso8601String(),
+                    'access_expires_at' => $accessExpiresAt?->toIso8601String(),
+                    'access_expired_at' => $accessExpiredAt?->toIso8601String(),
                     'included_in_plan_names' => $r->plans()
                         ->pluck('plans.name')
                         ->values()
                         ->all(),
-                    'can_download' => $hasEntitlement || $isIncludedInPlan
-                        || (! $r->is_premium && ! $hasPlansAssigned),
+                    'can_download' => $canDownload,
                 ];
             })
             ->all();

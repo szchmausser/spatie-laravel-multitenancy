@@ -15,6 +15,7 @@ use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\PaymentVerified as PaymentVerifiedNotification;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
@@ -213,6 +214,7 @@ test('payment verified for resource order grants entitlement to all tenant users
 
     $entitlement = $entitlements->first();
     expect($entitlement->granted_via->value)->toBe('purchase');
+    expect($entitlement->starts_at)->not->toBeNull();
     expect($entitlement->expires_at)->toBeNull();
 
     // Should send PaymentVerified notification to tenant admin users
@@ -220,6 +222,65 @@ test('payment verified for resource order grants entitlement to all tenant users
         [$tenantUser],
         PaymentVerifiedNotification::class,
     );
+});
+
+test('payment verified for resource order with access_days grants a timed entitlement', function () {
+    Notification::fake();
+
+    $this->travelTo(Carbon::parse('2026-12-15 12:00:00'));
+
+    $testDatabase = config('database.connections.landlord.database');
+    config(['database.connections.tenant.database' => $testDatabase]);
+    DB::purge('tenant');
+
+    $tenant = Tenant::factory()->createQuietly();
+    $tenant->updateQuietly(['database' => $testDatabase]);
+
+    Schema::connection('tenant')->create('roles', function ($table) {
+        $table->id();
+        $table->string('name');
+        $table->string('guard_name');
+        $table->timestamps();
+        $table->unique(['name', 'guard_name']);
+    });
+    Schema::connection('tenant')->create('model_has_roles', function ($table) {
+        $table->unsignedBigInteger('role_id');
+        $table->string('model_type');
+        $table->unsignedBigInteger('model_id');
+        $table->primary(['role_id', 'model_type', 'model_id']);
+        $table->foreign('role_id')->references('id')->on('roles')->cascadeOnDelete();
+    });
+
+    $resource = Resource::factory()->withAccessDays(30)->createQuietly();
+
+    $order = Order::factory()->forResource()->createQuietly([
+        'tenant_id' => $tenant->id,
+        'resource_id' => $resource->id,
+        'total_cents' => 1000,
+        'status' => OrderStatus::Pending,
+    ]);
+
+    Payment::factory()->createQuietly([
+        'order_id' => $order->id,
+        'tenant_id' => $tenant->id,
+        'amount_cents' => 1000,
+        'status' => PaymentStatus::Verified,
+    ]);
+
+    $listener = new ActivateSubscription;
+    $payment = Payment::where('order_id', $order->id)->first();
+    $listener->handle(new PaymentVerified($payment));
+
+    $entitlement = Entitlement::query()
+        ->where('tenant_id', $tenant->id)
+        ->where('resource_id', $resource->id)
+        ->first();
+
+    expect($entitlement)->not->toBeNull();
+    expect($entitlement->granted_via->value)->toBe('purchase');
+    expect($entitlement->starts_at->toDateTimeString())->toBe('2026-12-15 12:00:00');
+    expect($entitlement->expires_at->toDateTimeString())->toBe('2027-01-14 12:00:00');
+    expect($entitlement->isValid())->toBeTrue();
 });
 
 test('PaymentVerified event dispatch triggers entitlement grant via event wiring', function () {

@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Landlord\TenantController;
+use App\Models\Entitlement;
 use App\Models\Landlord;
+use App\Models\Resource;
 use App\Models\Tenant;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -206,6 +208,37 @@ test('show returns ok', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('landlord/tenants/show')
             ->has('tenant')
+        );
+});
+
+test('show exposes entitlements and available resources for manual grants', function () {
+    $admin = Landlord::factory()->createQuietly();
+    $tenant = Tenant::factory()->createQuietly();
+    $resource = Resource::factory()->createQuietly(['name' => 'Alpha Guide', 'slug' => 'alpha-guide']);
+    Resource::factory()->createQuietly(['name' => 'Beta Pack', 'slug' => 'beta-pack']);
+
+    $entitlement = Entitlement::factory()->forDays(30)->createQuietly([
+        'tenant_id' => $tenant->id,
+        'resource_id' => $resource->id,
+    ]);
+    $entitlement->refresh();
+
+    $this->actingAs($admin)
+        ->get(route('landlord.tenants.show', $tenant))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('landlord/tenants/show')
+            ->has('availableResources', 2)
+            ->where('availableResources.0.slug', 'alpha-guide')
+            ->has('entitlements', 1)
+            ->where('entitlements.0.id', $entitlement->id)
+            ->where('entitlements.0.resource_id', $resource->id)
+            ->where('entitlements.0.resource_name', 'Alpha Guide')
+            ->where('entitlements.0.resource_slug', 'alpha-guide')
+            ->where('entitlements.0.granted_via', 'purchase')
+            ->where('entitlements.0.starts_at', $entitlement->starts_at->toIso8601String())
+            ->where('entitlements.0.expires_at', $entitlement->expires_at->toIso8601String())
+            ->where('entitlements.0.is_valid', true),
         );
 });
 

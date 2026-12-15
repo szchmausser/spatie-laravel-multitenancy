@@ -150,6 +150,42 @@ test('admin can publish a free resource without sending price_cents', function (
     expect($resource->price_cents)->toBe(0);
 });
 
+test('admin can publish a resource with access_days', function () {
+    $admin = Landlord::factory()->create();
+    $this->actingAs($admin);
+
+    $this->post(route('landlord.resources.store'), [
+        'name' => 'Timed Pack',
+        'slug' => 'timed-pack',
+        'file' => UploadedFile::fake()->create('pack.pdf', 10, 'application/pdf'),
+        'is_premium' => true,
+        'price_cents' => 1500,
+        'access_days' => 30,
+        'is_active' => true,
+    ])->assertRedirect(route('landlord.resources.index'));
+
+    $resource = Resource::query()->where('slug', 'timed-pack')->first();
+
+    expect($resource)->not->toBeNull();
+    expect($resource->access_days)->toBe(30);
+});
+
+test('store rejects a non-positive access_days', function () {
+    $admin = Landlord::factory()->create();
+    $this->actingAs($admin);
+
+    $this->post(route('landlord.resources.store'), [
+        'name' => 'Bad Pack',
+        'slug' => 'bad-pack',
+        'file' => UploadedFile::fake()->create('pack.pdf', 10, 'application/pdf'),
+        'is_premium' => false,
+        'access_days' => 0,
+        'is_active' => true,
+    ])->assertSessionHasErrors(['access_days']);
+
+    expect(Resource::query()->where('slug', 'bad-pack')->exists())->toBeFalse();
+});
+
 test('store validates required fields', function () {
     $admin = Landlord::factory()->create();
     $this->actingAs($admin);
@@ -186,6 +222,7 @@ test('admin can render the edit form with the resource data', function () {
         'name' => 'Sample',
         'slug' => 'sample',
         'price_cents' => 1500,
+        'access_days' => 14,
     ]);
 
     $this->get(route('landlord.resources.edit', $resource))
@@ -194,8 +231,40 @@ test('admin can render the edit form with the resource data', function () {
             ->component('landlord/resources/edit')
             ->where('resource.id', $resource->id)
             ->where('resource.name', 'Sample')
-            ->where('resource.price_cents', 1500),
+            ->where('resource.price_cents', 1500)
+            ->where('resource.access_days', 14),
         );
+});
+
+test('update can set and clear access_days', function () {
+    $admin = Landlord::factory()->create();
+    $this->actingAs($admin);
+
+    $resource = Resource::factory()->create([
+        'slug' => 'timed',
+        'access_days' => 14,
+    ]);
+
+    $this->put(route('landlord.resources.update', $resource), [
+        'name' => $resource->name,
+        'slug' => 'timed',
+        'is_premium' => false,
+        'price_cents' => 0,
+        'access_days' => 30,
+        'is_active' => true,
+    ])->assertRedirect(route('landlord.resources.index'));
+
+    expect($resource->fresh()->access_days)->toBe(30);
+
+    $this->put(route('landlord.resources.update', $resource), [
+        'name' => $resource->name,
+        'slug' => 'timed',
+        'is_premium' => false,
+        'price_cents' => 0,
+        'is_active' => true,
+    ])->assertRedirect(route('landlord.resources.index'));
+
+    expect($resource->fresh()->access_days)->toBeNull();
 });
 
 test('admin can update metadata without replacing the file', function () {

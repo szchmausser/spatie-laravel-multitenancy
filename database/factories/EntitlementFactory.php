@@ -30,8 +30,31 @@ class EntitlementFactory extends Factory
             'resource_id' => Resource::factory(),
             'granted_via' => EntitlementGrantVia::Purchase,
             'granted_at' => now(),
+            'starts_at' => null,
             'expires_at' => null,
         ];
+    }
+
+    /**
+     * Make the entitlement start in the future (not yet valid).
+     */
+    public function future(): static
+    {
+        return $this->state([
+            'starts_at' => now()->addDay(),
+            'expires_at' => now()->addMonth(),
+        ]);
+    }
+
+    /**
+     * Restrict the entitlement to a window starting now.
+     */
+    public function forDays(int $days): static
+    {
+        return $this->state([
+            'starts_at' => now(),
+            'expires_at' => now()->addDays($days),
+        ]);
     }
 
     /**

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Resource;
 
 use App\Http\Controllers\Controller;
 use App\Models\Entitlement;
+use App\Models\Plan;
 use App\Models\Resource;
+use App\Models\Subscription;
 use App\Models\Tenant;
 use App\Services\Payment\PaymentService;
 use Illuminate\Http\RedirectResponse;
@@ -65,13 +67,14 @@ class ResourceController extends Controller
     public function index(Request $request): InertiaResponse
     {
         $tenant = Tenant::current();
+        $activeSubscription = $tenant?->activeSubscription();
 
         $resources = Resource::query()
             ->active()
             ->orderBy('is_premium') // free first, premium last
             ->orderBy('name')
             ->get()
-            ->map(fn (Resource $r): array => $this->serializeResource($r, $tenant))
+            ->map(fn (Resource $r): array => $this->serializeResource($r, $tenant, $activeSubscription))
             ->all();
 
         return Inertia::render('resources/index', [
@@ -97,7 +100,7 @@ class ResourceController extends Controller
             ->firstOrFail();
 
         return Inertia::render('resources/show', [
-            'resource' => $this->serializeResource($resource, $tenant),
+            'resource' => $this->serializeResource($resource, $tenant, $tenant?->activeSubscription()),
         ]);
     }
 
@@ -190,14 +193,11 @@ class ResourceController extends Controller
         // If the resource is assigned to any plan, it's gated — treat as premium
         // regardless of the is_premium flag.
         if ($resource->is_premium || $resource->plans()->exists()) {
-            if ($tenant && $tenant->subscription?->plan
-                && $tenant->subscription->plan->resources()
-                    ->where('resource_id', $resource->id)
-                    ->exists()) {
+            if ($this->planIncludesResource($tenant?->activeSubscription()?->plan, $resource)) {
                 return true;
             }
 
-            return $this->tenantHasExplicitEntitlement($tenant, $resource);
+            return $this->validEntitlement($tenant, $resource) !== null;
         }
 
         // Truly free resource — no plan assignment, not marked premium.
@@ -205,23 +205,53 @@ class ResourceController extends Controller
     }
 
     /**
-     * Whether the tenant has a non-expired entitlement row for the
-     * resource. Entitlements are tenant-level — one row per
+     * The tenant's currently valid explicit entitlement for the
+     * resource, if any. Entitlements are tenant-level — one row per
      * (tenant, resource) grants access to ALL users of that tenant.
      */
-    private function tenantHasExplicitEntitlement(?Tenant $tenant, Resource $resource): bool
+    private function validEntitlement(?Tenant $tenant, Resource $resource): ?Entitlement
     {
         if (! $tenant) {
-            return false;
+            return null;
         }
 
         return Entitlement::query()
             ->where('tenant_id', $tenant->id)
             ->where('resource_id', $resource->id)
-            ->where(function ($q) {
-                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-            })
-            ->exists();
+            ->valid()
+            ->first();
+    }
+
+    /**
+     * The tenant's most recent expired explicit entitlement for the
+     * resource, if any. Used only to explain why access is no longer
+     * available; it never grants access.
+     */
+    private function expiredEntitlement(?Tenant $tenant, Resource $resource): ?Entitlement
+    {
+        if (! $tenant) {
+            return null;
+        }
+
+        return Entitlement::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('resource_id', $resource->id)
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<=', now())
+            ->orderByDesc('expires_at')
+            ->first();
+    }
+
+    /**
+     * Whether the given plan includes the resource. Access through a
+     * plan is only valid while the subscription itself is valid.
+     */
+    private function planIncludesResource(?Plan $plan, Resource $resource): bool
+    {
+        return $plan !== null
+            && $plan->resources()
+                ->where('resource_id', $resource->id)
+                ->exists();
     }
 
     /**
@@ -230,26 +260,46 @@ class ResourceController extends Controller
      * Single source of truth for the resource array shape.
      * Used by both index() (via map) and show() (single item).
      */
-    private function serializeResource(Resource $r, ?Tenant $tenant): array
+    private function serializeResource(Resource $r, ?Tenant $tenant, ?Subscription $activeSubscription = null): array
     {
+        $validEntitlement = $this->validEntitlement($tenant, $r);
+        $isIncludedInPlan = $this->planIncludesResource($activeSubscription?->plan, $r);
+        $hasPlansAssigned = $r->plans()->exists();
+
+        $accessStartsAt = $validEntitlement?->starts_at;
+        $accessExpiresAt = $validEntitlement?->expires_at;
+
+        if ($validEntitlement === null && $isIncludedInPlan && $activeSubscription !== null) {
+            $accessStartsAt = $activeSubscription->created_at;
+            $accessExpiresAt = $activeSubscription->ends_at;
+        }
+
+        $canDownload = ! ($r->is_premium || $hasPlansAssigned)
+            || $validEntitlement !== null
+            || $isIncludedInPlan;
+
+        $accessExpiredAt = $canDownload
+            ? null
+            : $this->expiredEntitlement($tenant, $r)?->expires_at;
+
         return [
             'id' => $r->id,
             'name' => $r->name,
             'slug' => $r->slug,
             'description' => $r->description,
             'is_premium' => $r->is_premium,
-            'has_plans_assigned' => $r->plans()->exists(),
+            'has_plans_assigned' => $hasPlansAssigned,
             'price_cents' => $r->price_cents,
+            'access_days' => $r->access_days,
             'file_size_bytes' => $r->file_size_bytes,
             'formatted_file_size' => $r->formattedFileSize(),
             'mime_type' => $r->mime_type,
-            'can_download' => $this->userCanAccess($tenant, $r),
-            'has_explicit_entitlement' => $this->tenantHasExplicitEntitlement($tenant, $r),
-            'is_included_in_plan' => $tenant && $tenant->subscription?->plan
-                ? $tenant->subscription->plan->resources()
-                    ->where('resource_id', $r->id)
-                    ->exists()
-                : false,
+            'can_download' => $canDownload,
+            'has_explicit_entitlement' => $validEntitlement !== null,
+            'is_included_in_plan' => $isIncludedInPlan,
+            'access_starts_at' => $accessStartsAt?->toIso8601String(),
+            'access_expires_at' => $accessExpiresAt?->toIso8601String(),
+            'access_expired_at' => $accessExpiredAt?->toIso8601String(),
             'included_in_plan_names' => $r->plans()
                 ->pluck('plans.name')
                 ->values()

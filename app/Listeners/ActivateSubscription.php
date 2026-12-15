@@ -11,6 +11,7 @@ use App\Events\PaymentVerified;
 use App\Models\Entitlement;
 use App\Models\Order;
 use App\Models\Plan;
+use App\Models\Resource;
 use App\Models\Subscription;
 use App\Models\SubscriptionHistory;
 use App\Models\Tenant;
@@ -130,6 +131,12 @@ class ActivateSubscription
      */
     private function grantResourceEntitlement(Order $order): void
     {
+        $resource = Resource::query()->find($order->resource_id);
+        $startsAt = now();
+        $expiresAt = $resource?->access_days !== null
+            ? $startsAt->copy()->addDays($resource->access_days)
+            : null;
+
         Entitlement::updateOrCreate(
             [
                 'tenant_id' => $order->tenant_id,
@@ -137,8 +144,9 @@ class ActivateSubscription
             ],
             [
                 'granted_via' => EntitlementGrantVia::Purchase,
-                'granted_at' => now(),
-                'expires_at' => null,
+                'granted_at' => $startsAt,
+                'starts_at' => $startsAt,
+                'expires_at' => $expiresAt,
             ],
         );
     }

@@ -8,6 +8,7 @@ import {
     Database,
     Globe,
     History,
+    KeyRound,
     Pencil,
     ShoppingCart,
     Trash2,
@@ -20,6 +21,7 @@ import { EntityCard, EntityGrid } from '@/components/shared/list';
 import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { SectionCard } from '@/components/shared/section-card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -29,10 +31,19 @@ import {
     SUBSCRIPTION_STATUS_CONFIG,
     resolveStatusConfig,
 } from '@/lib/status-labels';
-import { formatPrice, formatDateTime } from '@/lib/utils';
+import { formatDate, formatPrice, formatDateTime } from '@/lib/utils';
+import {
+    destroy as destroyEntitlement,
+    store as storeEntitlement,
+} from '@/routes/landlord/entitlements';
 import { assign } from '@/routes/landlord/subscriptions';
 import { destroy, edit, index } from '@/routes/landlord/tenants';
-import type { BreadcrumbItem, Plan, Subscription } from '@/types';
+import type {
+    BreadcrumbItem,
+    Entitlement,
+    Plan,
+    Subscription,
+} from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
@@ -40,10 +51,40 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Detalles', href: '#' },
 ];
 
+function entitlementRangeLabel(entitlement: Entitlement): string {
+    if (entitlement.starts_at && entitlement.expires_at) {
+        return `Acceso del ${formatDate(entitlement.starts_at)} al ${formatDate(entitlement.expires_at)}`;
+    }
+
+    if (entitlement.expires_at) {
+        return `Acceso hasta el ${formatDate(entitlement.expires_at)}`;
+    }
+
+    if (entitlement.starts_at) {
+        return `Acceso desde el ${formatDate(entitlement.starts_at)}`;
+    }
+
+    return 'Acceso permanente';
+}
+
+function entitlementViaLabel(grantedVia: Entitlement['granted_via']): string {
+    if (grantedVia === 'admin') {
+        return 'Manual';
+    }
+
+    if (grantedVia === 'purchase') {
+        return 'Compra';
+    }
+
+    return 'Plan';
+}
+
 export default function TenantShow({
     tenant,
     subscription,
     availablePlans,
+    availableResources = [],
+    entitlements = [],
     orders = [],
 }: {
     tenant: {
@@ -55,6 +96,13 @@ export default function TenantShow({
     };
     subscription: Subscription;
     availablePlans: Plan[];
+    availableResources?: Array<{
+        id: number;
+        name: string;
+        slug: string;
+        is_active: boolean;
+    }>;
+    entitlements?: Entitlement[];
     orders?: Array<{
         id: number;
         total_cents: number;
@@ -69,6 +117,13 @@ export default function TenantShow({
     );
     const [assignProcessing, setAssignProcessing] = useState(false);
     const [deleteProcessing, setDeleteProcessing] = useState(false);
+    const [selectedResourceId, setSelectedResourceId] = useState<number>(0);
+    const [entitlementStartsAt, setEntitlementStartsAt] = useState('');
+    const [entitlementExpiresAt, setEntitlementExpiresAt] = useState('');
+    const [grantProcessing, setGrantProcessing] = useState(false);
+    const [revokeProcessingId, setRevokeProcessingId] = useState<number | null>(
+        null,
+    );
 
     const handleAssign = (close: () => void): void => {
         if (!selectedPlanId) {
@@ -107,6 +162,52 @@ export default function TenantShow({
             },
             onSuccess: () => close(),
             onFinish: () => setDeleteProcessing(false),
+        });
+    };
+
+    const handleGrant = (close: () => void): void => {
+        if (!selectedResourceId) {
+            return;
+        }
+
+        router.post(
+            storeEntitlement(tenant.id).url,
+            {
+                resource_id: selectedResourceId,
+                starts_at: entitlementStartsAt || null,
+                expires_at: entitlementExpiresAt || null,
+            },
+            {
+                preserveScroll: true,
+                onStart: () => setGrantProcessing(true),
+                onSuccess: () => {
+                    close();
+                    setSelectedResourceId(0);
+                    setEntitlementStartsAt('');
+                    setEntitlementExpiresAt('');
+                },
+                onError: (errors) => {
+                    toast.error(
+                        Object.values(errors)[0] ??
+                            'No se pudo otorgar el acceso.',
+                    );
+                },
+                onFinish: () => setGrantProcessing(false),
+            },
+        );
+    };
+
+    const handleRevoke = (entitlement: Entitlement): void => {
+        setRevokeProcessingId(entitlement.id);
+        router.delete(destroyEntitlement([tenant.id, entitlement.id]).url, {
+            preserveScroll: true,
+            onError: (errors) => {
+                toast.error(
+                    Object.values(errors)[0] ??
+                        'No se pudo revocar el acceso.',
+                );
+            },
+            onFinish: () => setRevokeProcessingId(null),
         });
     };
 
@@ -383,6 +484,197 @@ export default function TenantShow({
                                 </ConfirmDialog>
                             </div>
                         </div>
+                    </div>
+                </SectionCard>
+            </div>
+
+            <div data-testid="entitlements-card">
+                <SectionCard
+                    title={
+                        <span className="flex items-center gap-2">
+                            <KeyRound className="h-4 w-4" aria-hidden="true" />
+                            Accesos manuales
+                        </span>
+                    }
+                    description="Otorga a este inquilino acceso explícito a un recurso con un rango de fechas opcional, o revoca accesos existentes."
+                >
+                    <div className="space-y-4">
+                        <div className="grid gap-3 sm:grid-cols-3">
+                            <div className="grid gap-1.5">
+                                <Label htmlFor="entitlement-resource-select">
+                                    Recurso
+                                </Label>
+                                <NativeSelect
+                                    id="entitlement-resource-select"
+                                    data-testid="entitlement-resource-select"
+                                    value={selectedResourceId}
+                                    onChange={(e) =>
+                                        setSelectedResourceId(
+                                            Number(e.target.value),
+                                        )
+                                    }
+                                >
+                                    <option value={0} disabled>
+                                        {availableResources.length === 0
+                                            ? 'No hay recursos disponibles'
+                                            : 'Selecciona un recurso'}
+                                    </option>
+                                    {availableResources.map((resource) => (
+                                        <option
+                                            key={resource.id}
+                                            value={resource.id}
+                                        >
+                                            {resource.name}
+                                            {resource.is_active
+                                                ? ''
+                                                : ' (retirado)'}
+                                        </option>
+                                    ))}
+                                </NativeSelect>
+                            </div>
+                            <div className="grid gap-1.5">
+                                <Label htmlFor="entitlement-starts-at">
+                                    Inicio
+                                </Label>
+                                <Input
+                                    id="entitlement-starts-at"
+                                    data-testid="entitlement-starts-at"
+                                    type="datetime-local"
+                                    value={entitlementStartsAt}
+                                    onChange={(e) =>
+                                        setEntitlementStartsAt(e.target.value)
+                                    }
+                                />
+                            </div>
+                            <div className="grid gap-1.5">
+                                <Label htmlFor="entitlement-expires-at">
+                                    Fin
+                                </Label>
+                                <Input
+                                    id="entitlement-expires-at"
+                                    data-testid="entitlement-expires-at"
+                                    type="datetime-local"
+                                    value={entitlementExpiresAt}
+                                    onChange={(e) =>
+                                        setEntitlementExpiresAt(
+                                            e.target.value,
+                                        )
+                                    }
+                                />
+                            </div>
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                            Si dejas las fechas vacías, el acceso no tiene
+                            vencimiento.
+                        </p>
+                        <div>
+                            <ConfirmDialog
+                                trigger={
+                                    <Button
+                                        disabled={!selectedResourceId}
+                                        data-testid="grant-entitlement-btn"
+                                    >
+                                        Otorgar acceso
+                                    </Button>
+                                }
+                                title="¿Otorgar acceso manual?"
+                                description="El inquilino podrá descargar este recurso durante el rango de fechas indicado (o de forma permanente si no indicas fechas)."
+                                confirmLabel="Otorgar"
+                                confirmingLabel="Otorgando..."
+                                confirmVariant="default"
+                                confirmTestId="confirm-grant-entitlement-btn"
+                                processing={grantProcessing}
+                                onConfirm={handleGrant}
+                            />
+                        </div>
+                        {entitlements.length === 0 ? (
+                            <EmptyState
+                                variant="card"
+                                icon={KeyRound}
+                                title="Este inquilino no tiene accesos explícitos."
+                                testId="no-entitlements"
+                            />
+                        ) : (
+                            <EntityGrid testId="entitlements-list">
+                                {entitlements.map((entitlement) => (
+                                    <EntityCard
+                                        key={entitlement.id}
+                                        testId={`entitlement-row-${entitlement.id}`}
+                                        title={
+                                            entitlement.resource_name ??
+                                            `Recurso #${entitlement.resource_id}`
+                                        }
+                                        icon={KeyRound}
+                                        badges={
+                                            <>
+                                                <StatusBadge tone="info">
+                                                    {entitlementViaLabel(
+                                                        entitlement.granted_via,
+                                                    )}
+                                                </StatusBadge>
+                                                {entitlement.is_valid ? (
+                                                    <StatusBadge
+                                                        tone="success"
+                                                        testId={`entitlement-valid-${entitlement.id}`}
+                                                    >
+                                                        Vigente
+                                                    </StatusBadge>
+                                                ) : (
+                                                    <StatusBadge
+                                                        tone="muted"
+                                                        testId={`entitlement-expired-${entitlement.id}`}
+                                                    >
+                                                        No vigente
+                                                    </StatusBadge>
+                                                )}
+                                            </>
+                                        }
+                                        actions={
+                                            <ConfirmDialog
+                                                trigger={
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        data-testid={`revoke-entitlement-trigger-${entitlement.id}`}
+                                                    >
+                                                        <Trash2
+                                                            className="h-4 w-4"
+                                                            aria-hidden="true"
+                                                        />
+                                                        Revocar
+                                                    </Button>
+                                                }
+                                                title={
+                                                    <>
+                                                        ¿Revocar acceso a &quot;
+                                                        {entitlement.resource_name ??
+                                                            'recurso'}
+                                                        &quot;?
+                                                    </>
+                                                }
+                                                description="El inquilino dejará de tener acceso explícito a este recurso."
+                                                confirmLabel="Revocar"
+                                                confirmingLabel="Revocando..."
+                                                confirmTestId={`confirm-revoke-entitlement-btn-${entitlement.id}`}
+                                                processing={
+                                                    revokeProcessingId ===
+                                                    entitlement.id
+                                                }
+                                                onConfirm={() =>
+                                                    handleRevoke(entitlement)
+                                                }
+                                            />
+                                        }
+                                    >
+                                        <p className="text-sm text-muted-foreground">
+                                            {entitlementRangeLabel(
+                                                entitlement,
+                                            )}
+                                        </p>
+                                    </EntityCard>
+                                ))}
+                            </EntityGrid>
+                        )}
                     </div>
                 </SectionCard>
             </div>

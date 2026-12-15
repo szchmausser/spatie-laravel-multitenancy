@@ -10,6 +10,7 @@ import {
     Sparkles,
 } from 'lucide-react';
 import { useState } from 'react';
+import { AccessValidity } from '@/components/resources/access-validity';
 import { BuyResourceDialog } from '@/components/resources/buy-resource-dialog';
 import type { BuyResource } from '@/components/resources/buy-resource-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
@@ -297,6 +298,10 @@ export default function ShopIndex({
                                         {resource.formatted_file_size} ·{' '}
                                         {resource.mime_type}
                                     </p>
+                                    <AccessValidity
+                                        resource={resource}
+                                        testIdPrefix="shop-resource"
+                                    />
                                     {resource.is_premium &&
                                         resource.price_cents > 0 && (
                                             <p

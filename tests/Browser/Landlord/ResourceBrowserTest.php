@@ -39,6 +39,8 @@ test('admin can see the resource create form', function () {
         ->assertSee('Descripción')
         ->assertSee('Subir archivo')
         ->assertSee('Premium')
+        ->assertSee('Días de acceso (opcional)')
+        ->assertVisible('[data-testid="input-access-days"]')
         ->assertNoJavaScriptErrors();
 });
 
@@ -49,6 +51,7 @@ test('admin can see the resource edit form with existing data', function () {
         'description' => 'A resource to edit',
         'is_premium' => false,
         'price_cents' => 0,
+        'access_days' => 30,
     ]);
 
     $this->actingAs($this->admin)
@@ -56,7 +59,30 @@ test('admin can see the resource edit form with existing data', function () {
         ->assertSee('Editar recurso')
         ->assertValue('@input-name', 'Editable Resource')
         ->assertValue('@input-slug', 'editable-resource')
+        ->assertValue('@input-access-days', '30')
         ->assertNoJavaScriptErrors();
+});
+
+test('admin can update access_days from the edit form', function () {
+    $resource = Resource::factory()->create([
+        'name' => 'Editable Access Resource',
+        'slug' => 'editable-access-resource',
+        'is_premium' => false,
+        'price_cents' => 0,
+        'access_days' => 14,
+    ]);
+
+    $this->actingAs($this->admin)
+        ->visit(route('landlord.resources.edit', $resource))
+        ->waitForText('Editar recurso')
+        ->clear('@input-access-days')
+        ->type('@input-access-days', '45')
+        ->click('@submit-resource-btn')
+        ->waitForText('Publicar recurso')
+        ->assertPathIs('/admin/resources')
+        ->assertNoJavaScriptErrors();
+
+    expect($resource->fresh()->access_days)->toBe(45);
 });
 
 test('resource create form shows validation errors on empty submit', function () {
