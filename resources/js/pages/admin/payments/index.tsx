@@ -1,16 +1,12 @@
-import { Head, Link } from '@inertiajs/react';
-import { Eye } from 'lucide-react';
+import { Head } from '@inertiajs/react';
+import { Banknote, Eye, Search } from 'lucide-react';
 import { useState } from 'react';
 import { PaymentStatusBadge } from '@/components/payment-status-badge';
+import { EmptyState } from '@/components/shared/empty-state';
+import { ListCard, ListRow } from '@/components/shared/list';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { LabeledActionButton } from '@/components/shared/row-actions';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { formatPrice, formatDateTime } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
@@ -118,121 +114,105 @@ export default function PaymentsIndexPage({ payments }: PaymentsPageProps) {
         <>
             <Head title="Pagos" />
 
-            <div className="space-y-6 p-6">
-                <div>
-                    <h1 className="text-2xl font-bold">Pagos</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Todos los pagos reportados por los tenants
-                    </p>
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="Pagos"
+                    description="Todos los pagos reportados por los tenants"
+                />
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Pagos reportados</CardTitle>
-                        <CardDescription>
-                            {filteredPayments.length} pago(s) encontrado(s)
-                        </CardDescription>
+                <ListCard
+                    title="Pagos reportados"
+                    description={`${filteredPayments.length} pago(s) encontrado(s)`}
+                    actions={
                         <div className="flex items-center gap-2">
+                            <Search
+                                className="h-4 w-4 text-muted-foreground"
+                                aria-hidden="true"
+                            />
                             <Input
+                                aria-label="Buscar pagos"
                                 placeholder="Buscar por tenant, referencia o ID..."
                                 value={filter}
                                 onChange={(e) => setFilter(e.target.value)}
                                 className="max-w-sm"
                             />
                         </div>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="space-y-4">
-                            {filteredPayments.length === 0 ? (
-                                <p className="py-8 text-center text-muted-foreground">
-                                    No hay pagos registrados
-                                </p>
-                            ) : (
-                                filteredPayments.map((payment) => (
-                                    <div
-                                        key={payment.id}
-                                        className="flex items-center justify-between rounded-lg border p-4"
+                    }
+                >
+                    {filteredPayments.length === 0 ? (
+                        <EmptyState
+                            icon={Banknote}
+                            title="No hay pagos registrados"
+                        />
+                    ) : (
+                        filteredPayments.map((payment) => (
+                            <ListRow
+                                key={payment.id}
+                                actions={
+                                    <LabeledActionButton
+                                        icon={Eye}
+                                        href={`/admin/orders/${payment.order.id}`}
                                     >
-                                        <div className="min-w-0 flex-1 space-y-1">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <span className="font-medium">
-                                                    {payment.tenant.name}
-                                                </span>
-                                                <PaymentStatusBadge
-                                                    status={payment.status}
-                                                />
-                                                <Badge
-                                                    variant="outline"
-                                                    className="text-xs"
-                                                >
-                                                    {paymentMethodLabel(
-                                                        payment.payment_method,
-                                                    )}
-                                                </Badge>
-                                            </div>
-
-                                            <div className="text-sm text-muted-foreground">
-                                                #{payment.id} ·{' '}
-                                                {formatPrice(
-                                                    payment.amount_cents,
-                                                )}
-                                                {payment.transaction_id && (
-                                                    <>
-                                                        {' '}
-                                                        · Ref:{' '}
-                                                        {payment.transaction_id}
-                                                    </>
-                                                )}
-                                            </div>
-
-                                            <div className="space-y-0.5 text-xs text-muted-foreground">
-                                                <div>
-                                                    Orden #{payment.order.id} ·{' '}
-                                                    {buyableLabel(
-                                                        payment.order,
-                                                    )}
-                                                </div>
-                                                <div>
-                                                    Creado:{' '}
-                                                    {formatDateTime(
-                                                        payment.created_at,
-                                                    )}
-                                                </div>
-                                                {detailSummary(payment) && (
-                                                    <div className="text-xs text-muted-foreground/70">
-                                                        {detailSummary(payment)}
-                                                    </div>
-                                                )}
-                                                {payment.verifier && (
-                                                    <div>
-                                                        Verificado por:{' '}
-                                                        {payment.verifier.name}
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        <div className="ml-4 flex shrink-0 gap-2">
-                                            <Link
-                                                href={`/admin/orders/${payment.order.id}`}
-                                            >
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    className="flex items-center gap-1"
-                                                >
-                                                    <Eye className="h-3.5 w-3.5" />
-                                                    Ver orden
-                                                </Button>
-                                            </Link>
-                                        </div>
+                                        Ver orden
+                                    </LabeledActionButton>
+                                }
+                            >
+                                <div className="space-y-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="font-medium">
+                                            {payment.tenant.name}
+                                        </span>
+                                        <PaymentStatusBadge
+                                            status={payment.status}
+                                        />
+                                        <Badge
+                                            variant="outline"
+                                            className="text-xs"
+                                        >
+                                            {paymentMethodLabel(
+                                                payment.payment_method,
+                                            )}
+                                        </Badge>
                                     </div>
-                                ))
-                            )}
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
+
+                                    <div className="text-sm text-muted-foreground">
+                                        #{payment.id} ·{' '}
+                                        {formatPrice(payment.amount_cents)}
+                                        {payment.transaction_id && (
+                                            <>
+                                                {' '}
+                                                · Ref: {payment.transaction_id}
+                                            </>
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-0.5 text-xs text-muted-foreground">
+                                        <div>
+                                            Orden #{payment.order.id} ·{' '}
+                                            {buyableLabel(payment.order)}
+                                        </div>
+                                        <div>
+                                            Creado:{' '}
+                                            {formatDateTime(payment.created_at)}
+                                        </div>
+                                        {detailSummary(payment) && (
+                                            <div className="text-xs text-muted-foreground/70">
+                                                {detailSummary(payment)}
+                                            </div>
+                                        )}
+                                        {payment.verifier && (
+                                            <div>
+                                                Verificado por:{' '}
+                                                {payment.verifier.name}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </ListRow>
+                        ))
+                    )}
+                </ListCard>
+            </PageShell>
         </>
     );
 }

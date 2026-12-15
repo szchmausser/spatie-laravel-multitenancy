@@ -29,7 +29,7 @@ export default function UsersEdit({
                     onCancel={
                         <Button variant="outline" asChild>
                             <Link href={`/settings/users/${user.id}`}>
-                                <X className="h-4 w-4" />
+                                <X className="h-4 w-4" aria-hidden="true" />
                                 Cancel
                             </Link>
                         </Button>

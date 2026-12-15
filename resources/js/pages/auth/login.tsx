@@ -1,12 +1,12 @@
 import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import { Field } from '@/components/shared/field';
+import { SubmitButton } from '@/components/shared/form';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import { store as registerStore } from '@/routes/register';
@@ -35,10 +35,12 @@ export default function Login({
                 {({ processing, errors }) => (
                     <>
                         <div className="grid gap-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                            <Field
+                                label="Email address"
+                                id="email"
+                                error={errors.email}
+                            >
                                 <Input
-                                    id="email"
                                     type="email"
                                     name="email"
                                     required
@@ -47,31 +49,31 @@ export default function Login({
                                     autoComplete="email"
                                     placeholder="email@example.com"
                                 />
-                                <InputError message={errors.email} />
-                            </div>
+                            </Field>
 
-                            <div className="grid gap-2">
-                                <div className="flex items-center">
-                                    <Label htmlFor="password">Password</Label>
-                                    {canResetPassword && (
-                                        <TextLink
-                                            href={request()}
-                                            className="ml-auto text-sm"
-                                            tabIndex={5}
-                                        >
-                                            Forgot your password?
-                                        </TextLink>
-                                    )}
-                                </div>
-                                <PasswordInput
+                            <div className="grid gap-1.5">
+                                <Field
+                                    label="Password"
                                     id="password"
-                                    name="password"
-                                    required
-                                    tabIndex={2}
-                                    autoComplete="current-password"
-                                    placeholder="Password"
-                                />
-                                <InputError message={errors.password} />
+                                    error={errors.password}
+                                >
+                                    <PasswordInput
+                                        name="password"
+                                        required
+                                        tabIndex={2}
+                                        autoComplete="current-password"
+                                        placeholder="Password"
+                                    />
+                                </Field>
+                                {canResetPassword && (
+                                    <TextLink
+                                        href={request()}
+                                        className="justify-self-end text-sm"
+                                        tabIndex={5}
+                                    >
+                                        Forgot your password?
+                                    </TextLink>
+                                )}
                             </div>
 
                             <div className="flex items-center space-x-3">
@@ -83,16 +85,14 @@ export default function Login({
                                 <Label htmlFor="remember">Remember me</Label>
                             </div>
 
-                            <Button
-                                type="submit"
+                            <SubmitButton
+                                processing={processing}
                                 className="mt-4 w-full"
                                 tabIndex={4}
-                                disabled={processing}
                                 data-testid="login-button"
                             >
-                                {processing && <Spinner />}
                                 Log in
-                            </Button>
+                            </SubmitButton>
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">
@@ -117,9 +117,11 @@ export default function Login({
             </Form>
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
+                <Alert variant="success" className="mb-4">
+                    <AlertDescription className="text-center font-medium">
+                        {status}
+                    </AlertDescription>
+                </Alert>
             )}
         </>
     );

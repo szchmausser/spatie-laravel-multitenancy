@@ -15,6 +15,8 @@ import {
     eventTypeIcon,
     eventTypeLabel,
 } from '@/components/billing/subscription-history-card';
+import { EmptyState } from '@/components/shared/empty-state';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDateTime, formatDate, formatPrice } from '@/lib/utils';
@@ -52,34 +54,25 @@ export default function BillingHistory({
     return (
         <>
             <Head title="Subscription History" />
-            <div className="p-6">
-                <div className="mb-6 flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">
-                            Subscription History
-                        </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            All recorded subscription events for your tenant,
-                            sorted by date.
-                        </p>
-                    </div>
-                    <div className="flex shrink-0 gap-2">
+            <PageShell>
+                <PageHeader
+                    title="Subscription History"
+                    description="All recorded subscription events for your tenant, sorted by date."
+                    actions={
                         <Button variant="outline" asChild>
                             <Link href="/billing/change-plan">
                                 <ArrowLeft className="h-4 w-4" />
                                 Back to Billing
                             </Link>
                         </Button>
-                    </div>
-                </div>
+                    }
+                />
 
                 {history.data.length === 0 ? (
-                    <p
-                        className="text-sm text-muted-foreground"
-                        data-testid="empty-history"
-                    >
-                        No subscription history entries yet.
-                    </p>
+                    <EmptyState
+                        title="No subscription history entries yet."
+                        testId="empty-history"
+                    />
                 ) : (
                     <>
                         <div className="space-y-4" data-testid="history-list">
@@ -279,8 +272,12 @@ export default function BillingHistory({
                                             )
                                         }
                                         data-testid="prev-page-btn"
+                                        aria-label="Previous page"
                                     >
-                                        <ChevronLeft className="h-4 w-4" />
+                                        <ChevronLeft
+                                            className="h-4 w-4"
+                                            aria-hidden="true"
+                                        />
                                     </Button>
                                     <Button
                                         variant="outline"
@@ -295,15 +292,19 @@ export default function BillingHistory({
                                             )
                                         }
                                         data-testid="next-page-btn"
+                                        aria-label="Next page"
                                     >
-                                        <ChevronRight className="h-4 w-4" />
+                                        <ChevronRight
+                                            className="h-4 w-4"
+                                            aria-hidden="true"
+                                        />
                                     </Button>
                                 </div>
                             </div>
                         )}
                     </>
                 )}
-            </div>
+            </PageShell>
         </>
     );
 }

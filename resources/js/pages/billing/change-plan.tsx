@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { ChangePlanDialog } from '@/components/billing/change-plan-dialog';
+import { EmptyState } from '@/components/shared/empty-state';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,6 +20,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { formatPrice, formatDate } from '@/lib/utils';
 import type { Plan, Subscription } from '@/types/billing';
 
@@ -28,22 +31,20 @@ type ChangePlanProps = {
 };
 
 /**
- * Returns the Badge variant for a subscription status string.
+ * Returns the StatusBadge tone for a subscription status string.
  */
-function statusBadgeVariant(
-    status: string,
-): 'default' | 'secondary' | 'destructive' | 'outline' {
+function statusTone(status: string): 'success' | 'info' | 'error' | 'muted' {
     switch (status) {
         case 'active':
-            return 'default';
+            return 'success';
         case 'trialing':
-            return 'secondary';
+            return 'info';
         case 'cancelled':
-            return 'destructive';
+            return 'error';
         case 'expired':
-            return 'destructive';
+            return 'error';
         default:
-            return 'outline';
+            return 'muted';
     }
 }
 
@@ -94,45 +95,41 @@ export default function ChangePlan({
     return (
         <>
             <Head title="Change plan" />
-            <div className="space-y-6 p-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">Change plan</h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            Switch to a different plan. The change takes effect
-                            immediately and resets your renewal date to one
-                            month from today.
-                        </p>
-                    </div>
-                    {currentPlan && (
-                        <Badge
-                            variant="secondary"
-                            data-testid="current-plan-badge"
-                        >
-                            <CircleCheck className="mr-1 h-3 w-3" />
-                            Current: {currentPlan.name}
-                        </Badge>
-                    )}
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="Change plan"
+                    description="Switch to a different plan. The change takes effect immediately and resets your renewal date to one month from today."
+                    actions={
+                        currentPlan && (
+                            <Badge
+                                variant="success"
+                                data-testid="current-plan-badge"
+                            >
+                                <CircleCheck className="mr-1 h-3 w-3" />
+                                Current: {currentPlan.name}
+                            </Badge>
+                        )
+                    }
+                />
 
                 {currentPlan && (
                     <Card data-testid={`current-plan-card-${currentPlan.slug}`}>
                         <CardHeader>
                             <div className="flex items-start justify-between gap-2">
                                 <CardTitle className="flex items-center gap-2 text-base">
-                                    <CircleCheck className="h-4 w-4 text-green-600" />
+                                    <CircleCheck className="h-4 w-4 text-success" />
                                     {currentPlan.name}
                                 </CardTitle>
                                 <div className="flex items-center gap-2">
                                     {subscription && (
-                                        <Badge
-                                            variant={statusBadgeVariant(
+                                        <StatusBadge
+                                            tone={statusTone(
                                                 subscription.status,
                                             )}
-                                            data-testid="subscription-status-badge"
+                                            testId="subscription-status-badge"
                                         >
                                             {statusLabel(subscription.status)}
-                                        </Badge>
+                                        </StatusBadge>
                                     )}
                                     <Badge variant="outline">
                                         {formatPrice(currentPlan.price_cents)} /
@@ -208,18 +205,13 @@ export default function ChangePlan({
 
                 {/* Free tier state — no subscription */}
                 {!currentPlan && !subscription && (
-                    <Card data-testid="no-active-subscription">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Package className="h-4 w-4 text-muted-foreground" />
-                                No active subscription
-                            </CardTitle>
-                            <CardDescription>
-                                You are on the free tier. Choose a plan below to
-                                get started.
-                            </CardDescription>
-                        </CardHeader>
-                    </Card>
+                    <EmptyState
+                        icon={Package}
+                        title="No active subscription"
+                        description="You are on the free tier. Choose a plan below to get started."
+                        variant="card"
+                        testId="no-active-subscription"
+                    />
                 )}
 
                 <div>
@@ -229,19 +221,13 @@ export default function ChangePlan({
                 </div>
 
                 {availablePlans.length === 0 ? (
-                    <Card data-testid="change-plan-empty-state">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Package className="h-4 w-4 text-muted-foreground" />
-                                No other plans available
-                            </CardTitle>
-                            <CardDescription>
-                                You are already on the only active plan in this
-                                tenant. New plans are managed from the landlord
-                                admin panel.
-                            </CardDescription>
-                        </CardHeader>
-                    </Card>
+                    <EmptyState
+                        icon={Package}
+                        title="No other plans available"
+                        description="You are already on the only active plan in this tenant. New plans are managed from the landlord admin panel."
+                        variant="card"
+                        testId="change-plan-empty-state"
+                    />
                 ) : (
                     <div
                         className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
@@ -287,7 +273,7 @@ export default function ChangePlan({
                         ))}
                     </div>
                 )}
-            </div>
+            </PageShell>
 
             <ChangePlanDialog
                 plan={selectedPlan}

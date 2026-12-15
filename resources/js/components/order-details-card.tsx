@@ -67,7 +67,7 @@ export function OrderDetailsCard({
                                     <span className="text-muted-foreground">
                                         Pendiente
                                     </span>
-                                    <span className="text-amber-600">
+                                    <span className="text-attention-foreground">
                                         {formatPrice(remainingCents)}
                                     </span>
                                 </>

@@ -6,6 +6,8 @@ import {
     Info,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Field } from '@/components/shared/field';
+import { SubmitButton } from '@/components/shared/form';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,7 +27,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { useDialogForm } from '@/lib/use-dialog-form';
 import { formatPrice } from '@/lib/utils';
@@ -117,7 +118,7 @@ export function ChangePlanDialog({
                             data-testid={`change-plan-dialog-title-${slug}`}
                         >
                             {isFreePlan ? (
-                                <AlertTriangle className="h-5 w-5 text-amber-500" />
+                                <AlertTriangle className="h-5 w-5 text-attention-foreground" />
                             ) : (
                                 <ArrowRightCircle className="h-5 w-5" />
                             )}
@@ -162,7 +163,7 @@ export function ChangePlanDialog({
                                                 key={f}
                                                 className="flex items-center gap-1 text-sm"
                                             >
-                                                <CircleCheck className="h-3.5 w-3.5 text-green-600" />
+                                                <CircleCheck className="h-3.5 w-3.5 text-success" />
                                                 <code className="text-xs">
                                                     {f}
                                                 </code>
@@ -172,13 +173,11 @@ export function ChangePlanDialog({
                                 </div>
                             )}
                             <Separator />
-                            <div className="space-y-2">
-                                <Label
-                                    htmlFor="reason"
-                                    className="text-xs text-muted-foreground"
-                                >
-                                    Reason (optional)
-                                </Label>
+                            <Field
+                                label="Reason (optional)"
+                                id="reason"
+                                labelClassName="text-xs text-muted-foreground"
+                            >
                                 <Input
                                     id="reason"
                                     placeholder="Why are you changing plans?"
@@ -189,9 +188,9 @@ export function ChangePlanDialog({
                                     maxLength={500}
                                     data-testid="change-plan-reason-input"
                                 />
-                            </div>
+                            </Field>
                             {isFreePlan ? (
-                                <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                                <div className="flex items-start gap-2 rounded-md border border-attention-border bg-attention-surface p-3 text-sm text-attention-foreground">
                                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                                     <div>
                                         <p className="font-medium">
@@ -231,28 +230,26 @@ export function ChangePlanDialog({
                                 Cancel
                             </Button>
                         </DialogClose>
-                        <Button
-                            type="submit"
-                            disabled={processing}
+                        <SubmitButton
+                            processing={processing}
+                            processingLabel={
+                                isFreePlan ? 'Switching…' : 'Redirecting…'
+                            }
                             variant={isFreePlan ? 'destructive' : 'default'}
                             data-testid={`change-plan-confirm-btn-${slug}`}
                         >
                             {isFreePlan ? (
                                 <>
                                     <AlertTriangle className="h-4 w-4" />
-                                    {processing
-                                        ? 'Switching…'
-                                        : 'Switch to Free'}
+                                    Switch to Free
                                 </>
                             ) : (
                                 <>
                                     <ArrowRightCircle className="h-4 w-4" />
-                                    {processing
-                                        ? 'Redirecting…'
-                                        : 'Proceed to Payment'}
+                                    Proceed to Payment
                                 </>
                             )}
-                        </Button>
+                        </SubmitButton>
                     </DialogFooter>
                 </form>
             </DialogContent>

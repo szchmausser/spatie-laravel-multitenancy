@@ -3,10 +3,9 @@ import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileCo
 import AvatarUpload from '@/components/avatar-upload';
 import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+import { Field } from '@/components/shared/field';
+import { SubmitButton } from '@/components/shared/form';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { edit } from '@/routes/profile';
 import type { Auth } from '@/types';
@@ -47,52 +46,38 @@ export default function Profile() {
                 >
                     {({ processing, errors }) => (
                         <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
-
+                            <Field label="Name" id="name" error={errors.name}>
                                 <Input
-                                    id="name"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.name}
                                     name="name"
+                                    defaultValue={auth.user.name}
                                     required
                                     autoComplete="name"
                                     placeholder="Full name"
                                 />
+                            </Field>
 
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.name}
-                                />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-
+                            <Field
+                                label="Email address"
+                                id="email"
+                                error={errors.email}
+                            >
                                 <Input
-                                    id="email"
                                     type="email"
-                                    className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
                                     name="email"
+                                    defaultValue={auth.user.email}
                                     required
                                     autoComplete="username"
                                     placeholder="Email address"
                                 />
-
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.email}
-                                />
-                            </div>
+                            </Field>
 
                             <div className="flex items-center gap-4">
-                                <Button
-                                    disabled={processing}
+                                <SubmitButton
+                                    processing={processing}
                                     data-testid="update-profile-button"
                                 >
                                     Save
-                                </Button>
+                                </SubmitButton>
                             </div>
                         </>
                     )}

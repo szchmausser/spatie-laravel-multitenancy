@@ -1,17 +1,13 @@
-import { Head, Link } from '@inertiajs/react';
-import { Search } from 'lucide-react';
+import { Head } from '@inertiajs/react';
+import { Search, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 import { PaymentStatusBadge } from '@/components/payment-status-badge';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { EmptyState } from '@/components/shared/empty-state';
+import { ListCard, ListRow } from '@/components/shared/list';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { LabeledActionButton } from '@/components/shared/row-actions';
 import { Input } from '@/components/ui/input';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { formatPrice, formatDateTime } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
 
@@ -79,119 +75,97 @@ export default function OrdersPage({ orders }: OrdersPageProps) {
         <>
             <Head title="Órdenes" />
 
-            <div className="space-y-6 p-6">
-                <div>
-                    <h1 className="text-2xl font-bold">Órdenes</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Órdenes de compra creadas por los tenants
-                    </p>
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="Órdenes"
+                    description="Órdenes de compra creadas por los tenants"
+                />
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Órdenes</CardTitle>
-                        <CardDescription>
-                            {filteredOrders.length} orden(es) encontrada(s)
-                        </CardDescription>
+                <ListCard
+                    title="Órdenes"
+                    description={`${filteredOrders.length} orden(es) encontrada(s)`}
+                    actions={
                         <div className="flex items-center gap-2">
-                            <Search className="h-4 w-4 text-muted-foreground" />
+                            <Search
+                                className="h-4 w-4 text-muted-foreground"
+                                aria-hidden="true"
+                            />
                             <Input
                                 data-testid="orders-search"
+                                aria-label="Buscar órdenes"
                                 placeholder="Buscar por inquilino, plan o ID..."
                                 value={filter}
                                 onChange={(e) => setFilter(e.target.value)}
                                 className="max-w-sm"
                             />
                         </div>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="space-y-4">
-                            {filteredOrders.length === 0 ? (
-                                <p className="py-8 text-center text-muted-foreground">
-                                    No hay órdenes registradas
-                                </p>
-                            ) : (
-                                filteredOrders.map((order) => {
-                                    const hasPendingPayment =
-                                        order.payments.some(
-                                            (p) =>
-                                                p.status === 'pending' &&
-                                                p.transaction_id,
-                                        );
-                                    const hasVerifiedPayment =
-                                        order.payments.some(
-                                            (p) => p.status === 'verified',
-                                        );
+                    }
+                >
+                    {filteredOrders.length === 0 ? (
+                        <EmptyState
+                            icon={ShoppingCart}
+                            title="No hay órdenes registradas"
+                        />
+                    ) : (
+                        filteredOrders.map((order) => {
+                            const hasPendingPayment = order.payments.some(
+                                (p) =>
+                                    p.status === 'pending' && p.transaction_id,
+                            );
+                            const hasVerifiedPayment = order.payments.some(
+                                (p) => p.status === 'verified',
+                            );
 
-                                    return (
-                                        <div
-                                            key={order.id}
-                                            className="flex items-center justify-between rounded-lg border p-4"
+                            return (
+                                <ListRow
+                                    key={order.id}
+                                    actions={
+                                        <LabeledActionButton
+                                            href={`/admin/orders/${order.id}`}
                                         >
-                                            <div className="space-y-1">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="font-medium">
-                                                        {order.tenant.name}
-                                                    </span>
-                                                    <PaymentStatusBadge
-                                                        status={order.status}
-                                                    />
-                                                    {hasPendingPayment && (
-                                                        <Badge
-                                                            variant="secondary"
-                                                            className="ml-1"
-                                                        >
-                                                            Pago reportado
-                                                        </Badge>
-                                                    )}
-                                                    {hasVerifiedPayment && (
-                                                        <Badge
-                                                            variant="default"
-                                                            className="ml-1"
-                                                        >
-                                                            Verificado
-                                                        </Badge>
-                                                    )}
-                                                </div>
-                                                <div className="text-sm text-muted-foreground">
-                                                    #{order.id} ·{' '}
-                                                    {order.plan?.name ??
-                                                        order.resource?.name ??
-                                                        'Unknown'}{' '}
-                                                    ·{' '}
-                                                    {formatPrice(
-                                                        order.total_cents,
-                                                    )}
-                                                </div>
-                                                <div className="text-xs text-muted-foreground">
-                                                    Creada:{' '}
-                                                    {formatDateTime(
-                                                        order.created_at,
-                                                    )}
-                                                    {order.expires_at &&
-                                                        ` · Expira: ${formatDateTime(order.expires_at)}`}
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                <Link
-                                                    href={`/admin/orders/${order.id}`}
-                                                >
-                                                    <Button
-                                                        variant="outline"
-                                                        size="sm"
-                                                    >
-                                                        Ver detalle
-                                                    </Button>
-                                                </Link>
-                                            </div>
+                                            Ver detalle
+                                        </LabeledActionButton>
+                                    }
+                                >
+                                    <div className="space-y-1">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="font-medium">
+                                                {order.tenant.name}
+                                            </span>
+                                            <PaymentStatusBadge
+                                                status={order.status}
+                                            />
+                                            {hasPendingPayment && (
+                                                <StatusBadge tone="attention">
+                                                    Pago reportado
+                                                </StatusBadge>
+                                            )}
+                                            {hasVerifiedPayment && (
+                                                <StatusBadge tone="success">
+                                                    Verificado
+                                                </StatusBadge>
+                                            )}
                                         </div>
-                                    );
-                                })
-                            )}
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
+                                        <div className="text-sm text-muted-foreground">
+                                            #{order.id} ·{' '}
+                                            {order.plan?.name ??
+                                                order.resource?.name ??
+                                                'Unknown'}{' '}
+                                            · {formatPrice(order.total_cents)}
+                                        </div>
+                                        <div className="text-xs text-muted-foreground">
+                                            Creada:{' '}
+                                            {formatDateTime(order.created_at)}
+                                            {order.expires_at &&
+                                                ` · Expira: ${formatDateTime(order.expires_at)}`}
+                                        </div>
+                                    </div>
+                                </ListRow>
+                            );
+                        })
+                    )}
+                </ListCard>
+            </PageShell>
         </>
     );
 }

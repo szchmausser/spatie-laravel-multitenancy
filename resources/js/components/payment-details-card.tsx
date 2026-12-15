@@ -140,12 +140,12 @@ function CancellationTypeBadge({
         manual: {
             label: 'Cancelado manualmente',
             className:
-                'rounded-lg bg-destructive/10 p-3 text-sm text-destructive',
+                'rounded-lg border border-destructive-border bg-destructive-surface p-3 text-sm text-destructive',
         },
         system_duplicate: {
             label: 'Cancelado: duplicado',
             className:
-                'rounded-lg bg-amber-50 p-3 text-sm text-amber-700 border border-amber-300',
+                'rounded-lg border border-attention-border bg-attention-surface p-3 text-sm text-attention-foreground',
         },
         system_expired: {
             label: 'Cancelado: expirado',
@@ -154,13 +154,14 @@ function CancellationTypeBadge({
         method_changed: {
             label: 'Cambio de método',
             className:
-                'rounded-lg bg-blue-50 p-3 text-sm text-blue-700 border border-blue-300',
+                'rounded-lg border border-info-border bg-info-surface p-3 text-sm text-info',
         },
     };
 
     const badge = config[cancellationType] ?? {
         label: cancellationType,
-        className: 'rounded-lg bg-destructive/10 p-3 text-sm text-destructive',
+        className:
+            'rounded-lg border border-destructive-border bg-destructive-surface p-3 text-sm text-destructive',
     };
 
     return <div className={badge.className}>{badge.label}</div>;
@@ -387,7 +388,7 @@ export function PaymentDetailsCard({
                                             Tipo de match
                                         </span>
                                         <span
-                                            className={`font-medium ${payment.match_type === 'auto' ? 'text-blue-600' : 'text-amber-600'}`}
+                                            className={`font-medium ${payment.match_type === 'auto' ? 'text-info' : 'text-attention-foreground'}`}
                                         >
                                             {payment.match_type === 'auto'
                                                 ? 'Automático'

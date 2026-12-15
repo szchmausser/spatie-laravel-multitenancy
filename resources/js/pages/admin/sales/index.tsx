@@ -1,20 +1,30 @@
 import { Head, router } from '@inertiajs/react';
-import { TrendingUp, TrendingDown } from 'lucide-react';
-import { useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+    CheckCircle2,
+    ClipboardList,
+    Receipt,
+    TrendingDown,
+    TrendingUp,
+} from 'lucide-react';
+import { useState } from 'react';
+import { EmptyState } from '@/components/shared/empty-state';
+import { Field } from '@/components/shared/field';
+import { ListCard, ListRow } from '@/components/shared/list';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { SectionCard } from '@/components/shared/section-card';
+import {
+    Table,
+    TableCard,
+    TableCell,
+    TableHeaderCell,
+    TableHeaderRow,
+    TableRow,
+} from '@/components/shared/table';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { KpiCard } from '@/components/ui/kpi-card';
-import { Label } from '@/components/ui/label';
-import { ORDER_STATUS_LABELS } from '@/lib/subscription-utils';
-import { TABLE_HEADER_ROW_CLASS } from '@/lib/table-styles';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { ORDER_STATUS_CONFIG, resolveStatusConfig } from '@/lib/status-labels';
 import { formatPrice, formatDateTime } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
 
@@ -105,23 +115,6 @@ function trendFromChange(change: number): 'up' | 'down' | 'neutral' {
     return 'neutral';
 }
 
-function statusBadgeVariant(
-    status: string,
-): 'default' | 'secondary' | 'destructive' | 'outline' {
-    switch (status) {
-        case 'paid':
-            return 'default';
-        case 'pending':
-            return 'secondary';
-        case 'cancelled':
-            return 'destructive';
-        case 'expired':
-            return 'outline';
-        default:
-            return 'secondary';
-    }
-}
-
 export default function SalesPage({
     kpis,
     revenueByMethod,
@@ -154,68 +147,51 @@ export default function SalesPage({
         <>
             <Head title="Panel de ventas" />
 
-            <div className="space-y-6 p-6">
-                <div>
-                    <h1 className="text-2xl font-bold">Panel de ventas</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        KPIs de ingresos, desgloses y tendencias de todos los
-                        inquilinos
-                    </p>
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="Panel de ventas"
+                    description="KPIs de ingresos, desgloses y tendencias de todos los inquilinos"
+                />
 
                 {/* Date Range Filter */}
-                <Card>
-                    <CardHeader className="pb-3">
-                        <CardTitle className="text-sm">
-                            Rango de fechas
-                        </CardTitle>
-                        <CardDescription>
-                            Filtra todas las estadísticas por rango de fechas.
-                            Déjalo vacío para todo el período.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex flex-wrap items-end gap-3">
-                            <div className="space-y-1">
-                                <Label htmlFor="filter-from">Desde</Label>
-                                <Input
-                                    id="filter-from"
-                                    type="date"
-                                    data-testid="filter-from"
-                                    value={from}
-                                    onChange={(e) => setFrom(e.target.value)}
-                                    className="w-44"
-                                />
-                            </div>
-                            <div className="space-y-1">
-                                <Label htmlFor="filter-to">Hasta</Label>
-                                <Input
-                                    id="filter-to"
-                                    type="date"
-                                    data-testid="filter-to"
-                                    value={to}
-                                    onChange={(e) => setTo(e.target.value)}
-                                    className="w-44"
-                                />
-                            </div>
+                <SectionCard
+                    title="Rango de fechas"
+                    description="Filtra todas las estadísticas por rango de fechas. Déjalo vacío para todo el período."
+                >
+                    <div className="flex flex-wrap items-end gap-3">
+                        <Field label="Desde" id="filter-from" className="w-44">
+                            <Input
+                                type="date"
+                                data-testid="filter-from"
+                                value={from}
+                                onChange={(e) => setFrom(e.target.value)}
+                            />
+                        </Field>
+                        <Field label="Hasta" id="filter-to" className="w-44">
+                            <Input
+                                type="date"
+                                data-testid="filter-to"
+                                value={to}
+                                onChange={(e) => setTo(e.target.value)}
+                            />
+                        </Field>
+                        <Button
+                            data-testid="filter-apply"
+                            onClick={applyFilter}
+                        >
+                            Aplicar
+                        </Button>
+                        {(filters.from || filters.to) && (
                             <Button
-                                data-testid="filter-apply"
-                                onClick={applyFilter}
+                                variant="outline"
+                                data-testid="filter-clear"
+                                onClick={clearFilter}
                             >
-                                Aplicar
+                                Limpiar
                             </Button>
-                            {(filters.from || filters.to) && (
-                                <Button
-                                    variant="outline"
-                                    data-testid="filter-clear"
-                                    onClick={clearFilter}
-                                >
-                                    Limpiar
-                                </Button>
-                            )}
-                        </div>
-                    </CardContent>
-                </Card>
+                        )}
+                    </div>
+                </SectionCard>
 
                 {/* KPI Cards */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
@@ -224,402 +200,333 @@ export default function SalesPage({
                         value={formatPrice(kpis.totalRevenue)}
                         change={kpis.changes.totalRevenue}
                         trend={trendFromChange(kpis.changes.totalRevenue)}
+                        icon={TrendingUp}
                     />
                     <KpiCard
                         label="Órdenes pagadas"
                         value={kpis.paidOrders.toString()}
                         change={kpis.changes.paidOrders}
                         trend={trendFromChange(kpis.changes.paidOrders)}
+                        icon={CheckCircle2}
                     />
                     <KpiCard
                         label="Valor promedio por orden"
                         value={formatPrice(kpis.averageOrderValue)}
                         change={kpis.changes.averageOrderValue}
                         trend={trendFromChange(kpis.changes.averageOrderValue)}
+                        icon={Receipt}
                     />
                     <KpiCard
                         label="Monto cancelado"
                         value={formatPrice(kpis.canceledAmount)}
                         change={kpis.changes.canceledAmount}
                         trend={trendFromChange(kpis.changes.canceledAmount)}
+                        icon={TrendingDown}
+                        tone="error"
                     />
                     <KpiCard
                         label="Órdenes totales"
                         value={kpis.totalOrders.toString()}
                         change={kpis.changes.totalOrders}
                         trend={trendFromChange(kpis.changes.totalOrders)}
+                        icon={ClipboardList}
                     />
                 </div>
 
                 {/* Revenue vs Cancellations */}
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <Card data-testid="revenue-summary">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium">
-                                Ingresos verificados
-                            </CardTitle>
-                            <TrendingUp className="h-4 w-4 text-green-600" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-green-600">
-                                {formatPrice(
-                                    revenueVsCancellations.revenue_cents,
-                                )}
-                            </div>
-                        </CardContent>
-                    </Card>
-                    <Card data-testid="cancelled-summary">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm font-medium">
-                                Monto cancelado
-                            </CardTitle>
-                            <TrendingDown className="h-4 w-4 text-red-600" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-red-600">
-                                {formatPrice(
-                                    revenueVsCancellations.canceled_cents,
-                                )}
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <KpiCard
+                        label="Ingresos verificados"
+                        value={formatPrice(
+                            revenueVsCancellations.revenue_cents,
+                        )}
+                        icon={TrendingUp}
+                        tone="success"
+                        testId="revenue-summary"
+                    />
+                    <KpiCard
+                        label="Monto cancelado"
+                        value={formatPrice(
+                            revenueVsCancellations.canceled_cents,
+                        )}
+                        icon={TrendingDown}
+                        tone="error"
+                        testId="cancelled-summary"
+                    />
                 </div>
 
                 {/* Revenue Breakdowns */}
                 <div className="grid gap-4 lg:grid-cols-2">
                     {/* Revenue by Payment Method */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-sm">
-                                Ingresos por método de pago
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            {revenueByMethod.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">
-                                    Sin datos
-                                </p>
-                            ) : (
-                                <table
-                                    className="w-full text-sm"
-                                    data-testid="revenue-by-method-table"
-                                >
+                    <TableCard title="Ingresos por método de pago">
+                        {revenueByMethod.length === 0 ? (
+                            <EmptyState title="Sin datos" />
+                        ) : (
+                            <div data-testid="revenue-by-method-table">
+                                <Table>
                                     <thead>
-                                        <tr className={TABLE_HEADER_ROW_CLASS}>
-                                            <th className="pb-2 font-medium">
+                                        <TableHeaderRow>
+                                            <TableHeaderCell>
                                                 Método
-                                            </th>
-                                            <th className="pb-2 text-right font-medium">
+                                            </TableHeaderCell>
+                                            <TableHeaderCell align="right">
                                                 Monto
-                                            </th>
-                                            <th className="pb-2 text-right font-medium">
+                                            </TableHeaderCell>
+                                            <TableHeaderCell align="right">
                                                 %
-                                            </th>
-                                        </tr>
+                                            </TableHeaderCell>
+                                        </TableHeaderRow>
                                     </thead>
                                     <tbody>
                                         {revenueByMethod.map((item) => (
-                                            <tr
-                                                key={item.method}
-                                                className="border-b last:border-0"
-                                            >
-                                                <td className="py-2">
+                                            <TableRow key={item.method}>
+                                                <TableCell>
                                                     {methodLabel(item.method)}
-                                                </td>
-                                                <td className="py-2 text-right font-medium">
+                                                </TableCell>
+                                                <TableCell
+                                                    align="right"
+                                                    className="font-medium"
+                                                >
                                                     {formatPrice(
                                                         item.amount_cents,
                                                     )}
-                                                </td>
-                                                <td className="py-2 text-right text-muted-foreground">
+                                                </TableCell>
+                                                <TableCell
+                                                    align="right"
+                                                    className="text-muted-foreground"
+                                                >
                                                     {item.percentage}%
-                                                </td>
-                                            </tr>
+                                                </TableCell>
+                                            </TableRow>
                                         ))}
                                     </tbody>
-                                </table>
-                            )}
-                        </CardContent>
-                    </Card>
+                                </Table>
+                            </div>
+                        )}
+                    </TableCard>
 
                     {/* Revenue by Type */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-sm">
-                                Ingresos por tipo
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            {revenueByType.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">
-                                    Sin datos
-                                </p>
-                            ) : (
-                                <table
-                                    className="w-full text-sm"
-                                    data-testid="revenue-by-type-table"
-                                >
+                    <TableCard title="Ingresos por tipo">
+                        {revenueByType.length === 0 ? (
+                            <EmptyState title="Sin datos" />
+                        ) : (
+                            <div data-testid="revenue-by-type-table">
+                                <Table>
                                     <thead>
-                                        <tr className={TABLE_HEADER_ROW_CLASS}>
-                                            <th className="pb-2 font-medium">
+                                        <TableHeaderRow>
+                                            <TableHeaderCell>
                                                 Tipo
-                                            </th>
-                                            <th className="pb-2 text-right font-medium">
+                                            </TableHeaderCell>
+                                            <TableHeaderCell align="right">
                                                 Monto
-                                            </th>
-                                            <th className="pb-2 text-right font-medium">
+                                            </TableHeaderCell>
+                                            <TableHeaderCell align="right">
                                                 %
-                                            </th>
-                                        </tr>
+                                            </TableHeaderCell>
+                                        </TableHeaderRow>
                                     </thead>
                                     <tbody>
                                         {revenueByType.map((item) => (
-                                            <tr
-                                                key={item.type}
-                                                className="border-b last:border-0"
-                                            >
-                                                <td className="py-2 capitalize">
+                                            <TableRow key={item.type}>
+                                                <TableCell className="capitalize">
                                                     {item.type}
-                                                </td>
-                                                <td className="py-2 text-right font-medium">
+                                                </TableCell>
+                                                <TableCell
+                                                    align="right"
+                                                    className="font-medium"
+                                                >
                                                     {formatPrice(
                                                         item.amount_cents,
                                                     )}
-                                                </td>
-                                                <td className="py-2 text-right text-muted-foreground">
+                                                </TableCell>
+                                                <TableCell
+                                                    align="right"
+                                                    className="text-muted-foreground"
+                                                >
                                                     {item.percentage}%
-                                                </td>
-                                            </tr>
+                                                </TableCell>
+                                            </TableRow>
                                         ))}
                                     </tbody>
-                                </table>
-                            )}
-                        </CardContent>
-                    </Card>
+                                </Table>
+                            </div>
+                        )}
+                    </TableCard>
                 </div>
 
                 {/* Top Selling Items */}
                 <div className="grid gap-4 lg:grid-cols-2">
                     {/* Top Plans */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-sm">
-                                Planes principales
-                            </CardTitle>
-                            <CardDescription>
-                                Por cantidad de órdenes pagadas
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            {topPlans.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">
-                                    Sin datos
-                                </p>
-                            ) : (
-                                <table
-                                    className="w-full text-sm"
-                                    data-testid="top-plans-table"
-                                >
+                    <TableCard
+                        title="Planes principales"
+                        description="Por cantidad de órdenes pagadas"
+                    >
+                        {topPlans.length === 0 ? (
+                            <EmptyState title="Sin datos" />
+                        ) : (
+                            <div data-testid="top-plans-table">
+                                <Table>
                                     <thead>
-                                        <tr className={TABLE_HEADER_ROW_CLASS}>
-                                            <th className="pb-2 font-medium">
-                                                #
-                                            </th>
-                                            <th className="pb-2 font-medium">
+                                        <TableHeaderRow>
+                                            <TableHeaderCell>#</TableHeaderCell>
+                                            <TableHeaderCell>
                                                 Plan
-                                            </th>
-                                            <th className="pb-2 text-right font-medium">
+                                            </TableHeaderCell>
+                                            <TableHeaderCell align="right">
                                                 Órdenes
-                                            </th>
-                                            <th className="pb-2 text-right font-medium">
+                                            </TableHeaderCell>
+                                            <TableHeaderCell align="right">
                                                 Ingresos
-                                            </th>
-                                        </tr>
+                                            </TableHeaderCell>
+                                        </TableHeaderRow>
                                     </thead>
                                     <tbody>
                                         {topPlans.map((item, idx) => (
-                                            <tr
-                                                key={item.plan.id}
-                                                className="border-b last:border-0"
-                                            >
-                                                <td className="py-2 text-muted-foreground">
+                                            <TableRow key={item.plan.id}>
+                                                <TableCell className="text-muted-foreground">
                                                     {idx + 1}
-                                                </td>
-                                                <td className="py-2">
+                                                </TableCell>
+                                                <TableCell>
                                                     {item.plan.name}
-                                                </td>
-                                                <td className="py-2 text-right">
+                                                </TableCell>
+                                                <TableCell align="right">
                                                     {item.order_count}
-                                                </td>
-                                                <td className="py-2 text-right font-medium">
+                                                </TableCell>
+                                                <TableCell
+                                                    align="right"
+                                                    className="font-medium"
+                                                >
                                                     {formatPrice(
                                                         item.revenue_cents,
                                                     )}
-                                                </td>
-                                            </tr>
+                                                </TableCell>
+                                            </TableRow>
                                         ))}
                                     </tbody>
-                                </table>
-                            )}
-                        </CardContent>
-                    </Card>
+                                </Table>
+                            </div>
+                        )}
+                    </TableCard>
 
                     {/* Top Resources */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-sm">
-                                Recursos principales
-                            </CardTitle>
-                            <CardDescription>
-                                Por cantidad de órdenes pagadas
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            {topResources.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">
-                                    Sin datos
-                                </p>
-                            ) : (
-                                <table
-                                    className="w-full text-sm"
-                                    data-testid="top-resources-table"
-                                >
+                    <TableCard
+                        title="Recursos principales"
+                        description="Por cantidad de órdenes pagadas"
+                    >
+                        {topResources.length === 0 ? (
+                            <EmptyState title="Sin datos" />
+                        ) : (
+                            <div data-testid="top-resources-table">
+                                <Table>
                                     <thead>
-                                        <tr className={TABLE_HEADER_ROW_CLASS}>
-                                            <th className="pb-2 font-medium">
-                                                #
-                                            </th>
-                                            <th className="pb-2 font-medium">
+                                        <TableHeaderRow>
+                                            <TableHeaderCell>#</TableHeaderCell>
+                                            <TableHeaderCell>
                                                 Recurso
-                                            </th>
-                                            <th className="pb-2 text-right font-medium">
+                                            </TableHeaderCell>
+                                            <TableHeaderCell align="right">
                                                 Órdenes
-                                            </th>
-                                            <th className="pb-2 text-right font-medium">
+                                            </TableHeaderCell>
+                                            <TableHeaderCell align="right">
                                                 Ingresos
-                                            </th>
-                                        </tr>
+                                            </TableHeaderCell>
+                                        </TableHeaderRow>
                                     </thead>
                                     <tbody>
                                         {topResources.map((item, idx) => (
-                                            <tr
-                                                key={item.resource.id}
-                                                className="border-b last:border-0"
-                                            >
-                                                <td className="py-2 text-muted-foreground">
+                                            <TableRow key={item.resource.id}>
+                                                <TableCell className="text-muted-foreground">
                                                     {idx + 1}
-                                                </td>
-                                                <td className="py-2">
+                                                </TableCell>
+                                                <TableCell>
                                                     {item.resource.name}
-                                                </td>
-                                                <td className="py-2 text-right">
+                                                </TableCell>
+                                                <TableCell align="right">
                                                     {item.order_count}
-                                                </td>
-                                                <td className="py-2 text-right font-medium">
+                                                </TableCell>
+                                                <TableCell
+                                                    align="right"
+                                                    className="font-medium"
+                                                >
                                                     {formatPrice(
                                                         item.revenue_cents,
                                                     )}
-                                                </td>
-                                            </tr>
+                                                </TableCell>
+                                            </TableRow>
                                         ))}
                                     </tbody>
-                                </table>
-                            )}
-                        </CardContent>
-                    </Card>
+                                </Table>
+                            </div>
+                        )}
+                    </TableCard>
                 </div>
 
                 {/* Monthly Evolution */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-sm">
-                            Evolución mensual
-                        </CardTitle>
-                        <CardDescription>
-                            Ingresos verificados agrupados por mes
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        {monthlyEvolution.length === 0 ? (
-                            <p className="text-sm text-muted-foreground">
-                                Sin datos
-                            </p>
-                        ) : (
-                            <table
-                                className="w-full text-sm"
-                                data-testid="monthly-evolution-table"
-                            >
+                <TableCard
+                    title="Evolución mensual"
+                    description="Ingresos verificados agrupados por mes"
+                >
+                    {monthlyEvolution.length === 0 ? (
+                        <EmptyState title="Sin datos" />
+                    ) : (
+                        <div data-testid="monthly-evolution-table">
+                            <Table>
                                 <thead>
-                                    <tr className={TABLE_HEADER_ROW_CLASS}>
-                                        <th className="pb-2 font-medium">
-                                            Mes
-                                        </th>
-                                        <th className="pb-2 text-right font-medium">
+                                    <TableHeaderRow>
+                                        <TableHeaderCell>Mes</TableHeaderCell>
+                                        <TableHeaderCell align="right">
                                             Ingresos
-                                        </th>
-                                    </tr>
+                                        </TableHeaderCell>
+                                    </TableHeaderRow>
                                 </thead>
                                 <tbody>
                                     {monthlyEvolution.map((item) => (
-                                        <tr
-                                            key={item.month}
-                                            className="border-b last:border-0"
-                                        >
-                                            <td className="py-2">
-                                                {item.month}
-                                            </td>
-                                            <td className="py-2 text-right font-medium">
+                                        <TableRow key={item.month}>
+                                            <TableCell>{item.month}</TableCell>
+                                            <TableCell
+                                                align="right"
+                                                className="font-medium"
+                                            >
                                                 {formatPrice(
                                                     item.revenue_cents,
                                                 )}
-                                            </td>
-                                        </tr>
+                                            </TableCell>
+                                        </TableRow>
                                     ))}
                                 </tbody>
-                            </table>
-                        )}
-                    </CardContent>
-                </Card>
+                            </Table>
+                        </div>
+                    )}
+                </TableCard>
 
                 {/* Recent Orders */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-sm">
-                            Órdenes recientes
-                        </CardTitle>
-                        <CardDescription>
-                            Últimas 10 órdenes de todos los inquilinos
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        {recentOrders.length === 0 ? (
-                            <p className="text-sm text-muted-foreground">
-                                Sin órdenes encontradas
-                            </p>
-                        ) : (
-                            <div
-                                className="space-y-3"
-                                data-testid="recent-orders-list"
-                            >
-                                {recentOrders.map((order) => (
-                                    <div
-                                        key={order.id}
-                                        className="flex items-center justify-between rounded-lg border p-3"
-                                    >
+                <ListCard
+                    title="Órdenes recientes"
+                    description="Últimas 10 órdenes de todos los inquilinos"
+                >
+                    {recentOrders.length === 0 ? (
+                        <EmptyState title="Sin órdenes encontradas" />
+                    ) : (
+                        <div
+                            className="divide-y"
+                            data-testid="recent-orders-list"
+                        >
+                            {recentOrders.map((order) => {
+                                const status = resolveStatusConfig(
+                                    ORDER_STATUS_CONFIG,
+                                    order.status,
+                                );
+
+                                return (
+                                    <ListRow key={order.id}>
                                         <div className="space-y-1">
-                                            <div className="flex items-center gap-2">
+                                            <div className="flex flex-wrap items-center gap-2">
                                                 <span className="font-medium">
                                                     {order.tenant.name}
                                                 </span>
-                                                <Badge
-                                                    variant={statusBadgeVariant(
-                                                        order.status,
-                                                    )}
-                                                >
-                                                    {ORDER_STATUS_LABELS[
-                                                        order.status
-                                                    ] ?? order.status}
-                                                </Badge>
+                                                <StatusBadge tone={status.tone}>
+                                                    {status.label}
+                                                </StatusBadge>
                                             </div>
                                             <div className="text-sm text-muted-foreground">
                                                 {order.buyable?.name ??
@@ -633,13 +540,13 @@ export default function SalesPage({
                                                 )}
                                             </div>
                                         </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
-            </div>
+                                    </ListRow>
+                                );
+                            })}
+                        </div>
+                    )}
+                </ListCard>
+            </PageShell>
         </>
     );
 }

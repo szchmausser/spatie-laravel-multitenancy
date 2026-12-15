@@ -10,6 +10,8 @@ import {
 import { useState } from 'react';
 import { BuyResourceDialog } from '@/components/resources/buy-resource-dialog';
 import type { BuyResource } from '@/components/resources/buy-resource-dialog';
+import { EmptyState } from '@/components/shared/empty-state';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -49,34 +51,29 @@ export default function ResourcesIndex({
         useState<BuyResource | null>(null);
 
     return (
-        <div className="space-y-6 p-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold">Resources</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Downloadable resources included with your plan.
-                    </p>
-                </div>
-                <Badge variant="secondary" data-testid="resources-count-badge">
-                    {resources.length}{' '}
-                    {resources.length === 1 ? 'resource' : 'resources'}
-                </Badge>
-            </div>
+        <PageShell>
+            <PageHeader
+                title="Resources"
+                description="Downloadable resources included with your plan."
+                actions={
+                    <Badge
+                        variant="secondary"
+                        data-testid="resources-count-badge"
+                    >
+                        {resources.length}{' '}
+                        {resources.length === 1 ? 'resource' : 'resources'}
+                    </Badge>
+                }
+            />
 
             {resources.length === 0 ? (
-                <Card data-testid="resources-empty-state">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Package className="h-4 w-4 text-muted-foreground" />
-                            No resources available
-                        </CardTitle>
-                        <CardDescription>
-                            No resources have been published yet, or none are
-                            visible to your current plan. Check back later, or
-                            contact the SaaS owner.
-                        </CardDescription>
-                    </CardHeader>
-                </Card>
+                <EmptyState
+                    icon={Package}
+                    title="No resources available"
+                    description="No resources have been published yet, or none are visible to your current plan. Check back later, or contact the SaaS owner."
+                    variant="card"
+                    testId="resources-empty-state"
+                />
             ) : (
                 <div
                     className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
@@ -110,8 +107,7 @@ export default function ResourcesIndex({
                                         </Badge>
                                     ) : resource.is_included_in_plan ? (
                                         <Badge
-                                            variant="secondary"
-                                            className="bg-green-100 text-green-700 hover:bg-green-100"
+                                            variant="success"
                                             data-testid={`resource-plan-badge-${resource.slug}`}
                                         >
                                             <CircleCheck className="mr-1 h-3 w-3" />
@@ -183,23 +179,19 @@ export default function ResourcesIndex({
                             </CardContent>
                             <CardFooter className="flex-col gap-2">
                                 {resource.can_download ? (
-                                    <>
-                                        <Button
-                                            asChild
-                                            className="w-full"
-                                            data-testid={`resource-download-btn-${resource.slug}`}
+                                    <Button
+                                        asChild
+                                        className="w-full"
+                                        data-testid={`resource-download-btn-${resource.slug}`}
+                                    >
+                                        <a
+                                            href={download(resource.slug).url}
+                                            rel="nofollow"
                                         >
-                                            <a
-                                                href={
-                                                    download(resource.slug).url
-                                                }
-                                                rel="nofollow"
-                                            >
-                                                <Download className="h-4 w-4" />
-                                                Download
-                                            </a>
-                                        </Button>
-                                    </>
+                                            <Download className="h-4 w-4" />
+                                            Download
+                                        </a>
+                                    </Button>
                                 ) : (resource.has_plans_assigned ||
                                       resource.is_premium) &&
                                   resource.price_cents === 0 ? (
@@ -246,6 +238,6 @@ export default function ResourcesIndex({
                     }
                 }}
             />
-        </div>
+        </PageShell>
     );
 }

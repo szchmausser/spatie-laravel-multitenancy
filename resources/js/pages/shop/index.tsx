@@ -12,6 +12,8 @@ import {
 import { useState } from 'react';
 import { BuyResourceDialog } from '@/components/resources/buy-resource-dialog';
 import type { BuyResource } from '@/components/resources/buy-resource-dialog';
+import { EmptyState } from '@/components/shared/empty-state';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -43,30 +45,27 @@ export default function ShopIndex({
     return (
         <>
             <Head title="Shop" />
-            <div className="space-y-6 p-6">
-                {/* Header */}
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">Shop</h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            Browse available plans and resources in one place.
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Button variant="outline" size="sm" asChild>
-                            <Link href="/billing/orders">
-                                <FileText className="mr-2 h-4 w-4" />
-                                Mis Órdenes
-                            </Link>
-                        </Button>
-                        <Button variant="outline" size="sm" asChild>
-                            <Link href="/billing/history">
-                                <Clock className="mr-2 h-4 w-4" />
-                                Historial
-                            </Link>
-                        </Button>
-                    </div>
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="Shop"
+                    description="Browse available plans and resources in one place."
+                    actions={
+                        <>
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href="/billing/orders">
+                                    <FileText className="mr-2 h-4 w-4" />
+                                    Mis Órdenes
+                                </Link>
+                            </Button>
+                            <Button variant="outline" size="sm" asChild>
+                                <Link href="/billing/history">
+                                    <Clock className="mr-2 h-4 w-4" />
+                                    Historial
+                                </Link>
+                            </Button>
+                        </>
+                    }
+                />
 
                 {/* Section 1: Plans */}
                 <div>
@@ -76,17 +75,13 @@ export default function ShopIndex({
                 </div>
 
                 {plans.length === 0 ? (
-                    <Card data-testid="shop-plans-empty">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Package className="h-4 w-4 text-muted-foreground" />
-                                No plans available
-                            </CardTitle>
-                            <CardDescription>
-                                No active plans have been configured yet.
-                            </CardDescription>
-                        </CardHeader>
-                    </Card>
+                    <EmptyState
+                        icon={Package}
+                        title="No plans available"
+                        description="No active plans have been configured yet."
+                        variant="card"
+                        testId="shop-plans-empty"
+                    />
                 ) : (
                     <div
                         className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
@@ -110,7 +105,7 @@ export default function ShopIndex({
                                         <div className="flex items-start justify-between gap-2">
                                             <CardTitle className="flex items-center gap-2 text-base">
                                                 {isCurrentPlan ? (
-                                                    <CircleCheck className="h-4 w-4 text-green-600" />
+                                                    <CircleCheck className="h-4 w-4 text-success" />
                                                 ) : (
                                                     <Package className="h-4 w-4 text-muted-foreground" />
                                                 )}
@@ -118,7 +113,7 @@ export default function ShopIndex({
                                             </CardTitle>
                                             {isCurrentPlan ? (
                                                 <Badge
-                                                    variant="secondary"
+                                                    variant="success"
                                                     data-testid={`shop-plan-current-badge-${plan.slug}`}
                                                 >
                                                     <CircleCheck className="mr-1 h-3 w-3" />
@@ -201,17 +196,13 @@ export default function ShopIndex({
                 </div>
 
                 {resources.length === 0 ? (
-                    <Card data-testid="shop-resources-empty">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <FileText className="h-4 w-4 text-muted-foreground" />
-                                No resources available
-                            </CardTitle>
-                            <CardDescription>
-                                No resources have been published yet.
-                            </CardDescription>
-                        </CardHeader>
-                    </Card>
+                    <EmptyState
+                        icon={FileText}
+                        title="No resources available"
+                        description="No resources have been published yet."
+                        variant="card"
+                        testId="shop-resources-empty"
+                    />
                 ) : (
                     <div
                         className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
@@ -266,8 +257,7 @@ export default function ShopIndex({
                                             {!resource.has_entitlement &&
                                                 resource.is_included_in_plan && (
                                                     <Badge
-                                                        variant="secondary"
-                                                        className="bg-green-100 text-green-700 hover:bg-green-100"
+                                                        variant="success"
                                                         data-testid={`shop-resource-plan-badge-${resource.slug}`}
                                                     >
                                                         <CircleCheck className="mr-1 h-3 w-3" />
@@ -382,7 +372,7 @@ export default function ShopIndex({
                         }
                     }}
                 />
-            </div>
+            </PageShell>
         </>
     );
 }

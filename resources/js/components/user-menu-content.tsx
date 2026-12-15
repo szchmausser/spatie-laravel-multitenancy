@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { LogOut } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import {
     DropdownMenuItem,
     DropdownMenuLabel,
@@ -40,7 +41,7 @@ export function UserMenuContent({ user }: Props) {
                 <div className="flex items-start gap-3 px-1 py-2">
                     <Avatar className="h-10 w-10 overflow-hidden rounded-full">
                         <AvatarImage src={user.avatar} alt={user.name} />
-                        <AvatarFallback className="rounded-lg bg-neutral-200 text-sm font-medium text-black dark:bg-neutral-700 dark:text-white">
+                        <AvatarFallback className="rounded-lg bg-muted text-sm font-medium text-foreground">
                             {getInitials(user.name)}
                         </AvatarFallback>
                     </Avatar>
@@ -57,14 +58,12 @@ export function UserMenuContent({ user }: Props) {
                                 data-testid="user-meta"
                             >
                                 {roleLabel && (
-                                    <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-400/10 dark:text-blue-400">
-                                        {roleLabel}
-                                    </span>
+                                    <Badge variant="info">{roleLabel}</Badge>
                                 )}
                                 {tenant?.plan_name && (
-                                    <span className="inline-flex items-center rounded-full bg-green-50 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-400/10 dark:text-green-400">
+                                    <Badge variant="success">
                                         {tenant.plan_name}
-                                    </span>
+                                    </Badge>
                                 )}
                             </div>
                         )}

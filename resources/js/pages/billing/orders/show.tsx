@@ -2,6 +2,11 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { OrderDetailsCard } from '@/components/order-details-card';
 import { PaymentDetailsCard } from '@/components/payment-details-card';
+import { EmptyState } from '@/components/shared/empty-state';
+import { Field } from '@/components/shared/field';
+import { SubmitButton } from '@/components/shared/form';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -12,8 +17,9 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatPrice } from '@/lib/utils';
-import { cn } from '@/lib/utils';
+import { NativeSelect } from '@/components/ui/native-select';
+import { FOCUS_RING_CLASS } from '@/lib/focus-styles';
+import { cn, formatPrice } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
 
 type OrderPayment = {
@@ -197,30 +203,23 @@ export default function OrderShow({
         <>
             <Head title={`Orden #${order.id}`} />
 
-            <div className="space-y-6 p-6">
-                {/* Header — same pattern as admin */}
-                <div className="flex items-center justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-bold">
-                            Orden #{order.id}
-                        </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            {buyableName} — {formatPrice(order.total_cents)}
-                        </p>
-                    </div>
-                    <div className="flex shrink-0 gap-2">
-                        <Link href="/billing/orders">
-                            <Button variant="outline">
-                                Volver a las órdenes
+            <PageShell>
+                <PageHeader
+                    title={`Orden #${order.id}`}
+                    description={`${buyableName} — ${formatPrice(order.total_cents)}`}
+                    actions={
+                        <>
+                            <Button variant="outline" asChild>
+                                <Link href="/billing/orders">
+                                    Volver a las órdenes
+                                </Link>
                             </Button>
-                        </Link>
-                        <Link href="/shop">
-                            <Button variant="outline">
-                                Volver a la tienda
+                            <Button variant="outline" asChild>
+                                <Link href="/shop">Volver a la tienda</Link>
                             </Button>
-                        </Link>
-                    </div>
-                </div>
+                        </>
+                    }
+                />
 
                 {/* Payment Method + Bank Info (only for pending unpaid orders) */}
                 {order.status === 'pending' && !isPaid && (
@@ -247,12 +246,17 @@ export default function OrderShow({
                                                     );
                                                 }}
                                                 className={cn(
+                                                    FOCUS_RING_CLASS,
                                                     'flex items-center space-x-3 rounded-lg border p-3 text-left transition-colors',
                                                     selectedMethod ===
                                                         'pago_movil'
                                                         ? 'border-primary bg-primary/5'
                                                         : 'border-border hover:border-primary/50',
                                                 )}
+                                                aria-pressed={
+                                                    selectedMethod ===
+                                                    'pago_movil'
+                                                }
                                                 data-testid="method-pago_movil"
                                             >
                                                 <div className="flex h-4 w-4 items-center justify-center rounded-full border-2 border-primary">
@@ -281,12 +285,17 @@ export default function OrderShow({
                                                     );
                                                 }}
                                                 className={cn(
+                                                    FOCUS_RING_CLASS,
                                                     'flex items-center space-x-3 rounded-lg border p-3 text-left transition-colors',
                                                     selectedMethod ===
                                                         'bank_transfer'
                                                         ? 'border-primary bg-primary/5'
                                                         : 'border-border hover:border-primary/50',
                                                 )}
+                                                aria-pressed={
+                                                    selectedMethod ===
+                                                    'bank_transfer'
+                                                }
                                                 data-testid="method-bank_transfer"
                                             >
                                                 <div className="flex h-4 w-4 items-center justify-center rounded-full border-2 border-primary">
@@ -432,9 +441,11 @@ export default function OrderShow({
                         </CardHeader>
                         <CardContent className="space-y-4">
                             {errors?.order_id && (
-                                <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-                                    {errors.order_id}
-                                </div>
+                                <Alert variant="destructive">
+                                    <AlertDescription>
+                                        {errors.order_id}
+                                    </AlertDescription>
+                                </Alert>
                             )}
 
                             <form
@@ -447,10 +458,17 @@ export default function OrderShow({
                                     value={selectedMethod}
                                 />
                                 <div className="grid gap-4 md:grid-cols-2">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="amount">
-                                            Monto pagado (Bs.)
-                                        </Label>
+                                    <Field
+                                        label="Monto pagado (Bs.)"
+                                        id="amount"
+                                        hint={
+                                            <>
+                                                Indica el monto exacto que
+                                                pagaste. Restante:{' '}
+                                                {formatPrice(remainingCents)}
+                                            </>
+                                        }
+                                    >
                                         <Input
                                             id="amount"
                                             type="number"
@@ -466,17 +484,14 @@ export default function OrderShow({
                                             }
                                             required
                                         />
-                                        <p className="text-xs text-muted-foreground">
-                                            Indica el monto exacto que pagaste.
-                                            Restante:{' '}
-                                            {formatPrice(remainingCents)}
-                                        </p>
-                                    </div>
+                                    </Field>
 
-                                    <div className="space-y-2">
-                                        <Label htmlFor="reference">
-                                            Referencia de tu transferencia
-                                        </Label>
+                                    <Field
+                                        label="Referencia de tu transferencia"
+                                        id="reference"
+                                        error={errors?.reference}
+                                        hint="Ingresa el número de referencia de 6-10 dígitos de tu comprobante bancario"
+                                    >
                                         <Input
                                             id="reference"
                                             type="text"
@@ -489,27 +504,17 @@ export default function OrderShow({
                                             pattern="[0-9]{6,10}"
                                             title="La referencia debe tener entre 6 y 10 dígitos"
                                         />
-                                        {errors?.reference && (
-                                            <p className="text-sm text-destructive">
-                                                {errors.reference}
-                                            </p>
-                                        )}
-                                        <p className="text-xs text-muted-foreground">
-                                            Ingresa el número de referencia de
-                                            6-10 dígitos de tu comprobante
-                                            bancario
-                                        </p>
-                                    </div>
+                                    </Field>
                                 </div>
 
                                 {/* Sender fields for Pago Móvil */}
                                 {selectedMethod === 'pago_movil' && (
                                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="sender_bank">
-                                                Banco emisor
-                                            </Label>
-                                            <select
+                                        <Field
+                                            label="Banco emisor"
+                                            id="sender_bank"
+                                        >
+                                            <NativeSelect
                                                 id="sender_bank"
                                                 value={senderBank}
                                                 onChange={(e) =>
@@ -518,7 +523,6 @@ export default function OrderShow({
                                                     )
                                                 }
                                                 required
-                                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                                             >
                                                 <option value="">
                                                     Selecciona tu banco
@@ -553,15 +557,15 @@ export default function OrderShow({
                                                 <option value="BBVA Provincial">
                                                     BBVA Provincial
                                                 </option>
-                                            </select>
-                                        </div>
+                                            </NativeSelect>
+                                        </Field>
 
                                         <div className="space-y-2">
-                                            <Label htmlFor="sender_phone">
+                                            <Label htmlFor="sender_phone_operadora">
                                                 Teléfono emisor
                                             </Label>
                                             <div className="flex gap-2">
-                                                <select
+                                                <NativeSelect
                                                     id="sender_phone_operadora"
                                                     value={operadora}
                                                     onChange={(e) =>
@@ -570,7 +574,7 @@ export default function OrderShow({
                                                         )
                                                     }
                                                     required
-                                                    className="flex h-10 w-[110px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+                                                    className="w-[110px]"
                                                 >
                                                     <option value="">
                                                         Op.
@@ -590,7 +594,7 @@ export default function OrderShow({
                                                     <option value="0426">
                                                         0426
                                                     </option>
-                                                </select>
+                                                </NativeSelect>
                                                 <Input
                                                     id="sender_phone_digits"
                                                     type="text"
@@ -620,10 +624,11 @@ export default function OrderShow({
                                             </p>
                                         </div>
 
-                                        <div className="space-y-2">
-                                            <Label htmlFor="sender_id">
-                                                Cédula/RIF
-                                            </Label>
+                                        <Field
+                                            label="Cédula/RIF"
+                                            id="sender_id"
+                                            hint="Cédula o RIF del titular que realizó el pago"
+                                        >
                                             <Input
                                                 id="sender_id"
                                                 type="text"
@@ -635,16 +640,12 @@ export default function OrderShow({
                                                 required
                                                 maxLength={20}
                                             />
-                                            <p className="text-xs text-muted-foreground">
-                                                Cédula o RIF del titular que
-                                                realizó el pago
-                                            </p>
-                                        </div>
+                                        </Field>
 
-                                        <div className="space-y-2">
-                                            <Label htmlFor="payment_date">
-                                                Fecha de pago
-                                            </Label>
+                                        <Field
+                                            label="Fecha de pago"
+                                            id="payment_date"
+                                        >
                                             <Input
                                                 id="payment_date"
                                                 type="date"
@@ -661,12 +662,12 @@ export default function OrderShow({
                                                         .split('T')[0]
                                                 }
                                             />
-                                        </div>
+                                        </Field>
 
-                                        <div className="space-y-2">
-                                            <Label htmlFor="concept">
-                                                Concepto (opcional)
-                                            </Label>
+                                        <Field
+                                            label="Concepto (opcional)"
+                                            id="concept"
+                                        >
                                             <Input
                                                 id="concept"
                                                 type="text"
@@ -677,18 +678,18 @@ export default function OrderShow({
                                                 }
                                                 maxLength={255}
                                             />
-                                        </div>
+                                        </Field>
                                     </div>
                                 )}
 
                                 {/* Sender fields for Bank Transfer */}
                                 {selectedMethod === 'bank_transfer' && (
                                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="sender_bank_bt">
-                                                Banco emisor
-                                            </Label>
-                                            <select
+                                        <Field
+                                            label="Banco emisor"
+                                            id="sender_bank_bt"
+                                        >
+                                            <NativeSelect
                                                 id="sender_bank_bt"
                                                 value={senderBank}
                                                 onChange={(e) =>
@@ -697,7 +698,6 @@ export default function OrderShow({
                                                     )
                                                 }
                                                 required
-                                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                                             >
                                                 <option value="">
                                                     Selecciona tu banco
@@ -732,13 +732,14 @@ export default function OrderShow({
                                                 <option value="BBVA Provincial">
                                                     BBVA Provincial
                                                 </option>
-                                            </select>
-                                        </div>
+                                            </NativeSelect>
+                                        </Field>
 
-                                        <div className="space-y-2">
-                                            <Label htmlFor="sender_name">
-                                                Nombre del titular
-                                            </Label>
+                                        <Field
+                                            label="Nombre del titular"
+                                            id="sender_name"
+                                            hint="Nombre del titular que realizó la transferencia"
+                                        >
                                             <Input
                                                 id="sender_name"
                                                 type="text"
@@ -752,16 +753,13 @@ export default function OrderShow({
                                                 required
                                                 maxLength={100}
                                             />
-                                            <p className="text-xs text-muted-foreground">
-                                                Nombre del titular que realizó
-                                                la transferencia
-                                            </p>
-                                        </div>
+                                        </Field>
 
-                                        <div className="space-y-2">
-                                            <Label htmlFor="sender_id_bt">
-                                                Cédula/RIF
-                                            </Label>
+                                        <Field
+                                            label="Cédula/RIF"
+                                            id="sender_id_bt"
+                                            hint="Cédula o RIF del titular que realizó la transferencia"
+                                        >
                                             <Input
                                                 id="sender_id_bt"
                                                 type="text"
@@ -773,16 +771,13 @@ export default function OrderShow({
                                                 required
                                                 maxLength={20}
                                             />
-                                            <p className="text-xs text-muted-foreground">
-                                                Cédula o RIF del titular que
-                                                realizó la transferencia
-                                            </p>
-                                        </div>
+                                        </Field>
 
-                                        <div className="space-y-2">
-                                            <Label htmlFor="sender_account_number">
-                                                N° Cuenta origen (opcional)
-                                            </Label>
+                                        <Field
+                                            label="N° Cuenta origen (opcional)"
+                                            id="sender_account_number"
+                                            hint="Número de cuenta desde la que realizaste la transferencia (20 dígitos)"
+                                        >
                                             <Input
                                                 id="sender_account_number"
                                                 type="text"
@@ -795,17 +790,13 @@ export default function OrderShow({
                                                 }
                                                 maxLength={20}
                                             />
-                                            <p className="text-xs text-muted-foreground">
-                                                Número de cuenta desde la que
-                                                realizaste la transferencia (20
-                                                dígitos)
-                                            </p>
-                                        </div>
+                                        </Field>
 
-                                        <div className="space-y-2">
-                                            <Label htmlFor="tenant_rif">
-                                                RIF del cliente (opcional)
-                                            </Label>
+                                        <Field
+                                            label="RIF del cliente (opcional)"
+                                            id="tenant_rif"
+                                            hint="RIF del cliente si la transferencia es de un tercero"
+                                        >
                                             <Input
                                                 id="tenant_rif"
                                                 type="text"
@@ -816,16 +807,12 @@ export default function OrderShow({
                                                 }
                                                 maxLength={20}
                                             />
-                                            <p className="text-xs text-muted-foreground">
-                                                RIF del cliente si la
-                                                transferencia es de un tercero
-                                            </p>
-                                        </div>
+                                        </Field>
 
-                                        <div className="space-y-2">
-                                            <Label htmlFor="payment_date_bt">
-                                                Fecha de pago
-                                            </Label>
+                                        <Field
+                                            label="Fecha de pago"
+                                            id="payment_date_bt"
+                                        >
                                             <Input
                                                 id="payment_date_bt"
                                                 type="date"
@@ -842,12 +829,12 @@ export default function OrderShow({
                                                         .split('T')[0]
                                                 }
                                             />
-                                        </div>
+                                        </Field>
 
-                                        <div className="space-y-2">
-                                            <Label htmlFor="concept_bt">
-                                                Concepto (opcional)
-                                            </Label>
+                                        <Field
+                                            label="Concepto (opcional)"
+                                            id="concept_bt"
+                                        >
                                             <Input
                                                 id="concept_bt"
                                                 type="text"
@@ -858,12 +845,13 @@ export default function OrderShow({
                                                 }
                                                 maxLength={255}
                                             />
-                                        </div>
+                                        </Field>
                                     </div>
                                 )}
 
-                                <Button
-                                    type="submit"
+                                <SubmitButton
+                                    processing={submitting}
+                                    processingLabel="Enviando..."
                                     disabled={
                                         submitting ||
                                         !reference.trim() ||
@@ -882,10 +870,8 @@ export default function OrderShow({
                                                 !paymentDate))
                                     }
                                 >
-                                    {submitting
-                                        ? 'Enviando...'
-                                        : 'Reportar Pago'}
-                                </Button>
+                                    Reportar Pago
+                                </SubmitButton>
                             </form>
                         </CardContent>
                     </Card>
@@ -899,9 +885,7 @@ export default function OrderShow({
                     <CardContent>
                         {order.payments.filter((p) => p.transaction_id)
                             .length === 0 ? (
-                            <p className="text-center text-sm text-muted-foreground">
-                                Aún no has reportado ningún pago.
-                            </p>
+                            <EmptyState title="Aún no has reportado ningún pago." />
                         ) : (
                             <div className="space-y-4">
                                 {order.payments
@@ -916,7 +900,7 @@ export default function OrderShow({
                         )}
                     </CardContent>
                 </Card>
-            </div>
+            </PageShell>
         </>
     );
 }

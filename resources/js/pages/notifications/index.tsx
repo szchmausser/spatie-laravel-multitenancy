@@ -1,7 +1,11 @@
 import { Head, router } from '@inertiajs/react';
 import { Bell, Check, CheckCheck } from 'lucide-react';
+import type { MouseEvent } from 'react';
+import { EmptyState } from '@/components/shared/empty-state';
+import { ListCard, ListRow } from '@/components/shared/list';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Button } from '@/components/ui/button';
-import { formatDateTime } from '@/lib/utils';
+import { cn, formatDateTime } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -29,7 +33,7 @@ type Props = {
 };
 
 function NotificationItem({ notification }: { notification: Notification }) {
-    const markAsRead = (e: React.MouseEvent) => {
+    const markAsRead = (e: MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
         fetch(`/notifications/${notification.id}`, {
             method: 'PUT',
@@ -51,10 +55,27 @@ function NotificationItem({ notification }: { notification: Notification }) {
     };
 
     return (
-        <div
-            className={`flex w-full items-center gap-4 border-b px-6 py-4 transition-colors last:border-b-0 ${
-                notification.data.url ? 'hover:bg-accent' : ''
-            } ${!notification.read_at ? 'bg-muted/30' : ''}`}
+        <ListRow
+            className={cn(
+                'transition-colors',
+                notification.data.url ? 'hover:bg-accent' : '',
+                !notification.read_at ? 'bg-muted/30' : '',
+            )}
+            actions={
+                <>
+                    {!notification.read_at && (
+                        <Button variant="ghost" size="sm" onClick={markAsRead}>
+                            <Check className="h-3 w-3" aria-hidden="true" />
+                            Leído
+                        </Button>
+                    )}
+                    {notification.data.url && (
+                        <span className="text-xs font-medium whitespace-nowrap text-primary">
+                            Ver orden →
+                        </span>
+                    )}
+                </>
+            }
         >
             <button
                 type="button"
@@ -64,11 +85,11 @@ function NotificationItem({ notification }: { notification: Notification }) {
             >
                 <div className="shrink-0">
                     {notification.type.includes('ExpiringWarning') ? (
-                        <div className="h-2.5 w-2.5 rounded-full bg-yellow-500" />
+                        <div className="h-2.5 w-2.5 rounded-full bg-attention" />
                     ) : notification.type.includes('Expired') ? (
-                        <div className="h-2.5 w-2.5 rounded-full bg-red-500" />
+                        <div className="h-2.5 w-2.5 rounded-full bg-destructive" />
                     ) : (
-                        <div className="h-2.5 w-2.5 rounded-full bg-blue-500" />
+                        <div className="h-2.5 w-2.5 rounded-full bg-info" />
                     )}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -88,25 +109,7 @@ function NotificationItem({ notification }: { notification: Notification }) {
                     </p>
                 </div>
             </button>
-            <div className="flex shrink-0 items-center gap-2">
-                {!notification.read_at && (
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={markAsRead}
-                        className="h-7 px-2 text-xs"
-                    >
-                        <Check className="mr-1 h-3 w-3" />
-                        Leído
-                    </Button>
-                )}
-                {notification.data.url && (
-                    <span className="text-xs font-medium whitespace-nowrap text-primary">
-                        Ver orden →
-                    </span>
-                )}
-            </div>
-        </div>
+        </ListRow>
     );
 }
 
@@ -127,38 +130,38 @@ export default function NotificationsPage({ unread, read }: Props) {
         <>
             <Head title="Notificaciones" />
 
-            <div className="flex flex-col gap-6 p-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">Notificaciones</h1>
-                        <p className="text-sm text-muted-foreground">
-                            {unread.length > 0
-                                ? `${unread.length} no leída${unread.length !== 1 ? 's' : ''}`
-                                : 'Todo al día'}
-                        </p>
-                    </div>
-                    {unread.length > 0 && (
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handleMarkAllRead}
-                        >
-                            <CheckCheck className="mr-2 h-4 w-4" />
-                            Marcar todo como leído
-                        </Button>
-                    )}
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="Notificaciones"
+                    description={
+                        unread.length > 0
+                            ? `${unread.length} no leída${unread.length !== 1 ? 's' : ''}`
+                            : 'Todo al día'
+                    }
+                    actions={
+                        unread.length > 0 ? (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={handleMarkAllRead}
+                            >
+                                <CheckCheck
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                />
+                                Marcar todo como leído
+                            </Button>
+                        ) : undefined
+                    }
+                />
 
                 {!hasNotifications ? (
-                    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16">
-                        <Bell className="mb-4 h-12 w-12 text-muted-foreground/50" />
-                        <h3 className="text-lg font-medium">
-                            Sin notificaciones
-                        </h3>
-                        <p className="text-sm text-muted-foreground">
-                            No tienes notificaciones por el momento.
-                        </p>
-                    </div>
+                    <EmptyState
+                        icon={Bell}
+                        title="Sin notificaciones"
+                        description="No tienes notificaciones por el momento."
+                        variant="dashed"
+                    />
                 ) : (
                     <>
                         {unread.length > 0 && (
@@ -166,14 +169,14 @@ export default function NotificationsPage({ unread, read }: Props) {
                                 <h2 className="mb-2 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                                     No leídas
                                 </h2>
-                                <div className="rounded-lg border">
+                                <ListCard>
                                     {unread.map((notification) => (
                                         <NotificationItem
                                             key={notification.id}
                                             notification={notification}
                                         />
                                     ))}
-                                </div>
+                                </ListCard>
                             </div>
                         )}
 
@@ -182,19 +185,19 @@ export default function NotificationsPage({ unread, read }: Props) {
                                 <h2 className="mb-2 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                                     Leídas
                                 </h2>
-                                <div className="rounded-lg border">
+                                <ListCard>
                                     {read.map((notification) => (
                                         <NotificationItem
                                             key={notification.id}
                                             notification={notification}
                                         />
                                     ))}
-                                </div>
+                                </ListCard>
                             </div>
                         )}
                     </>
                 )}
-            </div>
+            </PageShell>
         </>
     );
 }

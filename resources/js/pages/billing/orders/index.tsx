@@ -2,14 +2,10 @@ import { Link, Head, router, usePage } from '@inertiajs/react';
 import { Eye, Clock, Package, FileText } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { PaymentStatusBadge } from '@/components/payment-status-badge';
+import { EmptyState } from '@/components/shared/empty-state';
+import { ListCard, ListRow } from '@/components/shared/list';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
 import { formatPrice, formatDateTime } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types';
 
@@ -49,78 +45,26 @@ export default function OrdersIndex({ orders }: { orders: Order[] }) {
     return (
         <>
             <Head title="Orders" />
-            <div className="space-y-6 p-6">
-                <div>
-                    <h1 className="text-2xl font-bold">Orders</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        View your orders and payment history.
-                    </p>
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="Orders"
+                    description="View your orders and payment history."
+                />
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Your Orders</CardTitle>
-                        <CardDescription>
-                            All purchase orders and their payment status.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        {orders.length === 0 ? (
-                            <p className="text-sm text-muted-foreground">
-                                No orders yet. Purchase a plan or resource to
-                                get started.
-                            </p>
-                        ) : (
-                            <div className="divide-y" data-testid="orders-list">
-                                {orders.map((order) => {
-                                    return (
-                                        <div
-                                            key={order.id}
-                                            className="flex items-center justify-between py-4"
-                                            data-testid={`order-row-${order.id}`}
-                                        >
-                                            <div className="space-y-1">
-                                                <div className="flex items-center gap-2">
-                                                    {order.plan ? (
-                                                        <Package className="h-4 w-4 text-muted-foreground" />
-                                                    ) : (
-                                                        <FileText className="h-4 w-4 text-muted-foreground" />
-                                                    )}
-                                                    <span className="font-medium">
-                                                        {order.plan?.name ??
-                                                            order.resource
-                                                                ?.name ??
-                                                            'Unknown'}
-                                                    </span>
-                                                    <PaymentStatusBadge
-                                                        status={order.status}
-                                                    />
-                                                </div>
-                                                <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                                                    <span>
-                                                        Total:{' '}
-                                                        {formatPrice(
-                                                            order.total_cents,
-                                                        )}
-                                                    </span>
-                                                    <span className="flex items-center gap-1">
-                                                        <Clock className="h-3 w-3" />
-                                                        Creada:{' '}
-                                                        {formatDateTime(
-                                                            order.created_at,
-                                                        )}
-                                                    </span>
-                                                    {order.expires_at && (
-                                                        <span className="flex items-center gap-1">
-                                                            <Clock className="h-3 w-3" />
-                                                            Expira:{' '}
-                                                            {formatDateTime(
-                                                                order.expires_at,
-                                                            )}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </div>
+                <ListCard
+                    title="Your Orders"
+                    description="All purchase orders and their payment status."
+                >
+                    {orders.length === 0 ? (
+                        <EmptyState title="No orders yet. Purchase a plan or resource to get started." />
+                    ) : (
+                        <div className="divide-y" data-testid="orders-list">
+                            {orders.map((order) => {
+                                return (
+                                    <ListRow
+                                        key={order.id}
+                                        testId={`order-row-${order.id}`}
+                                        actions={
                                             <Button
                                                 variant="outline"
                                                 size="sm"
@@ -134,14 +78,56 @@ export default function OrdersIndex({ orders }: { orders: Order[] }) {
                                                     View
                                                 </Link>
                                             </Button>
+                                        }
+                                    >
+                                        <div className="space-y-1">
+                                            <div className="flex items-center gap-2">
+                                                {order.plan ? (
+                                                    <Package className="h-4 w-4 text-muted-foreground" />
+                                                ) : (
+                                                    <FileText className="h-4 w-4 text-muted-foreground" />
+                                                )}
+                                                <span className="font-medium">
+                                                    {order.plan?.name ??
+                                                        order.resource?.name ??
+                                                        'Unknown'}
+                                                </span>
+                                                <PaymentStatusBadge
+                                                    status={order.status}
+                                                />
+                                            </div>
+                                            <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                                                <span>
+                                                    Total:{' '}
+                                                    {formatPrice(
+                                                        order.total_cents,
+                                                    )}
+                                                </span>
+                                                <span className="flex items-center gap-1">
+                                                    <Clock className="h-3 w-3" />
+                                                    Creada:{' '}
+                                                    {formatDateTime(
+                                                        order.created_at,
+                                                    )}
+                                                </span>
+                                                {order.expires_at && (
+                                                    <span className="flex items-center gap-1">
+                                                        <Clock className="h-3 w-3" />
+                                                        Expira:{' '}
+                                                        {formatDateTime(
+                                                            order.expires_at,
+                                                        )}
+                                                    </span>
+                                                )}
+                                            </div>
                                         </div>
-                                    );
-                                })}
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
-            </div>
+                                    </ListRow>
+                                );
+                            })}
+                        </div>
+                    )}
+                </ListCard>
+            </PageShell>
         </>
     );
 }

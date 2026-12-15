@@ -14,6 +14,7 @@ import {
     Sparkles,
     X,
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { formatPrice } from '@/lib/utils';
 
 /**
@@ -210,22 +211,16 @@ export function FeatureChanges({
                 <div className="flex flex-wrap items-center gap-1 text-xs">
                     <span className="text-muted-foreground">Features:</span>
                     {diff.added.map((f) => (
-                        <span
-                            key={f}
-                            className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                        >
+                        <Badge key={f} variant="success">
                             <Check className="h-2.5 w-2.5" />
                             {featureLabel(f)}
-                        </span>
+                        </Badge>
                     ))}
                     {diff.removed.map((f) => (
-                        <span
-                            key={f}
-                            className="inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-0.5 text-red-700 dark:bg-red-950 dark:text-red-300"
-                        >
+                        <Badge key={f} variant="destructive">
                             <X className="h-2.5 w-2.5" />
                             {featureLabel(f)}
-                        </span>
+                        </Badge>
                     ))}
                 </div>
             )}
@@ -233,13 +228,10 @@ export function FeatureChanges({
                 <div className="flex flex-wrap items-center gap-1 text-xs">
                     <span className="text-muted-foreground">Features:</span>
                     {diff.removed.map((f) => (
-                        <span
-                            key={f}
-                            className="inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-0.5 text-red-700 dark:bg-red-950 dark:text-red-300"
-                        >
+                        <Badge key={f} variant="destructive">
                             <X className="h-2.5 w-2.5" />
                             {featureLabel(f)}
-                        </span>
+                        </Badge>
                     ))}
                 </div>
             )}

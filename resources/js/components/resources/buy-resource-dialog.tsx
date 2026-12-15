@@ -1,5 +1,6 @@
 import { FileText, ShoppingCart, Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { SubmitButton } from '@/components/shared/form';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -177,16 +178,14 @@ export function BuyResourceDialog({
                                 Cancel
                             </Button>
                         </DialogClose>
-                        <Button
-                            type="submit"
-                            disabled={processing}
+                        <SubmitButton
+                            processing={processing}
+                            processingLabel="Creating order…"
                             data-testid={`buy-confirm-btn-${slug}`}
                         >
                             <ShoppingCart className="h-4 w-4" />
-                            {processing
-                                ? 'Creating order…'
-                                : 'Proceed to Payment'}
-                        </Button>
+                            Proceed to Payment
+                        </SubmitButton>
                     </DialogFooter>
                 </form>
             </DialogContent>

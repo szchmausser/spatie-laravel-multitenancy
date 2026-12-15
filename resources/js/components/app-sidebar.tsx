@@ -136,7 +136,7 @@ export function AppSidebar() {
                                                           ? `Pagos sin procesar: ${livePaymentsCount}`
                                                           : undefined,
                                                   className:
-                                                      'ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-medium text-white',
+                                                      'ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-medium text-destructive-on',
                                               }
                                             : item.attention === 'alerts'
                                               ? {
@@ -225,7 +225,7 @@ export function AppSidebar() {
                                         <Bell />
                                         <span>Notificaciones</span>
                                         {unreadCount > 0 && (
-                                            <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-medium text-white">
+                                            <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-xs font-medium text-destructive-on">
                                                 {unreadCount > 99
                                                     ? '99+'
                                                     : unreadCount}

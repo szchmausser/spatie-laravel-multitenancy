@@ -1,11 +1,9 @@
 import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import { Field } from '@/components/shared/field';
+import { SubmitButton } from '@/components/shared/form';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 
@@ -26,10 +24,8 @@ export default function Register({ passwordRules }: Props) {
                 {({ processing, errors }) => (
                     <>
                         <div className="grid gap-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+                            <Field label="Name" id="name" error={errors.name}>
                                 <Input
-                                    id="name"
                                     type="text"
                                     name="name"
                                     required
@@ -38,13 +34,14 @@ export default function Register({ passwordRules }: Props) {
                                     autoComplete="name"
                                     placeholder="Full name"
                                 />
-                                <InputError message={errors.name} />
-                            </div>
+                            </Field>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                            <Field
+                                label="Email address"
+                                id="email"
+                                error={errors.email}
+                            >
                                 <Input
-                                    id="email"
                                     type="email"
                                     name="email"
                                     required
@@ -52,13 +49,14 @@ export default function Register({ passwordRules }: Props) {
                                     autoComplete="email"
                                     placeholder="email@example.com"
                                 />
-                                <InputError message={errors.email} />
-                            </div>
+                            </Field>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">Password</Label>
+                            <Field
+                                label="Password"
+                                id="password"
+                                error={errors.password}
+                            >
                                 <PasswordInput
-                                    id="password"
                                     name="password"
                                     required
                                     tabIndex={3}
@@ -66,15 +64,14 @@ export default function Register({ passwordRules }: Props) {
                                     placeholder="Password"
                                     passwordrules={passwordRules}
                                 />
-                                <InputError message={errors.password} />
-                            </div>
+                            </Field>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    Confirm password
-                                </Label>
+                            <Field
+                                label="Confirm password"
+                                id="password_confirmation"
+                                error={errors.password_confirmation}
+                            >
                                 <PasswordInput
-                                    id="password_confirmation"
                                     name="password_confirmation"
                                     required
                                     tabIndex={4}
@@ -82,21 +79,16 @@ export default function Register({ passwordRules }: Props) {
                                     placeholder="Confirm password"
                                     passwordrules={passwordRules}
                                 />
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
+                            </Field>
 
-                            <Button
-                                type="submit"
+                            <SubmitButton
+                                processing={processing}
                                 className="mt-4 w-full"
                                 tabIndex={5}
-                                disabled={processing}
                                 data-testid="register-button"
                             >
-                                {processing && <Spinner />}
                                 Create account
-                            </Button>
+                            </SubmitButton>
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">

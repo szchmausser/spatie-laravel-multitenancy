@@ -1,6 +1,8 @@
-import { Link } from '@inertiajs/react';
 import { Shield } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/shared/empty-state';
+import { ListCard, ListRow } from '@/components/shared/list';
+import { PageHeader } from '@/components/shared/page-shell';
+import { LabeledActionButton } from '@/components/shared/row-actions';
 import { show } from '@/routes/settings/roles';
 import type { BreadcrumbItem } from '@/types';
 
@@ -17,26 +19,31 @@ type RoleRow = {
 
 export default function RolesIndex({ roles }: { roles: RoleRow[] }) {
     return (
-        <div className="p-6">
-            <div className="mb-6">
-                <h1 className="text-2xl font-bold">Roles</h1>
-                <p className="mt-1 text-sm text-muted-foreground">
-                    View roles and their permissions in this tenant.
-                </p>
-            </div>
+        <div className="flex flex-col gap-6">
+            <PageHeader
+                title="Roles"
+                description="View roles and their permissions in this tenant."
+            />
 
-            <div className="divide-y rounded-lg border">
+            <ListCard>
                 {roles.length === 0 ? (
-                    <p className="p-4 text-gray-500">No roles found.</p>
+                    <EmptyState icon={Shield} title="No roles found." />
                 ) : (
                     roles.map((role) => (
-                        <div
+                        <ListRow
                             key={role.id}
-                            className="grid gap-3 p-4 md:grid-cols-[1fr_auto] md:items-center"
+                            actions={
+                                <LabeledActionButton href={show(role.id).url}>
+                                    View Details
+                                </LabeledActionButton>
+                            }
                         >
                             <div className="space-y-1">
                                 <p className="flex items-center gap-2 font-medium">
-                                    <Shield className="h-4 w-4 text-muted-foreground" />
+                                    <Shield
+                                        className="h-4 w-4 text-muted-foreground"
+                                        aria-hidden="true"
+                                    />
                                     {role.name}
                                 </p>
                                 <div className="flex gap-2 text-sm text-muted-foreground">
@@ -47,15 +54,10 @@ export default function RolesIndex({ roles }: { roles: RoleRow[] }) {
                                     <span>{role.users_count} users</span>
                                 </div>
                             </div>
-                            <Button variant="outline" size="sm" asChild>
-                                <Link href={show(role.id).url}>
-                                    View Details
-                                </Link>
-                            </Button>
-                        </div>
+                        </ListRow>
                     ))
                 )}
-            </div>
+            </ListCard>
         </div>
     );
 }
