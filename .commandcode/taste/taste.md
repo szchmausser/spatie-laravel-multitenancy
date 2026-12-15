@@ -1,2 +1,3 @@
 - Uses Laragon (not Herd) to serve local `.test` vhosts on Windows; don't assume Herd from a `.test` domain. Confidence: 0.7
 - Do not leave pre-existing pending changes behind: commit and push them (verifying they build/work first) instead of excluding them from the current commit. Confidence: 0.8
+- Wants UI standardized into reusable shared components (buttons, cards, lists, tables, fields, dialogs) applied app-wide, rather than page-local one-off markup and per-page style strings. Confidence: 0.6
