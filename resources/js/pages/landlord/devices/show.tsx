@@ -1,11 +1,17 @@
 import { Head, Link } from '@inertiajs/react';
-import { Copy, Check, Pencil } from 'lucide-react';
+import { Activity, AlertTriangle, Check, Copy, Pencil } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { ServerPagination } from '@/components/landlord/pagination';
-import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/shared/empty-state';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { SectionCard } from '@/components/shared/section-card';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { TABLE_CLASS } from '@/lib/table-styles';
+import { StatusBadge } from '@/components/ui/status-badge';
+import {
+    TABLE_CLASS,
+    TABLE_HEADER_CELL_CLASS,
+    TABLE_HEADER_ROW_CLASS,
+} from '@/lib/table-styles';
 import type { DeviceShowPageProps, DeviceHeartbeat } from '@/types/models';
 
 type Props = DeviceShowPageProps;
@@ -49,11 +55,11 @@ function BatteryIndicator({ level }: { level: number | null }) {
     let color: string;
 
     if (level > 50) {
-        color = 'bg-green-500';
+        color = 'bg-success';
     } else if (level >= 20) {
-        color = 'bg-yellow-500';
+        color = 'bg-attention';
     } else {
-        color = 'bg-red-500';
+        color = 'bg-destructive';
     }
 
     return (
@@ -94,7 +100,7 @@ function TokenDisplay({ token }: { token: string }) {
             >
                 {copied ? (
                     <Check
-                        className="h-4 w-4 text-green-500"
+                        className="h-4 w-4 text-success"
                         aria-hidden="true"
                     />
                 ) : (
@@ -107,12 +113,15 @@ function TokenDisplay({ token }: { token: string }) {
 
 function GapRow({ minutes }: { minutes: number }) {
     return (
-        <tr className="bg-orange-50 dark:bg-orange-950/20">
+        <tr className="bg-attention-surface">
             <td
-                colSpan={5}
-                className="px-6 py-2 text-sm text-orange-600 dark:text-orange-400"
+                colSpan={4}
+                className="px-4 py-2 text-sm text-attention-foreground"
             >
-                ⚠ Sin heartbeat por {Math.round(minutes)} minutos
+                <span className="inline-flex items-center gap-1.5">
+                    <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                    Sin heartbeat por {Math.round(minutes)} minutos
+                </span>
             </td>
         </tr>
     );
@@ -120,21 +129,21 @@ function GapRow({ minutes }: { minutes: number }) {
 
 function HeartbeatRow({ hb }: { hb: DeviceHeartbeat }) {
     return (
-        <tr className="border-b hover:bg-muted/40">
-            <td className="px-6 py-3 text-xs whitespace-nowrap tabular-nums">
+        <tr className="border-b transition-colors last:border-0 hover:bg-muted/40">
+            <td className="px-4 py-3 text-xs whitespace-nowrap tabular-nums">
                 {formatDateLong(hb.created_at)}
             </td>
-            <td className="px-6 py-3">
+            <td className="px-4 py-3">
                 <BatteryIndicator level={hb.battery_level} />
             </td>
-            <td className="px-6 py-3 text-xs tabular-nums">
+            <td className="px-4 py-3 text-xs tabular-nums">
                 {hb.pending_count !== null ? (
                     hb.pending_count
                 ) : (
                     <span className="text-muted-foreground">-</span>
                 )}
             </td>
-            <td className="px-6 py-3 font-mono text-xs text-muted-foreground">
+            <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                 {hb.ip ?? '-'}
             </td>
         </tr>
@@ -149,225 +158,203 @@ export default function DeviceShow({ device, heartbeats }: Props) {
         <>
             <Head title={`Dispositivo: ${device.name}`} />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-6">
-                {/* Header */}
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">{device.name}</h1>
-                        <nav className="mt-1 text-sm text-muted-foreground">
-                            <Link href="/admin" className="hover:underline">
-                                Admin
+            <PageShell>
+                <PageHeader
+                    title={device.name}
+                    actions={
+                        <Button asChild variant="outline">
+                            <Link href={`/admin/devices/${device.id}/edit`}>
+                                <Pencil
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                />
+                                Editar
                             </Link>
-                            {' / '}
-                            <Link
-                                href="/admin/devices"
-                                className="hover:underline"
-                            >
-                                Dispositivos
-                            </Link>
-                            {' / '}
-                            <span className="text-foreground">
+                        </Button>
+                    }
+                />
+
+                <SectionCard title="Información del Dispositivo">
+                    <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <dt className="text-sm text-muted-foreground">
+                                Nombre
+                            </dt>
+                            <dd className="text-sm font-medium">
                                 {device.name}
-                            </span>
-                        </nav>
-                    </div>
-                    <Button asChild variant="outline">
-                        <Link href={`/admin/devices/${device.id}/edit`}>
-                            <Pencil className="h-4 w-4" />
-                            Editar
-                        </Link>
-                    </Button>
-                </div>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-sm text-muted-foreground">
+                                Token
+                            </dt>
+                            <dd className="text-sm">
+                                <TokenDisplay token={device.token} />
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-sm text-muted-foreground">
+                                Android ID
+                            </dt>
+                            <dd className="font-mono text-xs text-muted-foreground">
+                                {device.android_device_id ?? '-'}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-sm text-muted-foreground">
+                                IP Último Heartbeat
+                            </dt>
+                            <dd className="font-mono text-xs text-muted-foreground">
+                                {device.last_heartbeat_ip ?? '-'}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-sm text-muted-foreground">
+                                Estado
+                            </dt>
+                            <dd>
+                                <StatusBadge
+                                    tone={online ? 'success' : 'muted'}
+                                >
+                                    {online ? 'En línea' : 'Sin conexión'}
+                                </StatusBadge>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-sm text-muted-foreground">
+                                Activo
+                            </dt>
+                            <dd>
+                                <StatusBadge
+                                    tone={
+                                        device.is_active ? 'success' : 'muted'
+                                    }
+                                >
+                                    {device.is_active ? 'Activo' : 'Inactivo'}
+                                </StatusBadge>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-sm text-muted-foreground">
+                                Último Heartbeat
+                            </dt>
+                            <dd className="text-sm">
+                                {lastHb ? (
+                                    formatDateLong(lastHb)
+                                ) : (
+                                    <span className="text-muted-foreground">
+                                        Nunca
+                                    </span>
+                                )}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-sm text-muted-foreground">
+                                Creado
+                            </dt>
+                            <dd className="text-sm">
+                                {formatDateLong(device.created_at)}
+                            </dd>
+                        </div>
+                    </dl>
+                </SectionCard>
 
-                {/* Info Card */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-lg">
-                            Información del Dispositivo
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <div>
-                                <dt className="text-sm text-muted-foreground">
-                                    Nombre
-                                </dt>
-                                <dd className="text-sm font-medium">
-                                    {device.name}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt className="text-sm text-muted-foreground">
-                                    Token
-                                </dt>
-                                <dd className="text-sm">
-                                    <TokenDisplay token={device.token} />
-                                </dd>
-                            </div>
-                            <div>
-                                <dt className="text-sm text-muted-foreground">
-                                    Android ID
-                                </dt>
-                                <dd className="font-mono text-xs text-muted-foreground">
-                                    {device.android_device_id ?? '-'}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt className="text-sm text-muted-foreground">
-                                    IP Último Heartbeat
-                                </dt>
-                                <dd className="font-mono text-xs text-muted-foreground">
-                                    {device.last_heartbeat_ip ?? '-'}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt className="text-sm text-muted-foreground">
-                                    Estado
-                                </dt>
-                                <dd>
-                                    <Badge
-                                        variant={
-                                            online ? 'default' : 'secondary'
-                                        }
-                                    >
-                                        {online ? 'Online' : 'Offline'}
-                                    </Badge>
-                                </dd>
-                            </div>
-                            <div>
-                                <dt className="text-sm text-muted-foreground">
-                                    Activo
-                                </dt>
-                                <dd>
-                                    <Badge
-                                        variant={
-                                            device.is_active
-                                                ? 'default'
-                                                : 'secondary'
-                                        }
-                                    >
-                                        {device.is_active
-                                            ? 'Activo'
-                                            : 'Inactivo'}
-                                    </Badge>
-                                </dd>
-                            </div>
-                            <div>
-                                <dt className="text-sm text-muted-foreground">
-                                    Último Heartbeat
-                                </dt>
-                                <dd className="text-sm">
-                                    {lastHb ? (
-                                        formatDateLong(lastHb)
-                                    ) : (
-                                        <span className="text-muted-foreground">
-                                            Nunca
-                                        </span>
-                                    )}
-                                </dd>
-                            </div>
-                            <div>
-                                <dt className="text-sm text-muted-foreground">
-                                    Creado
-                                </dt>
-                                <dd className="text-sm">
-                                    {formatDateLong(device.created_at)}
-                                </dd>
-                            </div>
-                        </dl>
-                    </CardContent>
-                </Card>
-
-                {/* Heartbeat Timeline */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-lg">
-                            Timeline de Heartbeats
+                <SectionCard
+                    flush
+                    title={
+                        <>
+                            Historial de Heartbeats
                             {heartbeats.total > 0 && (
                                 <span className="ml-2 text-sm font-normal text-muted-foreground">
                                     ({heartbeats.total} registros)
                                 </span>
                             )}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-0">
-                        {heartbeats.data.length === 0 ? (
-                            <div className="px-6 py-8 text-center text-sm text-muted-foreground">
-                                No hay heartbeats registrados para este
-                                dispositivo.
+                        </>
+                    }
+                >
+                    {heartbeats.data.length === 0 ? (
+                        <EmptyState
+                            icon={Activity}
+                            title="No hay heartbeats registrados para este dispositivo."
+                        />
+                    ) : (
+                        <>
+                            <div className="overflow-x-auto">
+                                <table className={TABLE_CLASS}>
+                                    <thead>
+                                        <tr className={TABLE_HEADER_ROW_CLASS}>
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
+                                                Fecha/Hora
+                                            </th>
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
+                                                Batería
+                                            </th>
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
+                                                Pendientes
+                                            </th>
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
+                                                IP
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {heartbeats.data.map((hb, index) => {
+                                            const prevHb =
+                                                index > 0
+                                                    ? heartbeats.data[index - 1]
+                                                    : null;
+                                            const gapMinutes = prevHb
+                                                ? (new Date(
+                                                      prevHb.created_at,
+                                                  ).getTime() -
+                                                      new Date(
+                                                          hb.created_at,
+                                                      ).getTime()) /
+                                                  60000
+                                                : 0;
+
+                                            return (
+                                                <Fragment key={hb.id}>
+                                                    {gapMinutes > 15 && (
+                                                        <GapRow
+                                                            minutes={gapMinutes}
+                                                        />
+                                                    )}
+                                                    <HeartbeatRow hb={hb} />
+                                                </Fragment>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
                             </div>
-                        ) : (
-                            <>
-                                <div className="overflow-x-auto">
-                                    <table className={TABLE_CLASS}>
-                                        <thead>
-                                            <tr className="border-b text-left text-muted-foreground">
-                                                <th className="px-6 py-3 font-medium">
-                                                    Fecha/Hora
-                                                </th>
-                                                <th className="px-6 py-3 font-medium">
-                                                    Batería
-                                                </th>
-                                                <th className="px-6 py-3 font-medium">
-                                                    Pendientes
-                                                </th>
-                                                <th className="px-6 py-3 font-medium">
-                                                    IP
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y">
-                                            {heartbeats.data.map(
-                                                (hb, index) => {
-                                                    const prevHb =
-                                                        index > 0
-                                                            ? heartbeats.data[
-                                                                  index - 1
-                                                              ]
-                                                            : null;
-                                                    const gapMinutes = prevHb
-                                                        ? (new Date(
-                                                              prevHb.created_at,
-                                                          ).getTime() -
-                                                              new Date(
-                                                                  hb.created_at,
-                                                              ).getTime()) /
-                                                          60000
-                                                        : 0;
 
-                                                    return (
-                                                        <Fragment key={hb.id}>
-                                                            {gapMinutes >
-                                                                15 && (
-                                                                <GapRow
-                                                                    minutes={
-                                                                        gapMinutes
-                                                                    }
-                                                                />
-                                                            )}
-                                                            <HeartbeatRow
-                                                                hb={hb}
-                                                            />
-                                                        </Fragment>
-                                                    );
-                                                },
-                                            )}
-                                        </tbody>
-                                    </table>
-                                </div>
-
-                                <ServerPagination
-                                    currentPage={heartbeats.current_page}
-                                    lastPage={heartbeats.last_page}
-                                    total={heartbeats.total}
-                                    links={heartbeats.links}
-                                    className="mt-0 px-6 pb-4"
-                                />
-                            </>
-                        )}
-                    </CardContent>
-                </Card>
-            </div>
+                            <ServerPagination
+                                currentPage={heartbeats.current_page}
+                                lastPage={heartbeats.last_page}
+                                total={heartbeats.total}
+                                links={heartbeats.links}
+                                className="mt-0 px-6 pb-4"
+                            />
+                        </>
+                    )}
+                </SectionCard>
+            </PageShell>
         </>
     );
 }
@@ -376,6 +363,5 @@ DeviceShow.layout = {
     breadcrumbs: [
         { title: 'Admin', href: '/admin' },
         { title: 'Dispositivos', href: '/admin/devices' },
-        { title: '...', href: '' },
     ],
 };

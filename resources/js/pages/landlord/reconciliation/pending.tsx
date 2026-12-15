@@ -1,12 +1,15 @@
 import { Head, router, usePoll } from '@inertiajs/react';
-import { Banknote, RefreshCw, Search } from 'lucide-react';
+import { Banknote, Search } from 'lucide-react';
 import { useState } from 'react';
 import { ExpandToggleButton } from '@/components/landlord/expand-toggle-button';
 import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
 import { ServerPagination } from '@/components/landlord/pagination';
 import { ReconTabs } from '@/components/landlord/recon-tabs';
 import { PaymentDetailsCard } from '@/components/payment-details-card';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { EmptyState } from '@/components/shared/empty-state';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { PollingIndicator } from '@/components/shared/polling-indicator';
+import { TableCard } from '@/components/shared/table';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -135,22 +138,16 @@ export default function PendingPayments({
     return (
         <>
             <Head title="Pagos Pendientes" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-lg p-4">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">Pagos Pendientes</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Pagos sin conciliar — busca por inquilino o
-                            referencia, filtra por fecha.
-                        </p>
-                    </div>
-                    {pollingInterval > 0 && (
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <RefreshCw className="h-3 w-3 animate-spin" />
-                            Actualizando cada {pollingInterval}s
-                        </div>
-                    )}
-                </div>
+            <PageShell density="dense">
+                <PageHeader
+                    title="Pagos Pendientes"
+                    description="Pagos sin conciliar — busca por inquilino o referencia, filtra por fecha."
+                    actions={
+                        pollingInterval > 0 ? (
+                            <PollingIndicator seconds={pollingInterval} />
+                        ) : undefined
+                    }
+                />
 
                 <ReconTabs active="pending" />
 
@@ -239,253 +236,199 @@ export default function PendingPayments({
 
                 {/* ───── Unmatched References (bank notifications without payment) ───── */}
                 {unmatched_references.length > 0 && (
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="flex items-center gap-2 text-sm font-medium">
-                                <Banknote className="h-4 w-4 text-amber-500" />
+                    <TableCard
+                        title={
+                            <span className="flex items-center gap-2 text-sm font-medium">
+                                <Banknote
+                                    className="h-4 w-4 text-attention"
+                                    aria-hidden="true"
+                                />
                                 Notificaciones bancarias sin vincular (
                                 {unmatched_references.length})
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="overflow-x-auto">
-                                <table
-                                    className="w-full text-left text-sm"
-                                    data-testid="unmatched-references-table"
-                                >
-                                    <thead>
-                                        <tr className={TABLE_HEADER_ROW_CLASS}>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Banco
-                                            </th>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Referencia
-                                            </th>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Monto
-                                            </th>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Teléfono
-                                            </th>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Recibido
-                                            </th>
+                            </span>
+                        }
+                    >
+                        <div className="overflow-x-auto">
+                            <table
+                                className="w-full text-left text-sm"
+                                data-testid="unmatched-references-table"
+                            >
+                                <thead>
+                                    <tr className={TABLE_HEADER_ROW_CLASS}>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Banco
+                                        </th>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Referencia
+                                        </th>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Monto
+                                        </th>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Teléfono
+                                        </th>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Recibido
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {unmatched_references.map((ref) => (
+                                        <tr
+                                            key={ref.id}
+                                            className="border-b last:border-0"
+                                        >
+                                            <td className="py-3 pr-4 font-medium">
+                                                {ref.bank_code}
+                                            </td>
+                                            <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
+                                                {ref.reference}
+                                            </td>
+                                            <td className="py-3 pr-4">
+                                                {formatPrice(ref.amount_cents)}
+                                            </td>
+                                            <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
+                                                ****
+                                                {ref.sender_phone_last4 ?? '—'}
+                                            </td>
+                                            <td className="py-3 pr-4 text-xs text-muted-foreground">
+                                                {formatDateTime(ref.created_at)}
+                                            </td>
                                         </tr>
-                                    </thead>
-                                    <tbody>
-                                        {unmatched_references.map((ref) => (
-                                            <tr
-                                                key={ref.id}
-                                                className="border-b last:border-0"
-                                            >
-                                                <td className="py-3 pr-4 font-medium">
-                                                    {ref.bank_code}
-                                                </td>
-                                                <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
-                                                    {ref.reference}
-                                                </td>
-                                                <td className="py-3 pr-4">
-                                                    {formatPrice(
-                                                        ref.amount_cents,
-                                                    )}
-                                                </td>
-                                                <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
-                                                    ****
-                                                    {ref.sender_phone_last4 ??
-                                                        '—'}
-                                                </td>
-                                                <td className="py-3 pr-4 text-xs text-muted-foreground">
-                                                    {formatDateTime(
-                                                        ref.created_at,
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </CardContent>
-                    </Card>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </TableCard>
                 )}
 
                 {/* ───── Payments Table ───── */}
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">
-                            {payments.total} pago(s) reportado(s) pendiente(s)
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {isEmpty ? (
-                            <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
-                                <Banknote className="h-10 w-10 text-muted-foreground/40" />
-                                <p className="text-sm text-muted-foreground">
-                                    No hay pagos reportados pendientes
-                                </p>
-                                <p className="text-xs text-muted-foreground/60">
-                                    {unmatched_references.length > 0
-                                        ? 'Revisa las notificaciones bancarias sin vincular arriba.'
-                                        : 'Todo está al día — no hay pagos ni notificaciones pendientes.'}
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="overflow-x-auto">
-                                <table
-                                    className="w-full text-left text-sm"
-                                    data-testid="pending-payments-table"
-                                >
-                                    <thead>
-                                        <tr className={TABLE_HEADER_ROW_CLASS}>
-                                            <th className="w-8 px-4 py-3" />
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                ID
-                                            </th>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Inquilino
-                                            </th>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Monto
-                                            </th>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Referencia
-                                            </th>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Método
-                                            </th>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Creado
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {payments.data.map((payment) => {
-                                            const expanded = expandedIds.has(
-                                                payment.id,
-                                            );
+                <TableCard
+                    title={`${payments.total} pago(s) reportado(s) pendiente(s)`}
+                >
+                    {isEmpty ? (
+                        <EmptyState
+                            icon={Banknote}
+                            title="No hay pagos reportados pendientes"
+                            description={
+                                unmatched_references.length > 0
+                                    ? 'Revisa las notificaciones bancarias sin vincular arriba.'
+                                    : 'Todo está al día — no hay pagos ni notificaciones pendientes.'
+                            }
+                        />
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table
+                                className="w-full text-left text-sm"
+                                data-testid="pending-payments-table"
+                            >
+                                <thead>
+                                    <tr className={TABLE_HEADER_ROW_CLASS}>
+                                        <th className="w-8 px-4 py-3" />
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            ID
+                                        </th>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Inquilino
+                                        </th>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Monto
+                                        </th>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Referencia
+                                        </th>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Método
+                                        </th>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Creado
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {payments.data.map((payment) => {
+                                        const expanded = expandedIds.has(
+                                            payment.id,
+                                        );
 
-                                            return (
-                                                <tr
-                                                    key={payment.id}
-                                                    className="border-b last:border-0"
-                                                >
-                                                    <td className="py-3 pr-4">
-                                                        <ExpandToggleButton
-                                                            expanded={expanded}
-                                                            onToggle={() =>
-                                                                toggleExpand(
-                                                                    payment.id,
-                                                                )
-                                                            }
-                                                            ariaLabel={
-                                                                expanded
-                                                                    ? `Contraer detalle del pago ${payment.id}`
-                                                                    : `Expandir detalle del pago ${payment.id}`
-                                                            }
-                                                            testId={`expand-${payment.id}`}
-                                                        />
-                                                    </td>
-                                                    <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
-                                                        #{payment.id}
-                                                    </td>
-                                                    <td className="py-3 pr-4 font-medium">
-                                                        {payment.tenant.name}
-                                                    </td>
-                                                    <td className="py-3 pr-4">
-                                                        {formatPrice(
-                                                            payment.amount_cents,
-                                                        )}
-                                                    </td>
-                                                    <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
-                                                        {payment.transaction_id ??
-                                                            '—'}
-                                                    </td>
-                                                    <td className="py-3 pr-4 text-xs text-muted-foreground">
-                                                        {payment.payment_method ===
-                                                        'pago_movil'
-                                                            ? 'Pago Móvil'
-                                                            : 'Transferencia'}
-                                                    </td>
-                                                    <td className="py-3 pr-4 text-xs text-muted-foreground">
-                                                        {formatDateTime(
-                                                            payment.created_at,
-                                                        )}
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })}
-                                    </tbody>
-                                </table>
+                                        return (
+                                            <tr
+                                                key={payment.id}
+                                                className="border-b last:border-0"
+                                            >
+                                                <td className="py-3 pr-4">
+                                                    <ExpandToggleButton
+                                                        expanded={expanded}
+                                                        onToggle={() =>
+                                                            toggleExpand(
+                                                                payment.id,
+                                                            )
+                                                        }
+                                                        ariaLabel={
+                                                            expanded
+                                                                ? `Contraer detalle del pago ${payment.id}`
+                                                                : `Expandir detalle del pago ${payment.id}`
+                                                        }
+                                                        testId={`expand-${payment.id}`}
+                                                    />
+                                                </td>
+                                                <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
+                                                    #{payment.id}
+                                                </td>
+                                                <td className="py-3 pr-4 font-medium">
+                                                    {payment.tenant.name}
+                                                </td>
+                                                <td className="py-3 pr-4">
+                                                    {formatPrice(
+                                                        payment.amount_cents,
+                                                    )}
+                                                </td>
+                                                <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
+                                                    {payment.transaction_id ??
+                                                        '—'}
+                                                </td>
+                                                <td className="py-3 pr-4 text-xs text-muted-foreground">
+                                                    {payment.payment_method ===
+                                                    'pago_movil'
+                                                        ? 'Pago Móvil'
+                                                        : 'Transferencia'}
+                                                </td>
+                                                <td className="py-3 pr-4 text-xs text-muted-foreground">
+                                                    {formatDateTime(
+                                                        payment.created_at,
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
 
-                                {/* Expanded detail rows */}
-                                {payments.data.map((payment) => {
-                                    if (!expandedIds.has(payment.id)) {
-                                        return null;
-                                    }
+                            {/* Expanded detail rows */}
+                            {payments.data.map((payment) => {
+                                if (!expandedIds.has(payment.id)) {
+                                    return null;
+                                }
 
-                                    return (
-                                        <div
-                                            key={`detail-${payment.id}`}
-                                            className="border-b px-4 py-4"
-                                            data-testid={`detail-${payment.id}`}
-                                        >
-                                            <PaymentDetailsCard
-                                                payment={{
-                                                    ...payment,
-                                                    status: 'pending',
-                                                }}
-                                                title={`Pago #${payment.id} — ${payment.tenant.name}`}
-                                            />
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
+                                return (
+                                    <div
+                                        key={`detail-${payment.id}`}
+                                        className="border-b px-4 py-4"
+                                        data-testid={`detail-${payment.id}`}
+                                    >
+                                        <PaymentDetailsCard
+                                            payment={{
+                                                ...payment,
+                                                status: 'pending',
+                                            }}
+                                            title={`Pago #${payment.id} — ${payment.tenant.name}`}
+                                        />
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </TableCard>
 
                 {/* Pagination */}
                 <ServerPagination
@@ -494,7 +437,7 @@ export default function PendingPayments({
                     total={payments.total}
                     links={payments.links}
                 />
-            </div>
+            </PageShell>
         </>
     );
 }

@@ -4,15 +4,13 @@ import {
     AlertsAttentionBadges,
     PaymentsAttentionBadge,
 } from '@/components/landlord/attention-badges';
-import {
-    Card,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { Card, CardContent } from '@/components/ui/card';
 import { useAlertPolling } from '@/hooks/use-alert-polling';
 import { usePaymentNotificationPolling } from '@/hooks/use-payment-notification-polling';
 import { ADMIN_NAV_GROUPS } from '@/lib/admin-nav';
+import { FOCUS_RING_CLASS } from '@/lib/focus-styles';
+import { cn } from '@/lib/utils';
 import type { Auth, BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Panel', href: '/admin' }];
@@ -39,12 +37,11 @@ export default function AdminPanel({
         polling_interval_seconds,
     );
 
-    // New alerts (destructive) take priority over unread-only (amber).
     const alertsIconClass =
         newAlerts > 0
             ? 'text-destructive'
             : unreadAlerts > 0
-              ? 'text-amber-600 dark:text-amber-400'
+              ? 'text-attention'
               : '';
 
     const alertsSummary =
@@ -58,16 +55,13 @@ export default function AdminPanel({
     return (
         <>
             <Head title="Panel" />
-            <div className="flex h-full flex-1 flex-col overflow-auto rounded-lg p-4">
-                <h1 className="mb-1 text-2xl font-bold">Panel del landlord</h1>
-                <p className="mb-4 text-sm text-muted-foreground">
-                    Gestiona inquilinos, planes y suscripciones desde un solo
-                    lugar.
-                </p>
-                <section
-                    data-testid="attention-section"
-                    className="mb-4 space-y-2"
-                >
+            <PageShell density="dense">
+                <PageHeader
+                    title="Panel del landlord"
+                    description="Gestiona inquilinos, planes y suscripciones desde un solo lugar."
+                />
+
+                <section data-testid="attention-section" className="space-y-2">
                     <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                         Necesita atención
                     </h2>
@@ -75,15 +69,21 @@ export default function AdminPanel({
                         <Link
                             href="/admin/payment-notifications"
                             data-testid="attention-payments"
-                            className={`block rounded-lg border p-3 transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none ${
+                            className={cn(
+                                'block rounded-lg border p-3 transition-colors hover:bg-muted/40',
+                                FOCUS_RING_CLASS,
                                 pendingCount > 0
-                                    ? 'border-destructive/40 bg-destructive/5'
-                                    : 'border-border bg-card'
-                            }`}
+                                    ? 'border-destructive-border bg-destructive-surface'
+                                    : 'border-border bg-card',
+                            )}
                         >
                             <div className="flex items-center gap-2">
                                 <Banknote
-                                    className={`h-4 w-4 shrink-0 ${pendingCount > 0 ? 'text-destructive' : ''}`}
+                                    className={cn(
+                                        'h-4 w-4 shrink-0',
+                                        pendingCount > 0 && 'text-destructive',
+                                    )}
+                                    aria-hidden="true"
                                 />
                                 <span className="text-sm font-medium">
                                     Pagos sin procesar
@@ -91,11 +91,12 @@ export default function AdminPanel({
                                 <PaymentsAttentionBadge count={pendingCount} />
                             </div>
                             <p
-                                className={`mt-1 text-xs ${
+                                className={cn(
+                                    'mt-1 text-xs',
                                     pendingCount > 0
                                         ? 'text-destructive'
-                                        : 'text-muted-foreground'
-                                }`}
+                                        : 'text-muted-foreground',
+                                )}
                             >
                                 {pendingCount > 0
                                     ? `${pendingCount} sin procesar`
@@ -105,17 +106,23 @@ export default function AdminPanel({
                         <Link
                             href="/admin/alerts"
                             data-testid="attention-alerts"
-                            className={`block rounded-lg border p-3 transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none ${
+                            className={cn(
+                                'block rounded-lg border p-3 transition-colors hover:bg-muted/40',
+                                FOCUS_RING_CLASS,
                                 newAlerts > 0
-                                    ? 'border-destructive/40 bg-destructive/5'
+                                    ? 'border-destructive-border bg-destructive-surface'
                                     : unreadAlerts > 0
-                                      ? 'border-amber-300 bg-amber-50/50 dark:border-amber-800 dark:bg-amber-950/30'
-                                      : 'border-border bg-card'
-                            }`}
+                                      ? 'border-attention-border bg-attention-surface'
+                                      : 'border-border bg-card',
+                            )}
                         >
                             <div className="flex items-center gap-2">
                                 <AlertTriangle
-                                    className={`h-4 w-4 shrink-0 ${alertsIconClass}`}
+                                    className={cn(
+                                        'h-4 w-4 shrink-0',
+                                        alertsIconClass,
+                                    )}
+                                    aria-hidden="true"
                                 />
                                 <span className="text-sm font-medium">
                                     Alertas
@@ -128,11 +135,12 @@ export default function AdminPanel({
                                 </span>
                             </div>
                             <p
-                                className={`mt-1 text-xs ${
+                                className={cn(
+                                    'mt-1 text-xs',
                                     newAlerts > 0
                                         ? 'text-destructive'
-                                        : 'text-muted-foreground'
-                                }`}
+                                        : 'text-muted-foreground',
+                                )}
                             >
                                 {alertsSummary}
                             </p>
@@ -141,16 +149,16 @@ export default function AdminPanel({
                     {pendingCount === 0 &&
                         newAlerts === 0 &&
                         unreadAlerts === 0 && (
-                            <Link
-                                href="/admin/reconciliation/pending"
+                            <p
                                 data-testid="attention-clear"
-                                className="block text-sm text-emerald-700 hover:underline dark:text-emerald-400"
+                                className="text-sm text-muted-foreground"
                             >
                                 Todo está al día — sin pagos pendientes ni
                                 alertas nuevas.
-                            </Link>
+                            </p>
                         )}
                 </section>
+
                 {/* Attention destinations live in the queue above;
                     this grid shows the remaining destinations. */}
                 <div className="grid gap-4 xl:grid-cols-2">
@@ -170,22 +178,31 @@ export default function AdminPanel({
                                                 key={item.title}
                                                 href={item.href}
                                                 data-testid={item.testId}
-                                                className="block rounded-lg focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:outline-none"
+                                                className={cn(
+                                                    'block rounded-lg',
+                                                    FOCUS_RING_CLASS,
+                                                )}
                                             >
-                                                <Card className="transition-colors hover:bg-muted/40">
-                                                    <CardHeader className="p-3">
+                                                <Card
+                                                    density="dense"
+                                                    className="gap-0 py-0 transition-colors hover:bg-muted/40"
+                                                >
+                                                    <CardContent className="flex flex-col gap-1 p-4">
                                                         <div className="flex items-center gap-2">
                                                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
-                                                                <Icon className="h-4 w-4" />
+                                                                <Icon
+                                                                    className="h-4 w-4"
+                                                                    aria-hidden="true"
+                                                                />
                                                             </span>
-                                                            <CardTitle className="text-sm">
+                                                            <span className="text-sm font-semibold">
                                                                 {item.title}
-                                                            </CardTitle>
+                                                            </span>
                                                         </div>
-                                                        <CardDescription className="text-xs">
+                                                        <p className="text-xs text-muted-foreground">
                                                             {item.description}
-                                                        </CardDescription>
-                                                    </CardHeader>
+                                                        </p>
+                                                    </CardContent>
                                                 </Card>
                                             </Link>
                                         );
@@ -194,7 +211,7 @@ export default function AdminPanel({
                         </div>
                     ))}
                 </div>
-            </div>
+            </PageShell>
         </>
     );
 }

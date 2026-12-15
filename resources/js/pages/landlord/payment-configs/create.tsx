@@ -1,6 +1,7 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Head, useForm } from '@inertiajs/react';
+import InputError from '@/components/input-error';
+import { Field } from '@/components/shared/field';
+import { FormPage, SubmitButton } from '@/components/shared/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -36,29 +37,28 @@ export default function PaymentConfigCreate() {
         <>
             <Head title="Nueva Cuenta" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">
-                            Nueva Cuenta Bancaria
-                        </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            Registrar una nueva cuenta receptora para pagos
-                        </p>
-                    </div>
-                    <Button variant="outline" asChild>
-                        <Link href="/admin/payment-configs">
-                            <X className="h-4 w-4" />
-                            Cancelar
-                        </Link>
-                    </Button>
-                </div>
-
-                <form onSubmit={handleSubmit} className="max-w-2xl space-y-8">
-                    {/* Type selector */}
+            <FormPage
+                title="Nueva Cuenta Bancaria"
+                description="Registrar una nueva cuenta receptora para pagos"
+                backHref="/admin/payment-configs"
+                submit={
+                    <SubmitButton
+                        form="payment-config-form"
+                        processing={processing}
+                        processingLabel="Guardando..."
+                    >
+                        Guardar Cuenta
+                    </SubmitButton>
+                }
+            >
+                <form
+                    id="payment-config-form"
+                    onSubmit={handleSubmit}
+                    className="max-w-2xl space-y-6"
+                >
                     <div className="space-y-3">
                         <Label>Tipo de Cuenta</Label>
-                        <div className="flex gap-4">
+                        <div className="flex flex-wrap gap-4">
                             <label className="flex cursor-pointer items-center gap-2">
                                 <input
                                     type="radio"
@@ -86,35 +86,24 @@ export default function PaymentConfigCreate() {
                                 <span>Transferencia Bancaria</span>
                             </label>
                         </div>
-                        {errors.type && (
-                            <p className="text-sm text-destructive">
-                                {errors.type}
-                            </p>
-                        )}
+                        <InputError message={errors.type} />
                     </div>
 
-                    {/* Label */}
-                    <div className="space-y-2">
-                        <Label htmlFor="label">Etiqueta</Label>
+                    <Field label="Etiqueta" id="label" error={errors.label}>
                         <Input
-                            id="label"
                             data-testid="input-label"
                             value={data.label}
                             onChange={(e) => setData('label', e.target.value)}
                             placeholder="Ej: Banesco Pagomóvil"
                         />
-                        {errors.label && (
-                            <p className="text-sm text-destructive">
-                                {errors.label}
-                            </p>
-                        )}
-                    </div>
+                    </Field>
 
-                    {/* Bank Name */}
-                    <div className="space-y-2">
-                        <Label htmlFor="bank_name">Banco</Label>
+                    <Field
+                        label="Banco"
+                        id="bank_name"
+                        error={errors.bank_name}
+                    >
                         <Input
-                            id="bank_name"
                             data-testid="input-bank-name"
                             value={data.bank_name}
                             onChange={(e) =>
@@ -122,20 +111,14 @@ export default function PaymentConfigCreate() {
                             }
                             placeholder="Ej: Banesco"
                         />
-                        {errors.bank_name && (
-                            <p className="text-sm text-destructive">
-                                {errors.bank_name}
-                            </p>
-                        )}
-                    </div>
+                    </Field>
 
-                    {/* Account Number (dynamic label) */}
-                    <div className="space-y-2">
-                        <Label htmlFor="account_number">
-                            {isPagoMovil ? 'Teléfono' : 'Número de Cuenta'}
-                        </Label>
+                    <Field
+                        label={isPagoMovil ? 'Teléfono' : 'Número de Cuenta'}
+                        id="account_number"
+                        error={errors.account_number}
+                    >
                         <Input
-                            id="account_number"
                             data-testid="input-account-number"
                             value={data.account_number}
                             onChange={(e) =>
@@ -147,18 +130,14 @@ export default function PaymentConfigCreate() {
                                     : 'Ej: 0105-012345-67890'
                             }
                         />
-                        {errors.account_number && (
-                            <p className="text-sm text-destructive">
-                                {errors.account_number}
-                            </p>
-                        )}
-                    </div>
+                    </Field>
 
-                    {/* Account Holder */}
-                    <div className="space-y-2">
-                        <Label htmlFor="account_holder">Titular</Label>
+                    <Field
+                        label="Titular"
+                        id="account_holder"
+                        error={errors.account_holder}
+                    >
                         <Input
-                            id="account_holder"
                             data-testid="input-account-holder"
                             value={data.account_holder}
                             onChange={(e) =>
@@ -166,18 +145,14 @@ export default function PaymentConfigCreate() {
                             }
                             placeholder="Nombre o razón social"
                         />
-                        {errors.account_holder && (
-                            <p className="text-sm text-destructive">
-                                {errors.account_holder}
-                            </p>
-                        )}
-                    </div>
+                    </Field>
 
-                    {/* Holder ID */}
-                    <div className="space-y-2">
-                        <Label htmlFor="holder_id">RIF / Cédula</Label>
+                    <Field
+                        label="RIF / Cédula"
+                        id="holder_id"
+                        error={errors.holder_id}
+                    >
                         <Input
-                            id="holder_id"
                             data-testid="input-holder-id"
                             value={data.holder_id}
                             onChange={(e) =>
@@ -186,14 +161,8 @@ export default function PaymentConfigCreate() {
                             placeholder="Ej: J-12345678-9"
                             maxLength={20}
                         />
-                        {errors.holder_id && (
-                            <p className="text-sm text-destructive">
-                                {errors.holder_id}
-                            </p>
-                        )}
-                    </div>
+                    </Field>
 
-                    {/* Is Active */}
                     <div className="flex items-center gap-2">
                         <Checkbox
                             id="is_active"
@@ -206,13 +175,8 @@ export default function PaymentConfigCreate() {
                             Cuenta activa
                         </Label>
                     </div>
-
-                    {/* Submit */}
-                    <Button type="submit" disabled={processing}>
-                        {processing ? 'Guardando...' : 'Guardar Cuenta'}
-                    </Button>
                 </form>
-            </div>
+            </FormPage>
         </>
     );
 }

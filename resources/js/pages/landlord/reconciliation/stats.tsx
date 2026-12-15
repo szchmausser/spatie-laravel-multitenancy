@@ -1,11 +1,22 @@
 import { Head, router, usePoll } from '@inertiajs/react';
-import { Banknote, BarChart3, RefreshCw } from 'lucide-react';
+import { Banknote, BarChart3 } from 'lucide-react';
 import { useState } from 'react';
 import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
 import { ReconTabs } from '@/components/landlord/recon-tabs';
-import { StatusBadge } from '@/components/landlord/status-badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { EmptyState } from '@/components/shared/empty-state';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { PollingIndicator } from '@/components/shared/polling-indicator';
+import { SectionCard } from '@/components/shared/section-card';
+import {
+    Table,
+    TableCard,
+    TableCell,
+    TableHeaderCell,
+    TableHeaderRow,
+    TableRow,
+} from '@/components/shared/table';
 import { Input } from '@/components/ui/input';
+import { KpiCard } from '@/components/ui/kpi-card';
 import {
     Select,
     SelectContent,
@@ -13,6 +24,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { StatusBadge } from '@/components/ui/status-badge';
 import {
     PAYMENT_STATUS_CONFIG,
     resolveStatusConfig,
@@ -109,25 +121,19 @@ export default function ReconciliationStatsPage({
     return (
         <>
             <Head title="Estadísticas de Conciliación" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-lg p-4">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">Estadísticas</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Resumen agregado de pagos y conciliaciones.
-                        </p>
-                    </div>
-                    {pollingInterval > 0 && (
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <RefreshCw className="h-3 w-3 animate-spin" />
-                            Actualizando cada {pollingInterval}s
-                        </div>
-                    )}
-                </div>
+            <PageShell density="dense">
+                <PageHeader
+                    title="Estadísticas"
+                    description="Resumen agregado de pagos y conciliaciones."
+                    actions={
+                        pollingInterval > 0 ? (
+                            <PollingIndicator seconds={pollingInterval} />
+                        ) : undefined
+                    }
+                />
 
                 <ReconTabs active="stats" />
 
-                {/* Filters */}
                 <FilterCard
                     actions={
                         <FilterActions
@@ -139,7 +145,7 @@ export default function ReconciliationStatsPage({
                     <div className="w-[160px]">
                         <label
                             htmlFor="filter-from"
-                            className="mb-1 block text-xs text-muted-foreground"
+                            className="mb-1 block text-xs font-medium text-muted-foreground"
                         >
                             Desde
                         </label>
@@ -153,7 +159,7 @@ export default function ReconciliationStatsPage({
                     <div className="w-[160px]">
                         <label
                             htmlFor="filter-to"
-                            className="mb-1 block text-xs text-muted-foreground"
+                            className="mb-1 block text-xs font-medium text-muted-foreground"
                         >
                             Hasta
                         </label>
@@ -167,7 +173,7 @@ export default function ReconciliationStatsPage({
                     <div className="w-[180px]">
                         <label
                             htmlFor="filter-bank"
-                            className="mb-1 block text-xs text-muted-foreground"
+                            className="mb-1 block text-xs font-medium text-muted-foreground"
                         >
                             Banco
                         </label>
@@ -190,7 +196,7 @@ export default function ReconciliationStatsPage({
                     <div className="w-[180px]">
                         <label
                             htmlFor="filter-tenant"
-                            className="mb-1 block text-xs text-muted-foreground"
+                            className="mb-1 block text-xs font-medium text-muted-foreground"
                         >
                             Inquilino
                         </label>
@@ -212,134 +218,87 @@ export default function ReconciliationStatsPage({
                     </div>
                 </FilterCard>
 
-                {/* Summary cards */}
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                                <Banknote className="h-4 w-4" />
-                                Total Pagos
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-3xl font-bold">
-                                {stats.total_payments}
-                            </p>
-                        </CardContent>
-                    </Card>
+                    <KpiCard
+                        label="Total Pagos"
+                        value={String(stats.total_payments)}
+                        icon={Banknote}
+                    />
+                    <KpiCard
+                        label="Monto Total"
+                        value={formatPrice(stats.total_amount_cents)}
+                        icon={BarChart3}
+                    />
+                    <SectionCard dense title="Por Estado">
+                        <div className="space-y-2 text-sm">
+                            {Object.entries(stats.by_status).length > 0 ? (
+                                Object.entries(stats.by_status).map(
+                                    ([status, count]) => {
+                                        const cfg = resolveStatusConfig(
+                                            PAYMENT_STATUS_CONFIG,
+                                            status,
+                                        );
 
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                                <BarChart3 className="h-4 w-4" />
-                                Monto Total
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-3xl font-bold">
-                                {formatPrice(stats.total_amount_cents)}
-                            </p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
-                                Por Estado
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="space-y-1.5 text-sm">
-                                {Object.entries(stats.by_status).length > 0 ? (
-                                    Object.entries(stats.by_status).map(
-                                        ([status, count]) => {
-                                            const cfg = resolveStatusConfig(
-                                                PAYMENT_STATUS_CONFIG,
-                                                status,
-                                            );
-
-                                            return (
-                                                <div
-                                                    key={status}
-                                                    className="flex items-center justify-between"
-                                                >
-                                                    <StatusBadge
-                                                        tone={cfg.tone}
-                                                    >
-                                                        {cfg.label}
-                                                    </StatusBadge>
-                                                    <span className="font-semibold">
-                                                        {count}
-                                                    </span>
-                                                </div>
-                                            );
-                                        },
-                                    )
-                                ) : (
-                                    <p className="text-xs text-muted-foreground">
-                                        Sin datos
-                                    </p>
-                                )}
-                            </div>
-                        </CardContent>
-                    </Card>
+                                        return (
+                                            <div
+                                                key={status}
+                                                className="flex items-center justify-between"
+                                            >
+                                                <StatusBadge tone={cfg.tone}>
+                                                    {cfg.label}
+                                                </StatusBadge>
+                                                <span className="font-semibold tabular-nums">
+                                                    {count}
+                                                </span>
+                                            </div>
+                                        );
+                                    },
+                                )
+                            ) : (
+                                <p className="text-xs text-muted-foreground">
+                                    Sin datos
+                                </p>
+                            )}
+                        </div>
+                    </SectionCard>
                 </div>
 
-                {/* By bank table */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">Por Banco</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {stats.by_bank.length > 0 ? (
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left text-sm">
-                                    <thead>
-                                        <tr className="border-b text-muted-foreground">
-                                            <th className="pr-4 pb-2 font-medium">
-                                                Banco
-                                            </th>
-                                            <th className="pr-4 pb-2 font-medium">
-                                                Cantidad
-                                            </th>
-                                            <th className="pr-4 pb-2 font-medium">
-                                                Monto Total
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {stats.by_bank.map((bank) => (
-                                            <tr
-                                                key={bank.bank_code}
-                                                className="border-b last:border-0"
-                                            >
-                                                <td className="py-3 pr-4 font-medium">
-                                                    {bank.bank_code}
-                                                </td>
-                                                <td className="py-3 pr-4">
-                                                    {bank.count}
-                                                </td>
-                                                <td className="py-3 pr-4">
-                                                    {formatPrice(
-                                                        bank.total_cents,
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        ) : (
-                            <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
-                                <BarChart3 className="h-10 w-10 text-muted-foreground/40" />
-                                <p className="text-sm text-muted-foreground">
-                                    No hay datos estadísticos en este rango
-                                </p>
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
-            </div>
+                <TableCard title="Por Banco">
+                    {stats.by_bank.length > 0 ? (
+                        <Table>
+                            <thead>
+                                <TableHeaderRow>
+                                    <TableHeaderCell>Banco</TableHeaderCell>
+                                    <TableHeaderCell>Cantidad</TableHeaderCell>
+                                    <TableHeaderCell>
+                                        Monto Total
+                                    </TableHeaderCell>
+                                </TableHeaderRow>
+                            </thead>
+                            <tbody>
+                                {stats.by_bank.map((bank) => (
+                                    <TableRow key={bank.bank_code}>
+                                        <TableCell className="font-medium">
+                                            {bank.bank_code}
+                                        </TableCell>
+                                        <TableCell className="tabular-nums">
+                                            {bank.count}
+                                        </TableCell>
+                                        <TableCell className="tabular-nums">
+                                            {formatPrice(bank.total_cents)}
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </tbody>
+                        </Table>
+                    ) : (
+                        <EmptyState
+                            icon={BarChart3}
+                            title="No hay datos estadísticos en este rango"
+                        />
+                    )}
+                </TableCard>
+            </PageShell>
         </>
     );
 }

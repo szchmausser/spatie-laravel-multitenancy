@@ -1,21 +1,16 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { Banknote, ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
+import { Banknote, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
 import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
 import { ServerPagination } from '@/components/landlord/pagination';
 import { StatusBadge } from '@/components/landlord/status-badge';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
+import { EmptyState } from '@/components/shared/empty-state';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { TableCard } from '@/components/shared/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -33,7 +28,7 @@ import {
     TABLE_HEADER_CELL_CLASS,
     TABLE_HEADER_ROW_CLASS,
 } from '@/lib/table-styles';
-import { cn, formatDateTime } from '@/lib/utils';
+import { formatDateTime } from '@/lib/utils';
 import type { Auth, BreadcrumbItem } from '@/types';
 import type { PaymentNotificationPageProps } from '@/types/models';
 
@@ -63,7 +58,6 @@ export default function PaymentNotificationsIndex({
     const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
     const [submittingId, setSubmittingId] = useState<number | null>(null);
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
-    const [bulkConfirmOpen, setBulkConfirmOpen] = useState(false);
     const [bulkProcessing, setBulkProcessing] = useState(false);
     const failedIdsOnPage = notifications.data
         .filter((item) => item.parse_status === 'failed')
@@ -98,7 +92,7 @@ export default function PaymentNotificationsIndex({
         setSelectedIds(checked ? new Set(failedIdsOnPage) : new Set<number>());
     }
 
-    function handleBulkReprocess() {
+    function handleBulkReprocess(close: () => void) {
         if (bulkProcessing) {
             return;
         }
@@ -111,7 +105,7 @@ export default function PaymentNotificationsIndex({
                 onStart: () => setBulkProcessing(true),
                 onFinish: () => setBulkProcessing(false),
                 onSuccess: () => {
-                    setBulkConfirmOpen(false);
+                    close();
                     setSelectedIds(new Set());
                 },
             },
@@ -199,25 +193,19 @@ export default function PaymentNotificationsIndex({
     return (
         <>
             <Head title="Notificaciones Bancarias" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-lg p-4">
-                <div className="flex items-center gap-3">
-                    <h1 className="text-2xl font-bold">
-                        Notificaciones Bancarias
-                    </h1>
-                    {pendingCount > 0 && (
-                        <Badge
-                            variant="default"
-                            className="h-6 min-w-6 rounded-full px-2 text-xs font-medium"
-                        >
-                            {pendingCount > 99 ? '99+' : pendingCount} sin
-                            procesar
-                        </Badge>
-                    )}
-                </div>
-                <p className="text-sm text-muted-foreground">
-                    Monitorear notificaciones bancarias entrantes del sistema de
-                    conciliación.
-                </p>
+            <PageShell density="dense">
+                <PageHeader
+                    title="Notificaciones Bancarias"
+                    description="Monitorear notificaciones bancarias entrantes del sistema de conciliación."
+                    meta={
+                        pendingCount > 0 ? (
+                            <StatusBadge tone="attention">
+                                {pendingCount > 99 ? '99+' : pendingCount} sin
+                                procesar
+                            </StatusBadge>
+                        ) : undefined
+                    }
+                />
 
                 {/* Filters */}
                 <FilterCard
@@ -349,9 +337,9 @@ export default function PaymentNotificationsIndex({
                 </FilterCard>
 
                 {/* Notification list */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">
+                <TableCard
+                    title={
+                        <>
                             Notificaciones
                             {notifications.total > 0 && (
                                 <span className="ml-2 text-sm font-normal text-muted-foreground">
@@ -362,348 +350,335 @@ export default function PaymentNotificationsIndex({
                                     )
                                 </span>
                             )}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {isEmpty ? (
-                            <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
-                                <Banknote className="h-12 w-12 text-muted-foreground/40" />
-                                <p className="text-base font-medium text-muted-foreground">
-                                    No hay notificaciones bancarias
-                                </p>
-                                <p className="text-sm text-muted-foreground/60">
-                                    No se encontraron notificaciones con los
-                                    filtros seleccionados.
-                                </p>
-                            </div>
-                        ) : (
-                            <>
-                                {visibleSelectedIds.size > 0 && (
-                                    <div className="mb-3 flex items-center justify-between">
-                                        <p className="text-sm text-muted-foreground">
-                                            {visibleSelectedIds.size}{' '}
-                                            seleccionada(s)
-                                        </p>
-                                        <Button
-                                            size="sm"
-                                            onClick={() =>
-                                                setBulkConfirmOpen(true)
-                                            }
-                                            data-testid="bulk-reprocess-btn"
-                                        >
-                                            Reprocesar seleccionadas
-                                        </Button>
-                                    </div>
-                                )}
-                                <Dialog
-                                    open={bulkConfirmOpen}
-                                    onOpenChange={setBulkConfirmOpen}
-                                >
-                                    <DialogContent>
-                                        <DialogTitle>
-                                            Reprocesar seleccionadas
-                                        </DialogTitle>
-                                        <DialogDescription>
-                                            Se encolarán{' '}
-                                            {visibleSelectedIds.size}{' '}
-                                            notificaciones fallidas para
-                                            reprocesar.
-                                        </DialogDescription>
-                                        <DialogFooter className="gap-2">
-                                            <DialogClose asChild>
-                                                <Button variant="secondary">
-                                                    Cancelar
-                                                </Button>
-                                            </DialogClose>
+                        </>
+                    }
+                >
+                    {isEmpty ? (
+                        <EmptyState
+                            icon={Banknote}
+                            title="No hay notificaciones bancarias"
+                            description="No se encontraron notificaciones con los filtros seleccionados."
+                        />
+                    ) : (
+                        <>
+                            {visibleSelectedIds.size > 0 && (
+                                <div className="flex items-center justify-between px-4 py-3">
+                                    <p className="text-sm text-muted-foreground">
+                                        {visibleSelectedIds.size}{' '}
+                                        seleccionada(s)
+                                    </p>
+                                    <ConfirmDialog
+                                        trigger={
                                             <Button
-                                                onClick={handleBulkReprocess}
-                                                disabled={bulkProcessing}
-                                                data-testid="confirm-bulk-reprocess-btn"
+                                                size="sm"
+                                                data-testid="bulk-reprocess-btn"
                                             >
-                                                Reprocesar
+                                                Reprocesar seleccionadas
                                             </Button>
-                                        </DialogFooter>
-                                    </DialogContent>
-                                </Dialog>
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-left text-sm">
-                                        <thead>
-                                            <tr
+                                        }
+                                        title="Reprocesar seleccionadas"
+                                        description={`Se encolarán ${visibleSelectedIds.size} notificaciones fallidas para reprocesar.`}
+                                        confirmLabel="Reprocesar"
+                                        confirmingLabel="Reprocesando..."
+                                        confirmVariant="default"
+                                        confirmTestId="confirm-bulk-reprocess-btn"
+                                        processing={bulkProcessing}
+                                        onConfirm={(close) =>
+                                            handleBulkReprocess(close)
+                                        }
+                                    />
+                                </div>
+                            )}
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-sm [&_tbody_td]:pl-4 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-muted/40">
+                                    <thead>
+                                        <tr className={TABLE_HEADER_ROW_CLASS}>
+                                            <th className="w-10 px-4 py-3">
+                                                <Checkbox
+                                                    aria-label="Seleccionar fallidas visibles"
+                                                    checked={allFailedSelected}
+                                                    onCheckedChange={(
+                                                        checked,
+                                                    ) =>
+                                                        toggleSelectAllFailed(
+                                                            checked === true,
+                                                        )
+                                                    }
+                                                    data-testid="select-all-failed"
+                                                />
+                                            </th>
+                                            <th
                                                 className={
-                                                    TABLE_HEADER_ROW_CLASS
+                                                    TABLE_HEADER_CELL_CLASS
                                                 }
                                             >
-                                                <th className="w-10 px-4 py-3">
-                                                    <Checkbox
-                                                        aria-label="Seleccionar fallidas visibles"
-                                                        checked={
-                                                            allFailedSelected
-                                                        }
-                                                        onCheckedChange={(
-                                                            checked,
-                                                        ) =>
-                                                            toggleSelectAllFailed(
-                                                                checked ===
-                                                                    true,
-                                                            )
-                                                        }
-                                                        data-testid="select-all-failed"
-                                                    />
-                                                </th>
-                                                <th
-                                                    className={
-                                                        TABLE_HEADER_CELL_CLASS
-                                                    }
-                                                >
-                                                    ID
-                                                </th>
-                                                <th
-                                                    className={
-                                                        TABLE_HEADER_CELL_CLASS
-                                                    }
-                                                >
-                                                    Banco
-                                                </th>
-                                                <th
-                                                    className={
-                                                        TABLE_HEADER_CELL_CLASS
-                                                    }
-                                                >
-                                                    Estado
-                                                </th>
-                                                <th
-                                                    className={
-                                                        TABLE_HEADER_CELL_CLASS
-                                                    }
-                                                >
-                                                    Parseado
-                                                </th>
-                                                <th
-                                                    className={
-                                                        TABLE_HEADER_CELL_CLASS
-                                                    }
-                                                >
-                                                    Creado
-                                                </th>
-                                                <th
-                                                    className={
-                                                        TABLE_HEADER_CELL_CLASS
-                                                    }
-                                                >
-                                                    Acciones
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {notifications.data.flatMap(
-                                                (item) => {
-                                                    const statusConfig =
-                                                        resolveStatusConfig(
-                                                            PAYMENT_NOTIFICATION_STATUS_CONFIG,
-                                                            item.parse_status,
-                                                        );
-                                                    const isExpanded =
-                                                        expandedIds.has(
-                                                            item.id,
-                                                        );
-                                                    const isSubmitting =
-                                                        submittingId ===
-                                                        item.id;
-                                                    const isFailed =
-                                                        item.parse_status ===
-                                                        'failed';
+                                                ID
+                                            </th>
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
+                                                Banco
+                                            </th>
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
+                                                Estado
+                                            </th>
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
+                                                Parseado
+                                            </th>
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
+                                                Creado
+                                            </th>
+                                            <th
+                                                className={
+                                                    TABLE_HEADER_CELL_CLASS
+                                                }
+                                            >
+                                                Acciones
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {notifications.data.flatMap((item) => {
+                                            const statusConfig =
+                                                resolveStatusConfig(
+                                                    PAYMENT_NOTIFICATION_STATUS_CONFIG,
+                                                    item.parse_status,
+                                                );
+                                            const isExpanded = expandedIds.has(
+                                                item.id,
+                                            );
+                                            const isSubmitting =
+                                                submittingId === item.id;
+                                            const isFailed =
+                                                item.parse_status === 'failed';
 
-                                                    const rows = [
-                                                        <tr
-                                                            key={item.id}
-                                                            className="border-b last:border-0"
+                                            const rows = [
+                                                <tr
+                                                    key={item.id}
+                                                    className="border-b last:border-0"
+                                                >
+                                                    <td className="py-3 pr-4">
+                                                        {isFailed && (
+                                                            <Checkbox
+                                                                aria-label={`Seleccionar notificación ${item.id}`}
+                                                                checked={visibleSelectedIds.has(
+                                                                    item.id,
+                                                                )}
+                                                                onCheckedChange={(
+                                                                    checked,
+                                                                ) =>
+                                                                    toggleSelected(
+                                                                        item.id,
+                                                                        checked ===
+                                                                            true,
+                                                                    )
+                                                                }
+                                                                data-testid={`select-failed-${item.id}`}
+                                                            />
+                                                        )}
+                                                    </td>
+                                                    <td className="py-3 pr-4">
+                                                        <button
+                                                            type="button"
+                                                            data-testid={`expand-btn-${item.id}`}
+                                                            onClick={() =>
+                                                                toggleExpand(
+                                                                    item.id,
+                                                                )
+                                                            }
+                                                            className="flex items-center gap-1 text-left font-mono text-xs text-muted-foreground hover:text-foreground"
                                                         >
-                                                            <td className="py-3 pr-4">
-                                                                {isFailed && (
-                                                                    <Checkbox
-                                                                        aria-label={`Seleccionar notificación ${item.id}`}
-                                                                        checked={visibleSelectedIds.has(
-                                                                            item.id,
-                                                                        )}
-                                                                        onCheckedChange={(
-                                                                            checked,
-                                                                        ) =>
-                                                                            toggleSelected(
-                                                                                item.id,
-                                                                                checked ===
-                                                                                    true,
-                                                                            )
-                                                                        }
-                                                                        data-testid={`select-failed-${item.id}`}
-                                                                    />
-                                                                )}
-                                                            </td>
-                                                            <td className="py-3 pr-4">
-                                                                <button
-                                                                    type="button"
-                                                                    data-testid={`expand-btn-${item.id}`}
-                                                                    onClick={() =>
-                                                                        toggleExpand(
-                                                                            item.id,
-                                                                        )
-                                                                    }
-                                                                    className="flex items-center gap-1 text-left font-mono text-xs text-muted-foreground hover:text-foreground"
-                                                                >
-                                                                    {isExpanded ? (
-                                                                        <ChevronUp className="h-3 w-3" />
-                                                                    ) : (
-                                                                        <ChevronDown className="h-3 w-3" />
-                                                                    )}
-                                                                    #{item.id}
-                                                                </button>
-                                                            </td>
-                                                            <td className="py-3 pr-4 font-medium">
-                                                                {item.bank_code}
-                                                            </td>
-                                                            <td className="py-3 pr-4">
-                                                                <StatusBadge
-                                                                    tone={
-                                                                        statusConfig.tone
-                                                                    }
-                                                                >
-                                                                    {
-                                                                        statusConfig.label
-                                                                    }
-                                                                </StatusBadge>
-                                                            </td>
-                                                            <td className="py-3 pr-4 text-xs text-muted-foreground">
-                                                                {item.parsed_at
-                                                                    ? formatDateTime(
-                                                                          item.parsed_at,
-                                                                      )
-                                                                    : '—'}
-                                                            </td>
-                                                            <td className="py-3 pr-4 text-xs text-muted-foreground">
-                                                                {formatDateTime(
-                                                                    item.created_at,
-                                                                )}
-                                                            </td>
-                                                            <td className="py-3 pr-4">
-                                                                {isFailed && (
-                                                                    <Button
-                                                                        variant="outline"
-                                                                        size="sm"
-                                                                        data-testid={`reprocess-btn-${item.id}`}
-                                                                        onClick={() =>
-                                                                            reprocess(
-                                                                                item.id,
-                                                                            )
-                                                                        }
-                                                                        disabled={
-                                                                            isSubmitting
-                                                                        }
-                                                                    >
-                                                                        <RefreshCw
-                                                                            className={cn(
-                                                                                'mr-1 h-3 w-3',
-                                                                                isSubmitting &&
-                                                                                    'animate-spin',
-                                                                            )}
-                                                                        />
-                                                                        {isSubmitting
-                                                                            ? 'Reprocesando...'
-                                                                            : 'Reprocesar'}
-                                                                    </Button>
-                                                                )}
-                                                            </td>
-                                                        </tr>,
-                                                    ];
-
-                                                    if (isExpanded) {
-                                                        rows.push(
-                                                            <tr
-                                                                key={`${item.id}-expanded`}
-                                                                className="border-b"
+                                                            {isExpanded ? (
+                                                                <ChevronUp className="h-3 w-3" />
+                                                            ) : (
+                                                                <ChevronDown className="h-3 w-3" />
+                                                            )}
+                                                            #{item.id}
+                                                        </button>
+                                                    </td>
+                                                    <td className="py-3 pr-4 font-medium">
+                                                        {item.bank_code}
+                                                    </td>
+                                                    <td className="py-3 pr-4">
+                                                        <StatusBadge
+                                                            tone={
+                                                                statusConfig.tone
+                                                            }
+                                                        >
+                                                            {statusConfig.label}
+                                                        </StatusBadge>
+                                                    </td>
+                                                    <td className="py-3 pr-4 text-xs text-muted-foreground">
+                                                        {item.parsed_at
+                                                            ? formatDateTime(
+                                                                  item.parsed_at,
+                                                              )
+                                                            : '—'}
+                                                    </td>
+                                                    <td className="py-3 pr-4 text-xs text-muted-foreground">
+                                                        {formatDateTime(
+                                                            item.created_at,
+                                                        )}
+                                                    </td>
+                                                    <td className="py-3 pr-4">
+                                                        {isFailed && (
+                                                            <Button
+                                                                variant="outline"
+                                                                size="sm"
+                                                                data-testid={`reprocess-btn-${item.id}`}
+                                                                onClick={() =>
+                                                                    reprocess(
+                                                                        item.id,
+                                                                    )
+                                                                }
+                                                                loading={
+                                                                    isSubmitting
+                                                                }
+                                                                loadingText="Reprocesando..."
                                                             >
-                                                                <td
-                                                                    colSpan={7}
-                                                                    className="bg-muted/30 px-4 pt-0 pb-4"
-                                                                >
-                                                                    <div className="space-y-3 pt-3">
-                                                                        {/* raw_text */}
-                                                                        <div>
-                                                                            <h4 className="mb-1 text-xs font-semibold text-muted-foreground">
-                                                                                Texto
-                                                                                original
-                                                                            </h4>
-                                                                            <pre className="max-h-none rounded bg-background p-2 text-xs break-words whitespace-pre-wrap">
-                                                                                {
-                                                                                    item.raw_text
-                                                                                }
-                                                                            </pre>
-                                                                        </div>
+                                                                Reprocesar
+                                                            </Button>
+                                                        )}
+                                                    </td>
+                                                </tr>,
+                                            ];
 
-                                                                        {/* parsed_data */}
-                                                                        {item.parsed_data && (
-                                                                            <div>
-                                                                                <h4 className="mb-1 text-xs font-semibold text-muted-foreground">
-                                                                                    Datos
-                                                                                    parseados
-                                                                                </h4>
-                                                                                <pre className="rounded bg-background p-2 text-xs break-words whitespace-pre-wrap">
-                                                                                    {JSON.stringify(
-                                                                                        item.parsed_data_display ??
-                                                                                            item.parsed_data,
-                                                                                        null,
-                                                                                        2,
-                                                                                    )}
-                                                                                </pre>
-                                                                            </div>
-                                                                        )}
+                                            if (isExpanded) {
+                                                rows.push(
+                                                    <tr
+                                                        key={`${item.id}-expanded`}
+                                                        className="border-b"
+                                                    >
+                                                        <td
+                                                            colSpan={7}
+                                                            className="bg-muted/30 px-4 pt-0 pb-4"
+                                                        >
+                                                            <div className="space-y-3 pt-3">
+                                                                {/* raw_text */}
+                                                                <div>
+                                                                    <h4 className="mb-1 text-xs font-semibold text-muted-foreground">
+                                                                        Texto
+                                                                        original
+                                                                    </h4>
+                                                                    <pre className="max-h-none rounded bg-background p-2 text-xs break-words whitespace-pre-wrap">
+                                                                        {
+                                                                            item.raw_text
+                                                                        }
+                                                                    </pre>
+                                                                </div>
 
-                                                                        {/* parse_error */}
-                                                                        {item.parse_error && (
-                                                                            <div>
-                                                                                <h4 className="mb-1 text-xs font-semibold text-red-500">
-                                                                                    Error
-                                                                                    de
-                                                                                    parseo
-                                                                                </h4>
-                                                                                <pre className="max-h-20 overflow-auto rounded bg-red-50 p-2 text-xs break-words whitespace-pre-wrap text-red-700">
+                                                                {/* parsed_data */}
+                                                                {item.parsed_data && (
+                                                                    <div>
+                                                                        <h4 className="mb-1 text-xs font-semibold text-muted-foreground">
+                                                                            Datos
+                                                                            parseados
+                                                                        </h4>
+                                                                        <pre className="rounded bg-background p-2 text-xs break-words whitespace-pre-wrap">
+                                                                            {JSON.stringify(
+                                                                                item.parsed_data_display ??
+                                                                                    item.parsed_data,
+                                                                                null,
+                                                                                2,
+                                                                            )}
+                                                                        </pre>
+                                                                    </div>
+                                                                )}
+
+                                                                {/* parse_error */}
+                                                                {item.parse_error && (
+                                                                    <div>
+                                                                        <h4 className="mb-1 text-xs font-semibold text-destructive">
+                                                                            Error
+                                                                            de
+                                                                            parseo
+                                                                        </h4>
+                                                                        <pre className="max-h-20 overflow-auto rounded border border-destructive-border bg-destructive-surface p-2 text-xs break-words whitespace-pre-wrap text-destructive">
+                                                                            {
+                                                                                item.parse_error
+                                                                            }
+                                                                        </pre>
+                                                                    </div>
+                                                                )}
+
+                                                                {/* match info */}
+                                                                {item.match ? (
+                                                                    <div>
+                                                                        <h4 className="mb-1 text-xs font-semibold text-muted-foreground">
+                                                                            Match
+                                                                        </h4>
+                                                                        <div className="rounded bg-background p-2 text-xs">
+                                                                            <p>
+                                                                                Referencia:{' '}
+                                                                                <span className="font-mono">
                                                                                     {
-                                                                                        item.parse_error
+                                                                                        item
+                                                                                            .match
+                                                                                            .parsed_reference
                                                                                     }
-                                                                                </pre>
-                                                                            </div>
-                                                                        )}
-
-                                                                        {/* match info */}
-                                                                        {item.match ? (
-                                                                            <div>
-                                                                                <h4 className="mb-1 text-xs font-semibold text-muted-foreground">
-                                                                                    Match
-                                                                                </h4>
-                                                                                <div className="rounded bg-background p-2 text-xs">
+                                                                                </span>
+                                                                            </p>
+                                                                            <p>
+                                                                                Monto:{' '}
+                                                                                {(
+                                                                                    item
+                                                                                        .match
+                                                                                        .parsed_amount_cents /
+                                                                                    100
+                                                                                ).toLocaleString(
+                                                                                    'es-VE',
+                                                                                    {
+                                                                                        style: 'currency',
+                                                                                        currency:
+                                                                                            'VES',
+                                                                                    },
+                                                                                )}
+                                                                            </p>
+                                                                            <p>
+                                                                                Estado:{' '}
+                                                                                <Badge
+                                                                                    variant="outline"
+                                                                                    className="text-xs"
+                                                                                >
+                                                                                    {
+                                                                                        item
+                                                                                            .match
+                                                                                            .match_status
+                                                                                    }
+                                                                                </Badge>
+                                                                            </p>
+                                                                            {item
+                                                                                .match
+                                                                                .payment && (
+                                                                                <div className="mt-1 border-t pt-1">
+                                                                                    <p className="text-muted-foreground">
+                                                                                        Pago
+                                                                                        vinculado
+                                                                                    </p>
                                                                                     <p>
-                                                                                        Referencia:{' '}
+                                                                                        ID:{' '}
                                                                                         <span className="font-mono">
                                                                                             {
                                                                                                 item
                                                                                                     .match
-                                                                                                    .parsed_reference
+                                                                                                    .payment
+                                                                                                    .id
                                                                                             }
                                                                                         </span>
-                                                                                    </p>
-                                                                                    <p>
-                                                                                        Monto:{' '}
-                                                                                        {(
-                                                                                            item
-                                                                                                .match
-                                                                                                .parsed_amount_cents /
-                                                                                            100
-                                                                                        ).toLocaleString(
-                                                                                            'es-VE',
-                                                                                            {
-                                                                                                style: 'currency',
-                                                                                                currency:
-                                                                                                    'VES',
-                                                                                            },
-                                                                                        )}
                                                                                     </p>
                                                                                     <p>
                                                                                         Estado:{' '}
@@ -714,74 +689,40 @@ export default function PaymentNotificationsIndex({
                                                                                             {
                                                                                                 item
                                                                                                     .match
-                                                                                                    .match_status
+                                                                                                    .payment
+                                                                                                    .status
                                                                                             }
                                                                                         </Badge>
                                                                                     </p>
-                                                                                    {item
-                                                                                        .match
-                                                                                        .payment && (
-                                                                                        <div className="mt-1 border-t pt-1">
-                                                                                            <p className="text-muted-foreground">
-                                                                                                Pago
-                                                                                                vinculado
-                                                                                            </p>
-                                                                                            <p>
-                                                                                                ID:{' '}
-                                                                                                <span className="font-mono">
-                                                                                                    {
-                                                                                                        item
-                                                                                                            .match
-                                                                                                            .payment
-                                                                                                            .id
-                                                                                                    }
-                                                                                                </span>
-                                                                                            </p>
-                                                                                            <p>
-                                                                                                Estado:{' '}
-                                                                                                <Badge
-                                                                                                    variant="outline"
-                                                                                                    className="text-xs"
-                                                                                                >
-                                                                                                    {
-                                                                                                        item
-                                                                                                            .match
-                                                                                                            .payment
-                                                                                                            .status
-                                                                                                    }
-                                                                                                </Badge>
-                                                                                            </p>
-                                                                                        </div>
-                                                                                    )}
                                                                                 </div>
-                                                                            </div>
-                                                                        ) : (
-                                                                            <div>
-                                                                                <h4 className="mb-1 text-xs font-semibold text-muted-foreground">
-                                                                                    Match
-                                                                                </h4>
-                                                                                <p className="text-xs text-muted-foreground italic">
-                                                                                    Sin
-                                                                                    match
-                                                                                </p>
-                                                                            </div>
-                                                                        )}
+                                                                            )}
+                                                                        </div>
                                                                     </div>
-                                                                </td>
-                                                            </tr>,
-                                                        );
-                                                    }
+                                                                ) : (
+                                                                    <div>
+                                                                        <h4 className="mb-1 text-xs font-semibold text-muted-foreground">
+                                                                            Match
+                                                                        </h4>
+                                                                        <p className="text-xs text-muted-foreground italic">
+                                                                            Sin
+                                                                            match
+                                                                        </p>
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        </td>
+                                                    </tr>,
+                                                );
+                                            }
 
-                                                    return rows;
-                                                },
-                                            )}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </>
-                        )}
-                    </CardContent>
-                </Card>
+                                            return rows;
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </>
+                    )}
+                </TableCard>
 
                 {/* Pagination */}
                 <ServerPagination
@@ -791,7 +732,7 @@ export default function PaymentNotificationsIndex({
                     links={notifications.links}
                     onNavigate={() => setSelectedIds(new Set())}
                 />
-            </div>
+            </PageShell>
         </>
     );
 }

@@ -7,17 +7,11 @@ import {
     User,
     Mail,
 } from 'lucide-react';
-import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Field } from '@/components/shared/field';
+import { SubmitButton } from '@/components/shared/form';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { SectionCard } from '@/components/shared/section-card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 type TenantFormProps = {
     mode: 'create' | 'edit';
@@ -39,57 +33,56 @@ export function TenantForm({
     defaults,
 }: TenantFormProps) {
     return (
-        <div className="p-6">
-            <div className="mb-6 flex items-center justify-between">
-                <h1 className="w-[200px] truncate text-2xl font-bold">
-                    {mode === 'create' ? 'Crear inquilino' : 'Editar inquilino'}
-                </h1>
-                <div className="flex shrink-0 gap-2">
-                    {onCancel}
-                    <Button
-                        type="submit"
-                        disabled={processing}
-                        data-testid={
-                            mode === 'create'
-                                ? 'submit-tenant-btn'
-                                : 'edit-tenant-submit-btn'
+        <PageShell>
+            <PageHeader
+                title={
+                    mode === 'create' ? 'Crear inquilino' : 'Editar inquilino'
+                }
+                actions={
+                    <>
+                        {onCancel}
+                        <SubmitButton
+                            processing={processing}
+                            processingLabel={
+                                mode === 'create'
+                                    ? 'Creando...'
+                                    : 'Guardando...'
+                            }
+                            data-testid={
+                                mode === 'create'
+                                    ? 'submit-tenant-btn'
+                                    : 'edit-tenant-submit-btn'
+                            }
+                        >
+                            {mode === 'create' ? (
+                                <Plus className="h-4 w-4" aria-hidden="true" />
+                            ) : (
+                                <Save className="h-4 w-4" aria-hidden="true" />
+                            )}
+                            {mode === 'create' ? 'Crear inquilino' : 'Guardar'}
+                        </SubmitButton>
+                    </>
+                }
+            />
+
+            <SectionCard
+                title="Datos del inquilino"
+                description={
+                    mode === 'create'
+                        ? 'Configura la información básica del nuevo inquilino. La base de datos se creará y migrará automáticamente.'
+                        : 'Actualiza la información del inquilino. La estructura de la base de datos no se ve afectada por estos cambios.'
+                }
+            >
+                <div className="grid gap-4">
+                    <Field
+                        label="Nombre"
+                        id="name"
+                        error={errors.name}
+                        icon={
+                            <Building className="h-4 w-4" aria-hidden="true" />
                         }
                     >
-                        {mode === 'create' ? (
-                            <Plus className="h-4 w-4" />
-                        ) : (
-                            <Save className="h-4 w-4" />
-                        )}
-                        {mode === 'create'
-                            ? processing
-                                ? 'Creando...'
-                                : 'Crear inquilino'
-                            : processing
-                              ? 'Guardando...'
-                              : 'Guardar'}
-                    </Button>
-                </div>
-            </div>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Datos del inquilino</CardTitle>
-                    <CardDescription>
-                        {mode === 'create'
-                            ? 'Configura la información básica del nuevo inquilino. La base de datos se creará y migrará automáticamente.'
-                            : 'Actualiza la información del inquilino. La estructura de la base de datos no se ve afectada por estos cambios.'}
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="grid gap-2">
-                        <Label
-                            htmlFor="name"
-                            className="flex items-center gap-2"
-                        >
-                            <Building className="h-4 w-4" />
-                            Nombre
-                        </Label>
                         <Input
-                            id="name"
                             name="name"
                             data-testid={
                                 mode === 'create'
@@ -101,18 +94,14 @@ export function TenantForm({
                                 mode === 'create' ? 'Acme Corp' : undefined
                             }
                         />
-                        <InputError message={errors.name} />
-                    </div>
-                    <div className="grid gap-2">
-                        <Label
-                            htmlFor="domain"
-                            className="flex items-center gap-2"
-                        >
-                            <Globe className="h-4 w-4" />
-                            Dominio
-                        </Label>
+                    </Field>
+                    <Field
+                        label="Dominio"
+                        id="domain"
+                        error={errors.domain}
+                        icon={<Globe className="h-4 w-4" aria-hidden="true" />}
+                    >
                         <Input
-                            id="domain"
                             name="domain"
                             data-testid={
                                 mode === 'create' ? 'input-domain' : undefined
@@ -120,18 +109,16 @@ export function TenantForm({
                             defaultValue={defaults?.domain}
                             placeholder="tenant1.example.com"
                         />
-                        <InputError message={errors.domain} />
-                    </div>
-                    <div className="grid gap-2">
-                        <Label
-                            htmlFor="database"
-                            className="flex items-center gap-2"
-                        >
-                            <Database className="h-4 w-4" />
-                            Base de datos
-                        </Label>
+                    </Field>
+                    <Field
+                        label="Base de datos"
+                        id="database"
+                        error={errors.database}
+                        icon={
+                            <Database className="h-4 w-4" aria-hidden="true" />
+                        }
+                    >
                         <Input
-                            id="database"
                             name="database"
                             data-testid={
                                 mode === 'create' ? 'input-database' : undefined
@@ -139,59 +126,48 @@ export function TenantForm({
                             defaultValue={defaults?.database}
                             placeholder="tenant1_database"
                         />
-                        <InputError message={errors.database} />
-                    </div>
-                </CardContent>
-            </Card>
+                    </Field>
+                </div>
+            </SectionCard>
+
             {mode === 'create' && (
-                <Card className="mt-6">
-                    <CardHeader>
-                        <CardTitle>Cuenta del propietario</CardTitle>
-                        <CardDescription>
-                            El primer usuario del inquilino se creará
-                            automáticamente como propietario y recibirá un
-                            correo de bienvenida para fijar su contraseña. El
-                            inquilino empieza en el plan gratuito; los planes
-                            pagos solo se activan tras un pago verificado.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="grid gap-2">
-                            <Label
-                                htmlFor="owner_name"
-                                className="flex items-center gap-2"
-                            >
-                                <User className="h-4 w-4" />
-                                Nombre del propietario
-                            </Label>
+                <SectionCard
+                    title="Cuenta del propietario"
+                    description="El primer usuario del inquilino se creará automáticamente como propietario y recibirá un correo de bienvenida para fijar su contraseña. El inquilino empieza en el plan gratuito; los planes pagos solo se activan tras un pago verificado."
+                >
+                    <div className="grid gap-4">
+                        <Field
+                            label="Nombre del propietario"
+                            id="owner_name"
+                            error={errors.owner_name}
+                            icon={
+                                <User className="h-4 w-4" aria-hidden="true" />
+                            }
+                        >
                             <Input
-                                id="owner_name"
                                 name="owner_name"
                                 data-testid="input-owner-name"
                                 placeholder="Jane Doe"
                             />
-                            <InputError message={errors.owner_name} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label
-                                htmlFor="owner_email"
-                                className="flex items-center gap-2"
-                            >
-                                <Mail className="h-4 w-4" />
-                                Correo del propietario
-                            </Label>
+                        </Field>
+                        <Field
+                            label="Correo del propietario"
+                            id="owner_email"
+                            error={errors.owner_email}
+                            icon={
+                                <Mail className="h-4 w-4" aria-hidden="true" />
+                            }
+                        >
                             <Input
-                                id="owner_email"
                                 type="email"
                                 name="owner_email"
                                 data-testid="input-owner-email"
                                 placeholder="owner@example.com"
                             />
-                            <InputError message={errors.owner_email} />
-                        </div>
-                    </CardContent>
-                </Card>
+                        </Field>
+                    </div>
+                </SectionCard>
             )}
-        </div>
+        </PageShell>
     );
 }

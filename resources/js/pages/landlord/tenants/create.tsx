@@ -22,7 +22,7 @@ export default function TenantCreate() {
                     onCancel={
                         <Button variant="outline" asChild>
                             <Link href={index().url}>
-                                <X className="h-4 w-4" />
+                                <X className="h-4 w-4" aria-hidden="true" />
                                 Cancelar
                             </Link>
                         </Button>

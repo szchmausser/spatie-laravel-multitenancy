@@ -1,6 +1,7 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Head, useForm } from '@inertiajs/react';
+import InputError from '@/components/input-error';
+import { Field } from '@/components/shared/field';
+import { FormPage, SubmitButton } from '@/components/shared/form';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,66 +29,57 @@ export default function DeviceEdit({ device }: { device: Device }) {
         <>
             <Head title="Editar Dispositivo" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">
-                            Editar Dispositivo
-                        </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            Modificar los datos del dispositivo.
-                        </p>
-                    </div>
-                    <Button variant="outline" asChild>
-                        <Link href="/admin/devices">
-                            <X className="h-4 w-4" />
-                            Cancelar
-                        </Link>
-                    </Button>
-                </div>
-
-                <form onSubmit={handleSubmit} className="max-w-2xl space-y-8">
-                    {/* Name */}
-                    <div className="space-y-2">
-                        <Label htmlFor="name">Nombre del Dispositivo</Label>
+            <FormPage
+                title="Editar Dispositivo"
+                description="Modificar los datos del dispositivo."
+                backHref="/admin/devices"
+                submit={
+                    <SubmitButton
+                        form="device-form"
+                        processing={processing}
+                        processingLabel="Guardando..."
+                    >
+                        Actualizar Dispositivo
+                    </SubmitButton>
+                }
+            >
+                <form
+                    id="device-form"
+                    onSubmit={handleSubmit}
+                    className="max-w-2xl space-y-6"
+                >
+                    <Field
+                        label="Nombre del Dispositivo"
+                        id="name"
+                        error={errors.name}
+                    >
                         <Input
-                            id="name"
                             data-testid="input-name"
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
                         />
-                        {errors.name && (
-                            <p className="text-sm text-destructive">
-                                {errors.name}
-                            </p>
-                        )}
-                    </div>
+                    </Field>
 
-                    {/* Is Active */}
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="is_active"
-                            checked={data.is_active}
-                            onCheckedChange={(checked) =>
-                                setData('is_active', checked === true)
-                            }
-                        />
-                        <Label htmlFor="is_active" className="cursor-pointer">
-                            Dispositivo activo
-                        </Label>
-                        {errors.is_active && (
-                            <p className="text-sm text-destructive">
-                                {errors.is_active}
-                            </p>
-                        )}
+                    <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                            <Checkbox
+                                id="is_active"
+                                checked={data.is_active}
+                                onCheckedChange={(checked) =>
+                                    setData('is_active', checked === true)
+                                }
+                            />
+                            <Label
+                                htmlFor="is_active"
+                                className="cursor-pointer"
+                            >
+                                Dispositivo activo
+                            </Label>
+                        </div>
+                        <InputError message={errors.is_active} />
                     </div>
-
-                    {/* Submit */}
-                    <Button type="submit" disabled={processing}>
-                        {processing ? 'Guardando...' : 'Actualizar Dispositivo'}
-                    </Button>
                 </form>
-            </div>
+            </FormPage>
         </>
     );
 }

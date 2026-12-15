@@ -1,12 +1,17 @@
-import { router, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Bell } from 'lucide-react';
 import { Pagination } from '@/components/landlord/pagination';
-import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/shared/empty-state';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import {
-    TABLE_CLASS,
-    TABLE_HEADER_CELL_CLASS,
-    TABLE_HEADER_ROW_CLASS,
-} from '@/lib/table-styles';
+    Table,
+    TableCard,
+    TableCell,
+    TableHeaderCell,
+    TableHeaderRow,
+    TableRow,
+} from '@/components/shared/table';
+import { Button } from '@/components/ui/button';
 import { formatDateTime } from '@/lib/utils';
 import { create as createRoute } from '@/routes/landlord/notifications';
 import type { BreadcrumbItem } from '@/types';
@@ -53,122 +58,119 @@ export default function NotificationHistory({ logs }: HistoryProps) {
     };
 
     return (
-        <div className="p-6">
-            <div className="mb-6 flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold">
-                        Historial de notificaciones
-                    </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Todas las notificaciones manuales enviadas a usuarios
-                        inquilinos.
-                    </p>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                    <Button variant="outline" asChild>
-                        <Link href={createRoute().url}>
-                            <Bell className="mr-2 h-4 w-4" />
-                            Enviar nueva
-                        </Link>
-                    </Button>
-                </div>
-            </div>
+        <>
+            <Head title="Historial de notificaciones" />
 
-            {logs.data.length === 0 ? (
-                <p
-                    className="text-sm text-muted-foreground"
-                    data-testid="empty-history"
-                >
-                    Todavía no se enviaron notificaciones.
-                </p>
-            ) : (
-                <>
-                    <div
-                        className="rounded-lg border"
-                        data-testid="history-table"
-                    >
-                        <table className={TABLE_CLASS}>
-                            <thead>
-                                <tr className={TABLE_HEADER_ROW_CLASS}>
-                                    <th className={TABLE_HEADER_CELL_CLASS}>
-                                        Fecha
-                                    </th>
-                                    <th className={TABLE_HEADER_CELL_CLASS}>
-                                        Título
-                                    </th>
-                                    <th className={TABLE_HEADER_CELL_CLASS}>
-                                        Mensaje
-                                    </th>
-                                    <th className="px-4 py-3 text-right font-medium">
-                                        Inquilinos
-                                    </th>
-                                    <th className="px-4 py-3 text-right font-medium">
-                                        Destinatarios
-                                    </th>
-                                    <th className={TABLE_HEADER_CELL_CLASS}>
-                                        Enviado por
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {logs.data.map((entry) => (
-                                    <tr
-                                        key={entry.id}
-                                        className="border-b last:border-b-0"
-                                        data-testid={`log-entry-${entry.id}`}
-                                    >
-                                        <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                                            {formatDateTime(entry.created_at)}
-                                        </td>
-                                        <td className="px-4 py-3 font-medium">
-                                            {entry.title ?? (
-                                                <span className="text-muted-foreground italic">
-                                                    Sin título
-                                                </span>
-                                            )}
-                                        </td>
-                                        <td className="max-w-xs truncate px-4 py-3 text-muted-foreground">
-                                            {entry.message.length > 100
-                                                ? entry.message.substring(
-                                                      0,
-                                                      100,
-                                                  ) + '...'
-                                                : entry.message}
-                                        </td>
-                                        <td
-                                            className="px-4 py-3 text-right"
-                                            data-testid={`log-tenants-${entry.id}`}
-                                        >
-                                            {entry.tenant_ids.length}
-                                        </td>
-                                        <td
-                                            className="px-4 py-3 text-right font-medium"
-                                            data-testid={`log-recipients-${entry.id}`}
-                                        >
-                                            {entry.total_recipients}
-                                        </td>
-                                        <td
-                                            className="px-4 py-3 text-muted-foreground"
-                                            data-testid={`log-sender-${entry.id}`}
-                                        >
-                                            {entry.sender?.name ??
-                                                'Desconocido'}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+            <PageShell>
+                <PageHeader
+                    title="Historial de notificaciones"
+                    description="Todas las notificaciones manuales enviadas a usuarios inquilinos."
+                    actions={
+                        <Button variant="outline" asChild>
+                            <Link href={createRoute().url}>
+                                <Bell className="h-4 w-4" aria-hidden="true" />
+                                Enviar nueva
+                            </Link>
+                        </Button>
+                    }
+                />
 
-                    <Pagination
-                        currentPage={logs.current_page}
-                        lastPage={logs.last_page}
-                        total={logs.total}
-                        onPageChange={handlePageChange}
+                {logs.data.length === 0 ? (
+                    <EmptyState
+                        variant="card"
+                        icon={Bell}
+                        title="Todavía no se enviaron notificaciones."
+                        testId="empty-history"
                     />
-                </>
-            )}
-        </div>
+                ) : (
+                    <>
+                        <div data-testid="history-table">
+                            <TableCard>
+                                <Table>
+                                    <thead>
+                                        <TableHeaderRow>
+                                            <TableHeaderCell>
+                                                Fecha
+                                            </TableHeaderCell>
+                                            <TableHeaderCell>
+                                                Título
+                                            </TableHeaderCell>
+                                            <TableHeaderCell>
+                                                Mensaje
+                                            </TableHeaderCell>
+                                            <TableHeaderCell align="right">
+                                                Inquilinos
+                                            </TableHeaderCell>
+                                            <TableHeaderCell align="right">
+                                                Destinatarios
+                                            </TableHeaderCell>
+                                            <TableHeaderCell>
+                                                Enviado por
+                                            </TableHeaderCell>
+                                        </TableHeaderRow>
+                                    </thead>
+                                    <tbody>
+                                        {logs.data.map((entry) => (
+                                            <TableRow
+                                                key={entry.id}
+                                                testId={`log-entry-${entry.id}`}
+                                            >
+                                                <TableCell className="whitespace-nowrap text-muted-foreground">
+                                                    {formatDateTime(
+                                                        entry.created_at,
+                                                    )}
+                                                </TableCell>
+                                                <TableCell className="font-medium">
+                                                    {entry.title ?? (
+                                                        <span className="text-muted-foreground italic">
+                                                            Sin título
+                                                        </span>
+                                                    )}
+                                                </TableCell>
+                                                <TableCell className="max-w-xs truncate text-muted-foreground">
+                                                    {entry.message.length > 100
+                                                        ? entry.message.substring(
+                                                              0,
+                                                              100,
+                                                          ) + '...'
+                                                        : entry.message}
+                                                </TableCell>
+                                                <td
+                                                    className="px-4 py-3 text-right"
+                                                    data-testid={`log-tenants-${entry.id}`}
+                                                >
+                                                    {entry.tenant_ids.length}
+                                                </td>
+                                                <td
+                                                    className="px-4 py-3 text-right font-medium"
+                                                    data-testid={`log-recipients-${entry.id}`}
+                                                >
+                                                    {entry.total_recipients}
+                                                </td>
+                                                <td
+                                                    className="px-4 py-3 text-muted-foreground"
+                                                    data-testid={`log-sender-${entry.id}`}
+                                                >
+                                                    {entry.sender?.name ??
+                                                        'Desconocido'}
+                                                </td>
+                                            </TableRow>
+                                        ))}
+                                    </tbody>
+                                </Table>
+                            </TableCard>
+                        </div>
+
+                        <Pagination
+                            currentPage={logs.current_page}
+                            lastPage={logs.last_page}
+                            total={logs.total}
+                            onPageChange={handlePageChange}
+                        />
+                    </>
+                )}
+            </PageShell>
+        </>
     );
 }
 

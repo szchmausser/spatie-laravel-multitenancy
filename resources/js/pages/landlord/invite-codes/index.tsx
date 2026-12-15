@@ -1,19 +1,20 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { PenLine, Plus, Trash2 } from 'lucide-react';
+import { KeyRound, PenLine, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
+import { EmptyState } from '@/components/shared/empty-state';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { IconActionButton } from '@/components/shared/row-actions';
 import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { TABLE_CLASS } from '@/lib/table-styles';
+    Table,
+    TableCard,
+    TableCell,
+    TableHeaderCell,
+    TableHeaderRow,
+    TableRow,
+} from '@/components/shared/table';
+import { Button } from '@/components/ui/button';
+import { StatusBadge } from '@/components/ui/status-badge';
 import type { DeviceInviteCode } from '@/types/models';
 import type { BreadcrumbItem } from '@/types/navigation';
 
@@ -48,193 +49,135 @@ export default function InviteCodeIndex({ codes }: PageProps) {
         <>
             <Head title="Códigos de Invitación" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">
-                            Códigos de Invitación
-                        </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            Códigos de un solo uso para registro de dispositivos
-                            Android.
-                        </p>
-                    </div>
-                    <Button asChild>
-                        <Link href="/admin/invite-codes/create">
-                            <Plus className="h-4 w-4" />
-                            Nuevo Código
-                        </Link>
-                    </Button>
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="Códigos de Invitación"
+                    description="Códigos de un solo uso para registro de dispositivos Android."
+                    actions={
+                        <Button asChild>
+                            <Link href="/admin/invite-codes/create">
+                                <Plus className="h-4 w-4" aria-hidden="true" />
+                                Nuevo Código
+                            </Link>
+                        </Button>
+                    }
+                />
 
                 {codes.length === 0 ? (
-                    <Card>
-                        <CardContent className="py-8 text-center text-muted-foreground">
-                            No hay códigos de invitación.
-                        </CardContent>
-                    </Card>
+                    <EmptyState
+                        variant="card"
+                        icon={KeyRound}
+                        title="No hay códigos de invitación."
+                    />
                 ) : (
-                    <Card>
-                        <CardContent className="p-0">
-                            <div className="overflow-x-auto">
-                                <table className={TABLE_CLASS}>
-                                    <thead>
-                                        <tr className="border-b text-left text-muted-foreground">
-                                            <th className="px-6 py-3 font-medium">
-                                                Código
-                                            </th>
-                                            <th className="px-6 py-3 font-medium">
-                                                Creado
-                                            </th>
-                                            <th className="px-6 py-3 font-medium">
-                                                Expira
-                                            </th>
-                                            <th className="px-6 py-3 font-medium">
-                                                Estado
-                                            </th>
-                                            <th className="px-6 py-3 font-medium">
-                                                Dispositivo
-                                            </th>
-                                            <th className="px-6 py-3 font-medium">
-                                                Usado
-                                            </th>
-                                            <th className="px-6 py-3 font-medium">
-                                                Acciones
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y">
-                                        {codes.map((code) => (
-                                            <tr
-                                                key={code.id}
-                                                className="hover:bg-muted/40"
-                                            >
-                                                <td className="px-6 py-4 font-mono text-xs font-semibold">
-                                                    {code.code}
-                                                </td>
-                                                <td className="px-6 py-4 text-xs text-muted-foreground">
-                                                    {formatDateTime(
-                                                        code.created_at,
-                                                    )}
-                                                </td>
-                                                <td className="px-6 py-4 text-xs text-muted-foreground">
-                                                    {formatDateTime(
-                                                        code.expires_at,
-                                                    )}
-                                                </td>
-                                                <td className="px-6 py-4">
-                                                    {code.used_at ? (
-                                                        <Badge variant="secondary">
-                                                            Usado
-                                                        </Badge>
-                                                    ) : code.expires_at &&
-                                                      new Date(
-                                                          code.expires_at,
-                                                      ) < new Date() ? (
-                                                        <Badge variant="destructive">
-                                                            Expirado
-                                                        </Badge>
-                                                    ) : (
-                                                        <Badge variant="default">
-                                                            Válido
-                                                        </Badge>
-                                                    )}
-                                                </td>
-                                                <td className="px-6 py-4 text-xs text-muted-foreground">
-                                                    {code.device ? (
-                                                        <span>
-                                                            {code.device.name}
-                                                        </span>
-                                                    ) : (
-                                                        <span className="italic">
-                                                            —
-                                                        </span>
-                                                    )}
-                                                </td>
-                                                <td className="px-6 py-4 text-xs text-muted-foreground">
-                                                    {formatDateTime(
-                                                        code.used_at,
-                                                    )}
-                                                </td>
-                                                <td className="px-6 py-4">
-                                                    <div className="flex items-center gap-2">
-                                                        <Button
-                                                            variant="outline"
-                                                            size="sm"
-                                                            asChild
-                                                        >
-                                                            <Link
-                                                                href={`/admin/invite-codes/${code.id}/edit`}
-                                                                aria-label={`Editar código ${code.code}`}
-                                                            >
-                                                                <PenLine className="h-4 w-4" />
-                                                            </Link>
-                                                        </Button>
-                                                        <DeleteDialog
-                                                            code={code}
-                                                        />
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <TableCard>
+                        <Table>
+                            <thead>
+                                <TableHeaderRow>
+                                    <TableHeaderCell>Código</TableHeaderCell>
+                                    <TableHeaderCell>Creado</TableHeaderCell>
+                                    <TableHeaderCell>Expira</TableHeaderCell>
+                                    <TableHeaderCell>Estado</TableHeaderCell>
+                                    <TableHeaderCell>
+                                        Dispositivo
+                                    </TableHeaderCell>
+                                    <TableHeaderCell>Usado</TableHeaderCell>
+                                    <TableHeaderCell>Acciones</TableHeaderCell>
+                                </TableHeaderRow>
+                            </thead>
+                            <tbody>
+                                {codes.map((code) => (
+                                    <TableRow key={code.id}>
+                                        <TableCell className="font-mono text-xs font-semibold">
+                                            {code.code}
+                                        </TableCell>
+                                        <TableCell className="text-xs text-muted-foreground">
+                                            {formatDateTime(code.created_at)}
+                                        </TableCell>
+                                        <TableCell className="text-xs text-muted-foreground">
+                                            {formatDateTime(code.expires_at)}
+                                        </TableCell>
+                                        <TableCell>
+                                            {code.used_at ? (
+                                                <StatusBadge tone="muted">
+                                                    Usado
+                                                </StatusBadge>
+                                            ) : code.expires_at &&
+                                              new Date(code.expires_at) <
+                                                  new Date() ? (
+                                                <StatusBadge tone="error">
+                                                    Expirado
+                                                </StatusBadge>
+                                            ) : (
+                                                <StatusBadge tone="success">
+                                                    Válido
+                                                </StatusBadge>
+                                            )}
+                                        </TableCell>
+                                        <TableCell className="text-xs text-muted-foreground">
+                                            {code.device ? (
+                                                <span>{code.device.name}</span>
+                                            ) : (
+                                                <span className="italic">
+                                                    —
+                                                </span>
+                                            )}
+                                        </TableCell>
+                                        <TableCell className="text-xs text-muted-foreground">
+                                            {formatDateTime(code.used_at)}
+                                        </TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-2">
+                                                <IconActionButton
+                                                    label={`Editar código ${code.code}`}
+                                                    icon={PenLine}
+                                                    href={`/admin/invite-codes/${code.id}/edit`}
+                                                />
+                                                <DeleteDialog code={code} />
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </tbody>
+                        </Table>
+                    </TableCard>
                 )}
-            </div>
+            </PageShell>
         </>
     );
 }
 
 function DeleteDialog({ code }: { code: DeviceInviteCode }) {
-    const [open, setOpen] = useState(false);
     const [processing, setProcessing] = useState(false);
 
-    function handleDelete() {
-        setProcessing(true);
-        router.delete(`/admin/invite-codes/${code.id}`, {
-            preserveScroll: true,
-            onFinish: () => {
-                setProcessing(false);
-                setOpen(false);
-            },
-        });
-    }
-
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="min-h-9 min-w-9"
-                    aria-label={`Eliminar código ${code.code}`}
-                >
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                </Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogTitle>¿Eliminar código?</DialogTitle>
-                <DialogDescription>
+        <ConfirmDialog
+            trigger={
+                <IconActionButton
+                    label={`Eliminar código ${code.code}`}
+                    icon={Trash2}
+                    tone="destructive"
+                />
+            }
+            title="¿Eliminar código?"
+            description={
+                <>
                     Esta acción no se puede deshacer. El código &quot;
                     {code.code}&quot; será eliminado permanentemente.
-                </DialogDescription>
-                <DialogFooter className="gap-2">
-                    <DialogClose asChild>
-                        <Button variant="secondary">Cancelar</Button>
-                    </DialogClose>
-                    <Button
-                        variant="destructive"
-                        onClick={handleDelete}
-                        disabled={processing}
-                    >
-                        {processing ? 'Eliminando...' : 'Confirmar'}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+                </>
+            }
+            confirmLabel="Confirmar"
+            confirmingLabel="Eliminando..."
+            processing={processing}
+            onConfirm={(close) => {
+                setProcessing(true);
+                router.delete(`/admin/invite-codes/${code.id}`, {
+                    preserveScroll: true,
+                    onSuccess: () => close(),
+                    onFinish: () => setProcessing(false),
+                });
+            }}
+        />
     );
 }
 

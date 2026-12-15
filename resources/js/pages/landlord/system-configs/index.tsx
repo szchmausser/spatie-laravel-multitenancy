@@ -10,9 +10,13 @@ import {
     Zap,
 } from 'lucide-react';
 import { useState } from 'react';
+import { EmptyState } from '@/components/shared/empty-state';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { IconActionButton } from '@/components/shared/row-actions';
+import { SectionCard } from '@/components/shared/section-card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
@@ -24,6 +28,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { update } from '@/routes/landlord/admin/system-configs';
 import type { SystemConfig } from '@/types/models';
 import type { BreadcrumbItem } from '@/types/navigation';
@@ -317,12 +322,12 @@ function EditDialog({
                                 ))}
                             </div>
                         ) : isRegex ? (
-                            <textarea
+                            <Textarea
                                 id="value"
                                 data-testid="input-value"
                                 value={stringValue}
                                 onChange={(e) => setStringValue(e.target.value)}
-                                className="flex h-24 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2 font-mono text-xs shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm dark:aria-invalid:ring-destructive/40"
+                                className="h-24 font-mono text-xs"
                             />
                         ) : (
                             <Input
@@ -334,44 +339,49 @@ function EditDialog({
                             />
                         )}
                         {errors.value && (
-                            <p className="text-sm text-destructive">
+                            <p
+                                role="alert"
+                                className="text-sm text-destructive"
+                            >
                                 {errors.value}
                             </p>
                         )}
                     </div>
 
                     {confirming && (
-                        <div className="space-y-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-                            <p className="font-medium">
+                        <Alert variant="attention">
+                            <AlertTitle>
                                 Confirmar cambio de expresión regular
-                            </p>
-                            <p>
-                                <span className="font-medium">Clave: </span>
-                                <code className="font-mono break-all">
-                                    {config.key}
-                                </code>
-                            </p>
-                            <p>
-                                <span className="font-medium">
-                                    Valor actual:{' '}
-                                </span>
-                                <code className="font-mono break-all">
-                                    {config.value}
-                                </code>
-                            </p>
-                            <p>
-                                <span className="font-medium">
-                                    Nuevo valor:{' '}
-                                </span>
-                                <code className="font-mono break-all">
-                                    {stringValue}
-                                </code>
-                            </p>
-                            <p>
-                                Advertencia: este cambio afecta el análisis de
-                                los SMS bancarios.
-                            </p>
-                        </div>
+                            </AlertTitle>
+                            <AlertDescription>
+                                <p>
+                                    <span className="font-medium">Clave: </span>
+                                    <code className="font-mono break-all">
+                                        {config.key}
+                                    </code>
+                                </p>
+                                <p>
+                                    <span className="font-medium">
+                                        Valor actual:{' '}
+                                    </span>
+                                    <code className="font-mono break-all">
+                                        {config.value}
+                                    </code>
+                                </p>
+                                <p>
+                                    <span className="font-medium">
+                                        Nuevo valor:{' '}
+                                    </span>
+                                    <code className="font-mono break-all">
+                                        {stringValue}
+                                    </code>
+                                </p>
+                                <p>
+                                    Advertencia: este cambio afecta el análisis
+                                    de los SMS bancarios.
+                                </p>
+                            </AlertDescription>
+                        </Alert>
                     )}
                 </div>
 
@@ -387,12 +397,11 @@ function EditDialog({
                             </Button>
                             <Button
                                 onClick={handleSubmit}
-                                disabled={processing}
+                                loading={processing}
+                                loadingText="Guardando..."
                                 data-testid="confirm-save-config-btn"
                             >
-                                {processing
-                                    ? 'Guardando...'
-                                    : 'Confirmar guardar'}
+                                Confirmar guardar
                             </Button>
                         </>
                     ) : (
@@ -405,10 +414,11 @@ function EditDialog({
                             </Button>
                             <Button
                                 onClick={handleSubmit}
-                                disabled={processing}
+                                loading={processing}
+                                loadingText="Guardando..."
                                 data-testid="save-config-btn"
                             >
-                                {processing ? 'Guardando...' : 'Guardar'}
+                                Guardar
                             </Button>
                         </>
                     )}
@@ -433,27 +443,18 @@ export default function SystemConfigsIndex({ groups }: PageProps) {
         <>
             <Head title="Configuración del Sistema" />
 
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-auto rounded-lg p-4">
-                <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                        <Settings className="h-5 w-5 text-primary" />
-                    </div>
-                    <div>
-                        <h1 className="text-2xl font-bold">
-                            Configuración del Sistema
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Parámetros operacionales del sistema
-                        </p>
-                    </div>
-                </div>
+            <PageShell density="dense">
+                <PageHeader
+                    title="Configuración del Sistema"
+                    description="Parámetros operacionales del sistema"
+                />
 
                 {groupKeys.length === 0 ? (
-                    <Card>
-                        <CardContent className="py-8 text-center text-muted-foreground">
-                            No hay configuraciones del sistema.
-                        </CardContent>
-                    </Card>
+                    <EmptyState
+                        variant="card"
+                        icon={Settings}
+                        title="No hay configuraciones del sistema."
+                    />
                 ) : (
                     <div className="flex flex-col gap-4">
                         {groupKeys.map((group) => {
@@ -465,107 +466,99 @@ export default function SystemConfigsIndex({ groups }: PageProps) {
                             const Icon = meta.icon;
 
                             return (
-                                <Card key={group} className="overflow-hidden">
-                                    <CardHeader className="border-b bg-muted/30 py-3">
-                                        <div className="flex items-center gap-2">
-                                            <Icon className="h-4 w-4 text-muted-foreground" />
-                                            <CardTitle className="text-sm font-semibold">
-                                                {meta.label}
-                                            </CardTitle>
-                                        </div>
-                                        {meta.description && (
-                                            <p className="text-xs text-muted-foreground">
-                                                {meta.description}
-                                            </p>
-                                        )}
-                                    </CardHeader>
-                                    <CardContent className="p-0">
-                                        <div className="divide-y">
-                                            {groups[group].map((config) => (
-                                                <div
-                                                    key={config.id}
-                                                    className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-muted/20"
-                                                >
-                                                    <div className="min-w-0 flex-1 space-y-1">
-                                                        <div className="flex items-center gap-2">
-                                                            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-medium">
-                                                                {config.key
-                                                                    .split('.')
-                                                                    .pop()}
-                                                            </code>
-                                                            <Badge
-                                                                variant={
-                                                                    typeVariant[
-                                                                        config
-                                                                            .type
-                                                                    ] ??
-                                                                    'secondary'
-                                                                }
-                                                                className="text-xs"
-                                                            >
-                                                                {typeLabel[
+                                <SectionCard
+                                    key={group}
+                                    flush
+                                    title={
+                                        <span className="flex items-center gap-2">
+                                            <Icon
+                                                className="h-4 w-4 text-muted-foreground"
+                                                aria-hidden="true"
+                                            />
+                                            {meta.label}
+                                        </span>
+                                    }
+                                    description={meta.description}
+                                >
+                                    <div className="divide-y">
+                                        {groups[group].map((config) => (
+                                            <div
+                                                key={config.id}
+                                                className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-muted/40"
+                                            >
+                                                <div className="min-w-0 flex-1 space-y-1">
+                                                    <div className="flex items-center gap-2">
+                                                        <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-medium">
+                                                            {config.key
+                                                                .split('.')
+                                                                .pop()}
+                                                        </code>
+                                                        <Badge
+                                                            variant={
+                                                                typeVariant[
                                                                     config.type
-                                                                ] ??
-                                                                    config.type}
-                                                            </Badge>
-                                                        </div>
-                                                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                                            {config.type ===
-                                                            'boolean' ? (
-                                                                <span
-                                                                    className={`inline-block h-2 w-2 rounded-full ${
-                                                                        config.value ===
-                                                                            '1' ||
-                                                                        config.value ===
-                                                                            'true'
-                                                                            ? 'bg-primary'
-                                                                            : 'bg-muted-foreground/30'
-                                                                    }`}
-                                                                />
-                                                            ) : config.key.startsWith(
-                                                                  'regex_',
-                                                              ) ? (
-                                                                <Zap className="h-3 w-3 text-amber-500" />
-                                                            ) : config.type ===
-                                                              'json' ? (
-                                                                <span className="inline-block h-2 w-2 rounded-full bg-foreground/60" />
-                                                            ) : null}
-                                                            <span className="truncate">
-                                                                {formatValue(
-                                                                    config,
-                                                                )}
-                                                            </span>
-                                                        </div>
-                                                        {config.description && (
-                                                            <p className="line-clamp-3 text-xs text-muted-foreground/70">
-                                                                {
-                                                                    config.description
-                                                                }
-                                                            </p>
-                                                        )}
+                                                                ] ?? 'secondary'
+                                                            }
+                                                            className="text-xs"
+                                                        >
+                                                            {typeLabel[
+                                                                config.type
+                                                            ] ?? config.type}
+                                                        </Badge>
                                                     </div>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        aria-label={`Editar ${config.key}`}
-                                                        onClick={() =>
-                                                            openEdit(config)
-                                                        }
-                                                        className="h-8 w-8 p-0"
-                                                        data-testid={`edit-config-${config.id}`}
-                                                    >
-                                                        <Pencil className="h-3.5 w-3.5" />
-                                                    </Button>
+                                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                                        {config.type ===
+                                                        'boolean' ? (
+                                                            <span
+                                                                className={`inline-block h-2 w-2 rounded-full ${
+                                                                    config.value ===
+                                                                        '1' ||
+                                                                    config.value ===
+                                                                        'true'
+                                                                        ? 'bg-primary'
+                                                                        : 'bg-muted-foreground/30'
+                                                                }`}
+                                                            />
+                                                        ) : config.key.startsWith(
+                                                              'regex_',
+                                                          ) ? (
+                                                            <Zap
+                                                                className="h-3 w-3 text-attention"
+                                                                aria-hidden="true"
+                                                            />
+                                                        ) : config.type ===
+                                                          'json' ? (
+                                                            <span className="inline-block h-2 w-2 rounded-full bg-foreground/60" />
+                                                        ) : null}
+                                                        <span className="truncate">
+                                                            {formatValue(
+                                                                config,
+                                                            )}
+                                                        </span>
+                                                    </div>
+                                                    {config.description && (
+                                                        <p className="line-clamp-3 text-xs text-muted-foreground/70">
+                                                            {config.description}
+                                                        </p>
+                                                    )}
                                                 </div>
-                                            ))}
-                                        </div>
-                                    </CardContent>
-                                </Card>
+                                                <IconActionButton
+                                                    label={`Editar ${config.key}`}
+                                                    icon={Pencil}
+                                                    onClick={() =>
+                                                        openEdit(config)
+                                                    }
+                                                    testId={`edit-config-${config.id}`}
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
+                                </SectionCard>
                             );
                         })}
                     </div>
                 )}
-            </div>
+            </PageShell>
 
             <EditDialog
                 key={editConfig?.id ?? 'closed'}

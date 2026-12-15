@@ -1,7 +1,9 @@
 import { FileText, Plus, Save } from 'lucide-react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+import { Field } from '@/components/shared/field';
+import { SubmitButton } from '@/components/shared/form';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import {
     Card,
     CardContent,
@@ -12,6 +14,7 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import type { Plan } from '@/types';
 
 type ResourceFormProps = {
@@ -38,9 +41,6 @@ type ResourceFormProps = {
     /** Plan IDs currently assigned to this resource (for edit mode). */
     selectedPlanIds?: number[];
 };
-
-const TEXTAREA_CLASS =
-    'flex min-h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring';
 
 export function ResourceForm({
     mode,
@@ -76,33 +76,33 @@ export function ResourceForm({
     };
 
     return (
-        <div className="p-6">
-            <div className="mb-6 flex items-center justify-between">
-                <h1 className="text-2xl font-bold">
-                    {mode === 'create' ? 'Publicar recurso' : 'Editar recurso'}
-                </h1>
-                <div className="flex shrink-0 gap-2">
-                    {onCancel}
-                    <Button
-                        type="submit"
-                        disabled={processing}
-                        data-testid="submit-resource-btn"
-                    >
-                        {mode === 'create' ? (
-                            <Plus className="h-4 w-4" />
-                        ) : (
-                            <Save className="h-4 w-4" />
-                        )}
-                        {mode === 'create'
-                            ? processing
-                                ? 'Publicando...'
-                                : 'Publicar'
-                            : processing
-                              ? 'Guardando...'
-                              : 'Guardar cambios'}
-                    </Button>
-                </div>
-            </div>
+        <PageShell>
+            <PageHeader
+                title={
+                    mode === 'create' ? 'Publicar recurso' : 'Editar recurso'
+                }
+                actions={
+                    <>
+                        {onCancel}
+                        <SubmitButton
+                            processing={processing}
+                            processingLabel={
+                                mode === 'create'
+                                    ? 'Publicando...'
+                                    : 'Guardando...'
+                            }
+                            data-testid="submit-resource-btn"
+                        >
+                            {mode === 'create' ? (
+                                <Plus className="h-4 w-4" aria-hidden="true" />
+                            ) : (
+                                <Save className="h-4 w-4" aria-hidden="true" />
+                            )}
+                            {mode === 'create' ? 'Publicar' : 'Guardar cambios'}
+                        </SubmitButton>
+                    </>
+                }
+            />
 
             <input
                 type="hidden"
@@ -133,13 +133,18 @@ export function ResourceForm({
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="name">
-                                <FileText className="mr-1 inline h-4 w-4" />
-                                Nombre
-                            </Label>
+                        <Field
+                            label="Nombre"
+                            id="name"
+                            error={errors.name}
+                            icon={
+                                <FileText
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                />
+                            }
+                        >
                             <Input
-                                id="name"
                                 name="name"
                                 data-testid="input-name"
                                 defaultValue={defaults?.name}
@@ -149,23 +154,13 @@ export function ResourceForm({
                                         : undefined
                                 }
                             />
-                            <InputError message={errors.name} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="slug">Slug</Label>
-                            <Input
-                                id="slug"
-                                name="slug"
-                                data-testid="input-slug"
-                                defaultValue={defaults?.slug}
-                                placeholder={
-                                    mode === 'create'
-                                        ? 'welcome-guide'
-                                        : undefined
-                                }
-                            />
-                            <p className="text-xs text-muted-foreground">
-                                {mode === 'create' ? (
+                        </Field>
+                        <Field
+                            label="Slug"
+                            id="slug"
+                            error={errors.slug}
+                            hint={
+                                mode === 'create' ? (
                                     <>
                                         Usado en la URL pública:
                                         <span className="font-mono">
@@ -180,14 +175,26 @@ export function ResourceForm({
                                             /resources/{defaults?.slug}
                                         </span>
                                     </>
-                                )}
-                            </p>
-                            <InputError message={errors.slug} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="description">Descripción</Label>
-                            <textarea
-                                id="description"
+                                )
+                            }
+                        >
+                            <Input
+                                name="slug"
+                                data-testid="input-slug"
+                                defaultValue={defaults?.slug}
+                                placeholder={
+                                    mode === 'create'
+                                        ? 'welcome-guide'
+                                        : undefined
+                                }
+                            />
+                        </Field>
+                        <Field
+                            label="Descripción"
+                            id="description"
+                            error={errors.description}
+                        >
+                            <Textarea
                                 name="description"
                                 data-testid="input-description"
                                 defaultValue={defaults?.description}
@@ -197,10 +204,8 @@ export function ResourceForm({
                                         : undefined
                                 }
                                 rows={3}
-                                className={TEXTAREA_CLASS}
                             />
-                            <InputError message={errors.description} />
-                        </div>
+                        </Field>
                     </CardContent>
                 </Card>
 
@@ -234,35 +239,36 @@ export function ResourceForm({
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="grid gap-2">
-                            <Label htmlFor="file">
-                                {mode === 'create'
+                        <Field
+                            label={
+                                mode === 'create'
                                     ? 'Subir archivo'
-                                    : 'Reemplazar archivo'}
-                            </Label>
+                                    : 'Reemplazar archivo'
+                            }
+                            id="file"
+                            error={errors.file}
+                            hint={
+                                mode === 'create' ? (
+                                    <>
+                                        Se guarda en el disco <code>local</code>{' '}
+                                        bajo <code>resources/</code>.
+                                    </>
+                                ) : (
+                                    <>
+                                        Opcional. Si se proporciona, el archivo
+                                        anterior se elimina del disco{' '}
+                                        <code>local</code> antes de guardar el
+                                        nuevo.
+                                    </>
+                                )
+                            }
+                        >
                             <Input
-                                id="file"
                                 name="file"
                                 data-testid="input-file"
                                 type="file"
                             />
-                            <p className="text-xs text-muted-foreground">
-                                {mode === 'create' ? (
-                                    <>
-                                        Stored on the landlord&apos;s{' '}
-                                        <code>local</code> disk under{' '}
-                                        <code>resources/</code>.
-                                    </>
-                                ) : (
-                                    <>
-                                        Optional. When provided, the old file is
-                                        deleted from the <code>local</code> disk
-                                        before the new one is stored.
-                                    </>
-                                )}
-                            </p>
-                            <InputError message={errors.file} />
-                        </div>
+                        </Field>
                     </CardContent>
                 </Card>
 
@@ -291,10 +297,20 @@ export function ResourceForm({
                             </Label>
                         </div>
                         {isPremium && (
-                            <div className="grid gap-2">
-                                <Label htmlFor="price_bs">Precio (Bs.)</Label>
+                            <Field
+                                label="Precio (Bs.)"
+                                id="price_bs"
+                                error={errors.price_cents}
+                                hint={
+                                    <>
+                                        Ingresa el precio en bolívares (p. ej.
+                                        29 = Bs. 29,00).
+                                        {mode === 'create' &&
+                                            ' Se guarda ahora; la pasarela de la Fase 2 lo usará para cobrar por descarga.'}
+                                    </>
+                                }
+                            >
                                 <Input
-                                    id="price_bs"
                                     data-testid="input-price"
                                     type="number"
                                     min={0}
@@ -307,14 +323,7 @@ export function ResourceForm({
                                         setPriceBs(Number(e.target.value || 0))
                                     }
                                 />
-                                <p className="text-xs text-muted-foreground">
-                                    Ingresa el precio en bolívares (p. ej. 29 =
-                                    Bs. 29,00).
-                                    {mode === 'create' &&
-                                        ' Se guarda ahora; la pasarela de la Fase 2 lo usará para cobrar por descarga.'}
-                                </p>
-                                <InputError message={errors.price_cents} />
-                            </div>
+                            </Field>
                         )}
                     </CardContent>
                 </Card>
@@ -361,10 +370,10 @@ export function ResourceForm({
                                             </div>
                                             <div className="text-sm text-muted-foreground">
                                                 {plan.is_active
-                                                    ? 'Active'
-                                                    : 'Inactive'}
+                                                    ? 'Activo'
+                                                    : 'Inactivo'}
                                                 {plan.price_cents > 0
-                                                    ? ` · ${plan.price_cents / 100}/mo`
+                                                    ? ` · ${plan.price_cents / 100}/mes`
                                                     : ''}
                                             </div>
                                         </label>
@@ -376,6 +385,6 @@ export function ResourceForm({
                     </Card>
                 )}
             </div>
-        </div>
+        </PageShell>
     );
 }

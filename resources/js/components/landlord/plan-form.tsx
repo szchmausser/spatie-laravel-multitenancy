@@ -1,7 +1,9 @@
 import { Plus, Save, Package } from 'lucide-react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
+import { Field } from '@/components/shared/field';
+import { SubmitButton } from '@/components/shared/form';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import {
     Card,
     CardContent,
@@ -66,33 +68,33 @@ export function PlanForm({
     };
 
     return (
-        <div className="p-6">
-            <div className="mb-6 flex items-center justify-between">
-                <h1 className="text-2xl font-bold">
-                    {mode === 'create' ? 'Crear plan' : 'Editar plan'}
-                </h1>
-                <div className="flex shrink-0 gap-2">
-                    {onCancel}
-                    <Button
-                        type="submit"
-                        disabled={processing}
-                        data-testid="submit-plan-btn"
-                    >
-                        {mode === 'create' ? (
-                            <Plus className="h-4 w-4" />
-                        ) : (
-                            <Save className="h-4 w-4" />
-                        )}
-                        {mode === 'create'
-                            ? processing
-                                ? 'Creando...'
-                                : 'Crear plan'
-                            : processing
-                              ? 'Guardando...'
-                              : 'Guardar cambios'}
-                    </Button>
-                </div>
-            </div>
+        <PageShell>
+            <PageHeader
+                title={mode === 'create' ? 'Crear plan' : 'Editar plan'}
+                actions={
+                    <>
+                        {onCancel}
+                        <SubmitButton
+                            processing={processing}
+                            processingLabel={
+                                mode === 'create'
+                                    ? 'Creando...'
+                                    : 'Guardando...'
+                            }
+                            data-testid="submit-plan-btn"
+                        >
+                            {mode === 'create' ? (
+                                <Plus className="h-4 w-4" aria-hidden="true" />
+                            ) : (
+                                <Save className="h-4 w-4" aria-hidden="true" />
+                            )}
+                            {mode === 'create'
+                                ? 'Crear plan'
+                                : 'Guardar cambios'}
+                        </SubmitButton>
+                    </>
+                }
+            />
 
             <input
                 type="hidden"
@@ -119,13 +121,18 @@ export function PlanForm({
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="name">
-                                <Package className="mr-1 inline h-4 w-4" />
-                                Nombre
-                            </Label>
+                        <Field
+                            label="Nombre"
+                            id="name"
+                            error={errors.name}
+                            icon={
+                                <Package
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                />
+                            }
+                        >
                             <Input
-                                id="name"
                                 name="name"
                                 data-testid="input-name"
                                 defaultValue={defaults?.name}
@@ -133,12 +140,9 @@ export function PlanForm({
                                     mode === 'create' ? 'Pro' : undefined
                                 }
                             />
-                            <InputError message={errors.name} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="slug">Slug</Label>
+                        </Field>
+                        <Field label="Slug" id="slug" error={errors.slug}>
                             <Input
-                                id="slug"
                                 name="slug"
                                 data-testid="input-slug"
                                 defaultValue={defaults?.slug}
@@ -146,12 +150,13 @@ export function PlanForm({
                                     mode === 'create' ? 'pro' : undefined
                                 }
                             />
-                            <InputError message={errors.slug} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="description">Descripción</Label>
+                        </Field>
+                        <Field
+                            label="Descripción"
+                            id="description"
+                            error={errors.description}
+                        >
                             <Input
-                                id="description"
                                 name="description"
                                 data-testid="input-description"
                                 defaultValue={defaults?.description}
@@ -161,12 +166,14 @@ export function PlanForm({
                                         : undefined
                                 }
                             />
-                            <InputError message={errors.description} />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="price_bs">Precio (Bs.)</Label>
+                        </Field>
+                        <Field
+                            label="Precio (Bs.)"
+                            id="price_bs"
+                            error={errors.price_cents}
+                            hint="Ingresa el precio en bolívares (p. ej. 29 = Bs. 29,00/mes)."
+                        >
                             <Input
-                                id="price_bs"
                                 data-testid="input-price"
                                 type="number"
                                 min={0}
@@ -179,12 +186,7 @@ export function PlanForm({
                                     setPriceBs(Number(e.target.value || 0))
                                 }
                             />
-                            <p className="text-xs text-muted-foreground">
-                                Ingresa el precio en bolívares (p. ej. 29 = Bs.
-                                29,00/mes).
-                            </p>
-                            <InputError message={errors.price_cents} />
-                        </div>
+                        </Field>
                         <div className="flex items-center gap-2">
                             <Checkbox
                                 id="is_active"
@@ -306,6 +308,6 @@ export function PlanForm({
                     </Card>
                 )}
             </div>
-        </div>
+        </PageShell>
     );
 }

@@ -1,19 +1,20 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { CreditCard, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
+import { EmptyState } from '@/components/shared/empty-state';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { IconActionButton } from '@/components/shared/row-actions';
 import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { TABLE_CLASS } from '@/lib/table-styles';
+    Table,
+    TableCard,
+    TableCell,
+    TableHeaderCell,
+    TableHeaderRow,
+    TableRow,
+} from '@/components/shared/table';
+import { Button } from '@/components/ui/button';
+import { StatusBadge } from '@/components/ui/status-badge';
 import type { PaymentMethodConfig } from '@/types/models';
 import type { BreadcrumbItem } from '@/types/navigation';
 
@@ -45,193 +46,150 @@ export default function PaymentConfigIndex({ configsByType }: PageProps) {
         <>
             <Head title="Cuentas Bancarias" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">
-                            Cuentas Bancarias
-                        </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            Gestionar cuentas receptoras PagoMóvil y
-                            Transferencia Bancaria
-                        </p>
-                    </div>
-                    <Button asChild>
-                        <Link href="/admin/payment-configs/create">
-                            <Plus className="h-4 w-4" />
-                            Nueva Cuenta
-                        </Link>
-                    </Button>
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="Cuentas Bancarias"
+                    description="Gestionar cuentas receptoras PagoMóvil y Transferencia Bancaria"
+                    actions={
+                        <Button asChild>
+                            <Link href="/admin/payment-configs/create">
+                                <Plus className="h-4 w-4" aria-hidden="true" />
+                                Nueva Cuenta
+                            </Link>
+                        </Button>
+                    }
+                />
 
                 {!hasAnyConfig ? (
-                    <Card>
-                        <CardContent className="py-8 text-center text-muted-foreground">
-                            No hay cuentas bancarias configuradas.
-                        </CardContent>
-                    </Card>
+                    <EmptyState
+                        variant="card"
+                        icon={CreditCard}
+                        title="No hay cuentas bancarias configuradas."
+                    />
                 ) : (
                     Object.entries(configsByType)
                         .filter(([, configs]) => configs.length > 0)
                         .map(([type, configs]) => (
-                            <Card key={type}>
-                                <CardHeader>
-                                    <CardTitle>
-                                        {typeLabel[type] ?? type}
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent className="p-0">
-                                    <div className="overflow-x-auto">
-                                        <table className={TABLE_CLASS}>
-                                            <thead>
-                                                <tr className="border-b text-left text-muted-foreground">
-                                                    <th className="px-6 py-3 font-medium">
-                                                        Label
-                                                    </th>
-                                                    <th className="px-6 py-3 font-medium">
-                                                        Banco
-                                                    </th>
-                                                    <th className="px-6 py-3 font-medium">
-                                                        {type === 'pago_movil'
-                                                            ? 'Teléfono'
-                                                            : 'Nro Cuenta'}
-                                                    </th>
-                                                    <th className="px-6 py-3 font-medium">
-                                                        Titular
-                                                    </th>
-                                                    <th className="px-6 py-3 font-medium">
-                                                        RIF
-                                                    </th>
-                                                    <th className="px-6 py-3 font-medium">
-                                                        Activo
-                                                    </th>
-                                                    <th className="px-6 py-3 font-medium">
-                                                        Acciones
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y">
-                                                {configs.map((config) => (
-                                                    <tr
-                                                        key={config.id}
-                                                        className="hover:bg-muted/40"
+                            <TableCard
+                                key={type}
+                                title={typeLabel[type] ?? type}
+                            >
+                                <Table>
+                                    <thead>
+                                        <TableHeaderRow>
+                                            <TableHeaderCell>
+                                                Label
+                                            </TableHeaderCell>
+                                            <TableHeaderCell>
+                                                Banco
+                                            </TableHeaderCell>
+                                            <TableHeaderCell>
+                                                {type === 'pago_movil'
+                                                    ? 'Teléfono'
+                                                    : 'Nro Cuenta'}
+                                            </TableHeaderCell>
+                                            <TableHeaderCell>
+                                                Titular
+                                            </TableHeaderCell>
+                                            <TableHeaderCell>
+                                                RIF
+                                            </TableHeaderCell>
+                                            <TableHeaderCell>
+                                                Activo
+                                            </TableHeaderCell>
+                                            <TableHeaderCell>
+                                                Acciones
+                                            </TableHeaderCell>
+                                        </TableHeaderRow>
+                                    </thead>
+                                    <tbody>
+                                        {configs.map((config) => (
+                                            <TableRow key={config.id}>
+                                                <TableCell className="font-medium">
+                                                    {config.label}
+                                                </TableCell>
+                                                <TableCell className="text-muted-foreground">
+                                                    {config.bank_name}
+                                                </TableCell>
+                                                <TableCell className="font-mono text-muted-foreground">
+                                                    {config.account_number}
+                                                </TableCell>
+                                                <TableCell className="text-muted-foreground">
+                                                    {config.account_holder}
+                                                </TableCell>
+                                                <TableCell className="font-mono text-muted-foreground">
+                                                    {config.holder_id}
+                                                </TableCell>
+                                                <TableCell>
+                                                    <StatusBadge
+                                                        tone={
+                                                            config.is_active
+                                                                ? 'success'
+                                                                : 'muted'
+                                                        }
                                                     >
-                                                        <td className="px-6 py-4 font-medium">
-                                                            {config.label}
-                                                        </td>
-                                                        <td className="px-6 py-4 text-muted-foreground">
-                                                            {config.bank_name}
-                                                        </td>
-                                                        <td className="px-6 py-4 font-mono text-muted-foreground">
-                                                            {
-                                                                config.account_number
-                                                            }
-                                                        </td>
-                                                        <td className="px-6 py-4 text-muted-foreground">
-                                                            {
-                                                                config.account_holder
-                                                            }
-                                                        </td>
-                                                        <td className="px-6 py-4 font-mono text-muted-foreground">
-                                                            {config.holder_id}
-                                                        </td>
-                                                        <td className="px-6 py-4">
-                                                            <Badge
-                                                                variant={
-                                                                    config.is_active
-                                                                        ? 'default'
-                                                                        : 'secondary'
-                                                                }
-                                                            >
-                                                                {config.is_active
-                                                                    ? 'Activa'
-                                                                    : 'Inactiva'}
-                                                            </Badge>
-                                                        </td>
-                                                        <td className="px-6 py-4">
-                                                            <div className="flex items-center gap-2">
-                                                                <Button
-                                                                    variant="outline"
-                                                                    size="sm"
-                                                                    asChild
-                                                                >
-                                                                    <Link
-                                                                        href={`/admin/payment-configs/${config.id}/edit`}
-                                                                        aria-label={`Editar cuenta ${config.label}`}
-                                                                    >
-                                                                        <Pencil className="h-4 w-4" />
-                                                                    </Link>
-                                                                </Button>
-                                                                <DeleteDialog
-                                                                    config={
-                                                                        config
-                                                                    }
-                                                                />
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </CardContent>
-                            </Card>
+                                                        {config.is_active
+                                                            ? 'Activa'
+                                                            : 'Inactiva'}
+                                                    </StatusBadge>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <div className="flex items-center gap-2">
+                                                        <IconActionButton
+                                                            label={`Editar cuenta ${config.label}`}
+                                                            icon={Pencil}
+                                                            href={`/admin/payment-configs/${config.id}/edit`}
+                                                        />
+                                                        <DeleteDialog
+                                                            config={config}
+                                                        />
+                                                    </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </tbody>
+                                </Table>
+                            </TableCard>
                         ))
                 )}
-            </div>
+            </PageShell>
         </>
     );
 }
 
 function DeleteDialog({ config }: { config: PaymentMethodConfig }) {
-    const [open, setOpen] = useState(false);
     const [processing, setProcessing] = useState(false);
 
-    function handleDelete() {
-        setProcessing(true);
-        router.delete(`/admin/payment-configs/${config.id}`, {
-            preserveScroll: true,
-            onFinish: () => {
-                setProcessing(false);
-                setOpen(false);
-            },
-        });
-    }
-
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="min-h-9 min-w-9"
-                    aria-label={`Eliminar cuenta ${config.label}`}
-                    data-testid={`delete-config-${config.id}`}
-                >
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                </Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogTitle>¿Eliminar cuenta?</DialogTitle>
-                <DialogDescription>
+        <ConfirmDialog
+            trigger={
+                <IconActionButton
+                    label={`Eliminar cuenta ${config.label}`}
+                    icon={Trash2}
+                    tone="destructive"
+                    testId={`delete-config-${config.id}`}
+                />
+            }
+            title="¿Eliminar cuenta?"
+            description={
+                <>
                     Esta acción no se puede deshacer. La cuenta &quot;
                     {config.label}&quot; será eliminada permanentemente.
-                </DialogDescription>
-                <DialogFooter className="gap-2">
-                    <DialogClose asChild>
-                        <Button variant="secondary">Cancelar</Button>
-                    </DialogClose>
-                    <Button
-                        variant="destructive"
-                        onClick={handleDelete}
-                        disabled={processing}
-                        data-testid="confirm-delete-btn"
-                    >
-                        {processing ? 'Eliminando...' : 'Confirmar'}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+                </>
+            }
+            confirmLabel="Confirmar"
+            confirmingLabel="Eliminando..."
+            confirmTestId="confirm-delete-btn"
+            processing={processing}
+            onConfirm={(close) => {
+                setProcessing(true);
+                router.delete(`/admin/payment-configs/${config.id}`, {
+                    preserveScroll: true,
+                    onSuccess: () => close(),
+                    onFinish: () => setProcessing(false),
+                });
+            }}
+        />
     );
 }
 

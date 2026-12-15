@@ -1,43 +1,34 @@
-import { router, Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import {
-    Building,
-    Globe,
-    Database,
-    Calendar,
     ArrowLeft,
-    Pencil,
-    Trash2,
-    CreditCard,
+    Building,
+    Calendar,
     Check,
+    CreditCard,
+    Database,
+    Globe,
     History,
+    Pencil,
     ShoppingCart,
+    Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
+import { EmptyState } from '@/components/shared/empty-state';
+import { ListCard, ListRow } from '@/components/shared/list';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { SectionCard } from '@/components/shared/section-card';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { featureDisplayLabel } from '@/lib/features';
 import {
-    SUBSCRIPTION_STATUS_LABELS,
-    ORDER_STATUS_LABELS,
-} from '@/lib/subscription-utils';
+    ORDER_STATUS_CONFIG,
+    SUBSCRIPTION_STATUS_CONFIG,
+    resolveStatusConfig,
+} from '@/lib/status-labels';
 import { formatPrice, formatDateTime } from '@/lib/utils';
 import { assign } from '@/routes/landlord/subscriptions';
 import { destroy, edit, index } from '@/routes/landlord/tenants';
@@ -76,11 +67,10 @@ export default function TenantShow({
     const [selectedPlanId, setSelectedPlanId] = useState<number>(
         subscription?.plan_id ?? 0,
     );
-    const [assignOpen, setAssignOpen] = useState(false);
     const [assignProcessing, setAssignProcessing] = useState(false);
     const [deleteProcessing, setDeleteProcessing] = useState(false);
 
-    const handleAssign = (): void => {
+    const handleAssign = (close: () => void): void => {
         if (!selectedPlanId) {
             return;
         }
@@ -91,7 +81,7 @@ export default function TenantShow({
             {
                 onStart: () => setAssignProcessing(true),
                 onSuccess: () => {
-                    setAssignOpen(false);
+                    close();
                     setAssignProcessing(false);
                 },
                 onError: (errors) => {
@@ -106,15 +96,16 @@ export default function TenantShow({
         );
     };
 
-    const handleDelete = (): void => {
+    const handleDelete = (close: () => void): void => {
+        setDeleteProcessing(true);
         router.delete(destroy(tenant.id).url, {
-            onStart: () => setDeleteProcessing(true),
             onError: (errors) => {
                 toast.error(
                     Object.values(errors)[0] ??
                         'No se pudo eliminar el inquilino.',
                 );
             },
+            onSuccess: () => close(),
             onFinish: () => setDeleteProcessing(false),
         });
     };
@@ -122,6 +113,10 @@ export default function TenantShow({
     const selectedPlan = availablePlans.find((p) => p.id === selectedPlanId);
 
     const currentPlan = subscription?.plan;
+    const statusConfig = resolveStatusConfig(
+        SUBSCRIPTION_STATUS_CONFIG,
+        subscription?.status ?? 'unknown',
+    );
     const enabledFeatures = currentPlan
         ? Object.entries(currentPlan.features)
               .filter(([, on]) => on)
@@ -129,270 +124,244 @@ export default function TenantShow({
         : [];
 
     return (
-        <div className="space-y-4 p-6">
-            <div className="mb-6 flex items-center justify-between">
-                <h1 className="w-[200px] truncate text-2xl font-bold">
-                    {tenant.name}
-                </h1>
-                <div className="flex shrink-0 gap-2">
-                    <Button variant="outline" asChild>
-                        <Link href={index().url}>
-                            <ArrowLeft className="h-4 w-4" />
-                            Volver
-                        </Link>
-                    </Button>
-                    <Button variant="outline" asChild>
-                        <Link href={edit(tenant.id).url}>
-                            <Pencil className="h-4 w-4" />
-                            Editar
-                        </Link>
-                    </Button>
-                    <Button variant="outline" asChild>
-                        <Link
-                            href={`/admin/tenants/${tenant.id}/subscription-history`}
-                        >
-                            <History className="h-4 w-4" />
-                            Historial
-                        </Link>
-                    </Button>
-                    <Dialog>
-                        <DialogTrigger asChild>
-                            <Button
-                                variant="destructive"
-                                data-testid="delete-tenant-trigger"
+        <PageShell>
+            <PageHeader
+                title={tenant.name}
+                actions={
+                    <>
+                        <Button variant="outline" asChild>
+                            <Link href={index().url}>
+                                <ArrowLeft
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                />
+                                Volver
+                            </Link>
+                        </Button>
+                        <Button variant="outline" asChild>
+                            <Link href={edit(tenant.id).url}>
+                                <Pencil
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                />
+                                Editar
+                            </Link>
+                        </Button>
+                        <Button variant="outline" asChild>
+                            <Link
+                                href={`/admin/tenants/${tenant.id}/subscription-history`}
                             >
-                                <Trash2 className="h-4 w-4" />
-                                Eliminar
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <DialogTitle>Eliminar "{tenant.name}"?</DialogTitle>
-                            <DialogDescription>
-                                Esto eliminará permanentemente el inquilino y
-                                borrará su base de datos. Esta acción no se
-                                puede deshacer.
-                            </DialogDescription>
-                            <DialogFooter className="gap-2">
-                                <DialogClose asChild>
-                                    <Button variant="secondary">
-                                        Cancelar
-                                    </Button>
-                                </DialogClose>
+                                <History
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                />
+                                Historial
+                            </Link>
+                        </Button>
+                        <ConfirmDialog
+                            trigger={
                                 <Button
                                     variant="destructive"
-                                    data-testid="confirm-delete-btn"
-                                    disabled={deleteProcessing}
-                                    onClick={handleDelete}
+                                    data-testid="delete-tenant-trigger"
                                 >
-                                    <Trash2 className="h-4 w-4" />
+                                    <Trash2
+                                        className="h-4 w-4"
+                                        aria-hidden="true"
+                                    />
                                     Eliminar
                                 </Button>
-                            </DialogFooter>
-                        </DialogContent>
-                    </Dialog>
-                </div>
-            </div>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Datos del inquilino</CardTitle>
-                    <CardDescription>
-                        Configuración actual del inquilino e información de su
-                        base de datos.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="grid gap-2">
-                        <Label
-                            htmlFor="name"
-                            className="flex items-center gap-2"
-                        >
-                            <Building className="h-4 w-4" />
+                            }
+                            title={<>Eliminar &quot;{tenant.name}&quot;?</>}
+                            description="Esto eliminará permanentemente el inquilino y borrará su base de datos. Esta acción no se puede deshacer."
+                            confirmLabel={
+                                <>
+                                    <Trash2
+                                        className="h-4 w-4"
+                                        aria-hidden="true"
+                                    />
+                                    Eliminar
+                                </>
+                            }
+                            confirmingLabel="Eliminando..."
+                            confirmTestId="confirm-delete-btn"
+                            processing={deleteProcessing}
+                            onConfirm={handleDelete}
+                        />
+                    </>
+                }
+            />
+
+            <SectionCard
+                title="Datos del inquilino"
+                description="Configuración actual del inquilino e información de su base de datos."
+            >
+                <dl className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-1">
+                        <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Building className="h-4 w-4" aria-hidden="true" />
                             Nombre
-                        </Label>
-                        <div
-                            id="name"
-                            className="flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-muted/30 px-3 py-1 text-base shadow-xs md:text-sm"
-                        >
-                            {tenant.name}
-                        </div>
+                        </dt>
+                        <dd className="text-sm font-medium">{tenant.name}</dd>
                     </div>
-                    <div className="grid gap-2">
-                        <Label
-                            htmlFor="domain"
-                            className="flex items-center gap-2"
-                        >
-                            <Globe className="h-4 w-4" />
+                    <div className="grid gap-1">
+                        <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Globe className="h-4 w-4" aria-hidden="true" />
                             Dominio
-                        </Label>
-                        <div
-                            id="domain"
-                            className="flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-muted/30 px-3 py-1 text-base shadow-xs md:text-sm"
-                        >
-                            {tenant.domain}
-                        </div>
+                        </dt>
+                        <dd className="text-sm font-medium">{tenant.domain}</dd>
                     </div>
-                    <div className="grid gap-2">
-                        <Label
-                            htmlFor="database"
-                            className="flex items-center gap-2"
-                        >
-                            <Database className="h-4 w-4" />
+                    <div className="grid gap-1">
+                        <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Database className="h-4 w-4" aria-hidden="true" />
                             Base de datos
-                        </Label>
-                        <div
-                            id="database"
-                            className="flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-muted/30 px-3 py-1 text-base shadow-xs md:text-sm"
-                        >
+                        </dt>
+                        <dd className="text-sm font-medium">
                             {tenant.database}
-                        </div>
+                        </dd>
                     </div>
-                    <div className="grid gap-2">
-                        <Label
-                            htmlFor="created_at"
-                            className="flex items-center gap-2"
-                        >
-                            <Calendar className="h-4 w-4" />
+                    <div className="grid gap-1">
+                        <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Calendar className="h-4 w-4" aria-hidden="true" />
                             Creado
-                        </Label>
-                        <div
-                            id="created_at"
-                            className="flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-muted/30 px-3 py-1 text-base shadow-xs md:text-sm"
-                        >
+                        </dt>
+                        <dd className="text-sm font-medium">
                             {formatDateTime(tenant.created_at)}
-                        </div>
+                        </dd>
                     </div>
-                </CardContent>
-            </Card>
+                </dl>
+            </SectionCard>
 
-            <Card data-testid="subscription-card">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <CreditCard className="h-4 w-4" />
-                        Suscripción
-                    </CardTitle>
-                    <CardDescription>
-                        El plan asignado actualmente a este inquilino. Asignar
-                        un plan nuevo lo activa de inmediato y termina cualquier
-                        suscripción anterior.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    {currentPlan ? (
-                        <div
-                            className="space-y-3"
-                            data-testid="current-subscription"
-                        >
-                            <div className="flex items-center justify-between gap-3">
+            <div data-testid="subscription-card">
+                <SectionCard
+                    title={
+                        <span className="flex items-center gap-2">
+                            <CreditCard
+                                className="h-4 w-4"
+                                aria-hidden="true"
+                            />
+                            Suscripción
+                        </span>
+                    }
+                    description="El plan asignado actualmente a este inquilino. Asignar un plan nuevo lo activa de inmediato y termina cualquier suscripción anterior."
+                >
+                    <div className="space-y-4">
+                        {currentPlan ? (
+                            <div
+                                className="space-y-3"
+                                data-testid="current-subscription"
+                            >
+                                <div className="flex items-center justify-between gap-3">
+                                    <div>
+                                        <div className="text-sm text-muted-foreground">
+                                            Plan actual
+                                        </div>
+                                        <div
+                                            className="text-lg font-semibold"
+                                            data-testid="current-plan-name"
+                                        >
+                                            {currentPlan.name}
+                                        </div>
+                                    </div>
+                                    <StatusBadge
+                                        tone={statusConfig.tone}
+                                        testId="subscription-status"
+                                    >
+                                        {statusConfig.label}
+                                    </StatusBadge>
+                                </div>
                                 <div>
-                                    <div className="text-sm text-muted-foreground">
-                                        Plan actual
+                                    <div className="mb-1 text-sm text-muted-foreground">
+                                        Funciones habilitadas
                                     </div>
-                                    <div
-                                        className="text-lg font-semibold"
-                                        data-testid="current-plan-name"
-                                    >
-                                        {currentPlan.name}
-                                    </div>
+                                    {enabledFeatures.length > 0 ? (
+                                        <ul className="flex flex-wrap gap-2">
+                                            {enabledFeatures.map((f) => (
+                                                <li
+                                                    key={f}
+                                                    className="flex items-center gap-1 text-sm"
+                                                >
+                                                    <Check
+                                                        className="h-3.5 w-3.5 text-success"
+                                                        aria-hidden="true"
+                                                    />
+                                                    <span>
+                                                        {featureDisplayLabel(f)}
+                                                    </span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    ) : (
+                                        <div className="text-sm text-muted-foreground">
+                                            Sin funciones habilitadas
+                                        </div>
+                                    )}
                                 </div>
-                                <Badge
-                                    variant={
-                                        subscription?.status === 'active'
-                                            ? 'default'
-                                            : 'secondary'
-                                    }
-                                    data-testid="subscription-status"
-                                >
-                                    {SUBSCRIPTION_STATUS_LABELS[
-                                        subscription?.status ?? ''
-                                    ] ?? subscription?.status}
-                                </Badge>
                             </div>
-                            <div>
-                                <div className="mb-1 text-sm text-muted-foreground">
-                                    Funciones habilitadas
-                                </div>
-                                {enabledFeatures.length > 0 ? (
-                                    <ul className="flex flex-wrap gap-2">
-                                        {enabledFeatures.map((f) => (
-                                            <li
-                                                key={f}
-                                                className="flex items-center gap-1 text-sm"
-                                            >
-                                                <Check className="h-3.5 w-3.5 text-green-600" />
-                                                <span>
-                                                    {featureDisplayLabel(f)}
-                                                </span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                ) : (
-                                    <div className="text-sm text-muted-foreground">
-                                        Sin funciones habilitadas
-                                    </div>
-                                )}
+                        ) : (
+                            <div
+                                className="text-sm text-muted-foreground"
+                                data-testid="no-subscription"
+                            >
+                                Este inquilino no tiene un plan asignado. Elige
+                                uno abajo para activarlo.
                             </div>
-                        </div>
-                    ) : (
-                        <div
-                            className="text-sm text-muted-foreground"
-                            data-testid="no-subscription"
-                        >
-                            Este inquilino no tiene un plan asignado. Elige uno
-                            abajo para activarlo.
-                        </div>
-                    )}
+                        )}
 
-                    <div className="grid gap-2 border-t pt-2">
-                        <Label
-                            htmlFor="plan-select"
-                            className="flex items-center gap-2"
-                        >
-                            <CreditCard className="h-4 w-4" />
-                            Asignar / cambiar plan
-                        </Label>
-                        <div className="flex gap-2">
-                            <select
-                                id="plan-select"
-                                data-testid="plan-select"
-                                value={selectedPlanId}
-                                onChange={(e) =>
-                                    setSelectedPlanId(Number(e.target.value))
-                                }
-                                className="flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                        <div className="grid gap-2 border-t pt-2">
+                            <Label
+                                htmlFor="plan-select"
+                                className="flex items-center gap-2"
                             >
-                                {selectedPlanId === 0 && (
-                                    <option value={0} disabled>
-                                        {availablePlans.length === 0
-                                            ? 'No hay planes activos disponibles'
-                                            : 'Selecciona un plan'}
-                                    </option>
-                                )}
-                                {availablePlans.map((p) => (
-                                    <option key={p.id} value={p.id}>
-                                        {p.name} — Bs.{' '}
-                                        {(p.price_cents / 100).toFixed(2)}
-                                    </option>
-                                ))}
-                            </select>
-                            <Dialog
-                                open={assignOpen}
-                                onOpenChange={setAssignOpen}
-                            >
-                                <DialogTrigger asChild>
-                                    <Button
-                                        disabled={!selectedPlanId}
-                                        data-testid="assign-plan-btn"
-                                    >
-                                        Asignar
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent>
-                                    <DialogTitle>¿Asignar plan?</DialogTitle>
-                                    <DialogDescription>
-                                        Asignar un plan nuevo lo activa de
-                                        inmediato y termina cualquier
-                                        suscripción anterior.
-                                    </DialogDescription>
+                                <CreditCard
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                />
+                                Asignar / cambiar plan
+                            </Label>
+                            <div className="flex gap-2">
+                                <NativeSelect
+                                    id="plan-select"
+                                    data-testid="plan-select"
+                                    value={selectedPlanId}
+                                    onChange={(e) =>
+                                        setSelectedPlanId(
+                                            Number(e.target.value),
+                                        )
+                                    }
+                                    className="min-w-0 flex-1"
+                                >
+                                    {selectedPlanId === 0 && (
+                                        <option value={0} disabled>
+                                            {availablePlans.length === 0
+                                                ? 'No hay planes activos disponibles'
+                                                : 'Selecciona un plan'}
+                                        </option>
+                                    )}
+                                    {availablePlans.map((p) => (
+                                        <option key={p.id} value={p.id}>
+                                            {p.name} — Bs.{' '}
+                                            {(p.price_cents / 100).toFixed(2)}
+                                        </option>
+                                    ))}
+                                </NativeSelect>
+                                <ConfirmDialog
+                                    trigger={
+                                        <Button
+                                            disabled={!selectedPlanId}
+                                            data-testid="assign-plan-btn"
+                                        >
+                                            Asignar
+                                        </Button>
+                                    }
+                                    title="¿Asignar plan?"
+                                    description="Asignar un plan nuevo lo activa de inmediato y termina cualquier suscripción anterior."
+                                    confirmLabel="Asignar"
+                                    confirmingLabel="Asignando..."
+                                    confirmVariant="default"
+                                    confirmTestId="confirm-assign-plan-btn"
+                                    processing={assignProcessing}
+                                    onConfirm={handleAssign}
+                                >
                                     <div className="space-y-2 text-sm">
                                         <p>
                                             <span className="text-muted-foreground">
@@ -411,90 +380,73 @@ export default function TenantShow({
                                                 : 'Selecciona un plan'}
                                         </p>
                                     </div>
-                                    <DialogFooter className="gap-2">
-                                        <DialogClose asChild>
-                                            <Button variant="secondary">
-                                                Cancelar
-                                            </Button>
-                                        </DialogClose>
-                                        <Button
-                                            onClick={handleAssign}
-                                            disabled={
-                                                assignProcessing ||
-                                                !selectedPlanId
-                                            }
-                                            data-testid="confirm-assign-plan-btn"
-                                        >
-                                            Asignar
-                                        </Button>
-                                    </DialogFooter>
-                                </DialogContent>
-                            </Dialog>
+                                </ConfirmDialog>
+                            </div>
                         </div>
                     </div>
-                </CardContent>
-            </Card>
+                </SectionCard>
+            </div>
 
-            <Card data-testid="orders-card">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <ShoppingCart className="h-4 w-4" />
-                        Órdenes
-                    </CardTitle>
-                    <CardDescription>
-                        Órdenes de compra creadas por este inquilino.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
+            <div data-testid="orders-card">
+                <ListCard
+                    title={
+                        <span className="flex items-center gap-2">
+                            <ShoppingCart
+                                className="h-4 w-4"
+                                aria-hidden="true"
+                            />
+                            Órdenes
+                        </span>
+                    }
+                    description="Órdenes de compra creadas por este inquilino."
+                >
                     {orders.length === 0 ? (
-                        <p
-                            className="text-sm text-muted-foreground"
-                            data-testid="no-orders"
-                        >
-                            Este inquilino todavía no tiene órdenes.
-                        </p>
+                        <EmptyState
+                            icon={ShoppingCart}
+                            title="Este inquilino todavía no tiene órdenes."
+                            testId="no-orders"
+                        />
                     ) : (
-                        <div className="space-y-3" data-testid="orders-list">
-                            {orders.map((order) => (
-                                <div
-                                    key={order.id}
-                                    className="flex items-center justify-between rounded-lg border p-3"
-                                >
-                                    <div className="space-y-1">
-                                        <div className="flex items-center gap-2">
-                                            <span className="font-medium">
-                                                {order.buyable?.name ??
-                                                    'Desconocido'}
-                                            </span>
-                                            <Badge
-                                                variant={
-                                                    order.status === 'paid'
-                                                        ? 'default'
-                                                        : order.status ===
-                                                            'cancelled'
-                                                          ? 'destructive'
-                                                          : 'secondary'
-                                                }
-                                            >
-                                                {ORDER_STATUS_LABELS[
-                                                    order.status
-                                                ] ?? order.status}
-                                            </Badge>
+                        <div data-testid="orders-list">
+                            {orders.map((order) => {
+                                const orderStatusConfig = resolveStatusConfig(
+                                    ORDER_STATUS_CONFIG,
+                                    order.status,
+                                );
+
+                                return (
+                                    <ListRow key={order.id}>
+                                        <div className="space-y-1">
+                                            <div className="flex items-center gap-2">
+                                                <span className="font-medium">
+                                                    {order.buyable?.name ??
+                                                        'Desconocido'}
+                                                </span>
+                                                <StatusBadge
+                                                    tone={
+                                                        orderStatusConfig.tone
+                                                    }
+                                                >
+                                                    {orderStatusConfig.label}
+                                                </StatusBadge>
+                                            </div>
+                                            <div className="text-sm text-muted-foreground">
+                                                {formatPrice(order.total_cents)}
+                                            </div>
+                                            <div className="text-xs text-muted-foreground">
+                                                {formatDateTime(
+                                                    order.created_at,
+                                                )}
+                                            </div>
                                         </div>
-                                        <div className="text-sm text-muted-foreground">
-                                            {formatPrice(order.total_cents)}
-                                        </div>
-                                        <div className="text-xs text-muted-foreground">
-                                            {formatDateTime(order.created_at)}
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
+                                    </ListRow>
+                                );
+                            })}
                         </div>
                     )}
-                </CardContent>
-            </Card>
-        </div>
+                </ListCard>
+            </div>
+        </PageShell>
     );
 }
 

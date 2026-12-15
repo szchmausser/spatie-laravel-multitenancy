@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Pagination } from '@/components/landlord/pagination';
+import { EmptyState } from '@/components/shared/empty-state';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { featureDisplayLabel } from '@/lib/features';
@@ -218,22 +220,16 @@ function FeatureChanges({
                 <div className="flex flex-wrap items-center gap-1 text-xs">
                     <span className="text-muted-foreground">Funciones:</span>
                     {diff.added.map((f) => (
-                        <span
-                            key={f}
-                            className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-                        >
-                            <Check className="h-2.5 w-2.5" />
+                        <Badge key={f} variant="success">
+                            <Check className="h-2.5 w-2.5" aria-hidden="true" />
                             {featureLabel(f)}
-                        </span>
+                        </Badge>
                     ))}
                     {diff.removed.map((f) => (
-                        <span
-                            key={f}
-                            className="inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-0.5 text-red-700 dark:bg-red-950 dark:text-red-300"
-                        >
-                            <X className="h-2.5 w-2.5" />
+                        <Badge key={f} variant="destructive">
+                            <X className="h-2.5 w-2.5" aria-hidden="true" />
                             {featureLabel(f)}
-                        </span>
+                        </Badge>
                     ))}
                 </div>
             )}
@@ -241,13 +237,10 @@ function FeatureChanges({
                 <div className="flex flex-wrap items-center gap-1 text-xs">
                     <span className="text-muted-foreground">Funciones:</span>
                     {diff.removed.map((f) => (
-                        <span
-                            key={f}
-                            className="inline-flex items-center gap-0.5 rounded-full bg-red-50 px-2 py-0.5 text-red-700 dark:bg-red-950 dark:text-red-300"
-                        >
-                            <X className="h-2.5 w-2.5" />
+                        <Badge key={f} variant="destructive">
+                            <X className="h-2.5 w-2.5" aria-hidden="true" />
                             {featureLabel(f)}
-                        </span>
+                        </Badge>
                     ))}
                 </div>
             )}
@@ -279,34 +272,26 @@ export default function SubscriptionHistory({
     };
 
     return (
-        <div className="p-6">
-            <div className="mb-6 flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold">
-                        Historial de suscripciones — {tenant.name}
-                    </h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Todos los eventos de suscripción registrados para este
-                        inquilino, ordenados por fecha.
-                    </p>
-                </div>
-                <div className="flex shrink-0 gap-2">
+        <PageShell>
+            <PageHeader
+                title={`Historial de suscripciones — ${tenant.name}`}
+                description="Todos los eventos de suscripción registrados para este inquilino, ordenados por fecha."
+                actions={
                     <Button variant="outline" asChild>
                         <Link href={tenantShow(tenant.id).url}>
-                            <ArrowLeft className="h-4 w-4" />
+                            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                             Volver al inquilino
                         </Link>
                     </Button>
-                </div>
-            </div>
+                }
+            />
 
             {history.data.length === 0 ? (
-                <p
-                    className="text-sm text-muted-foreground"
-                    data-testid="empty-history"
-                >
-                    Todavía no hay eventos en el historial.
-                </p>
+                <EmptyState
+                    icon={History}
+                    title="Todavía no hay eventos en el historial."
+                    testId="empty-history"
+                />
             ) : (
                 <>
                     <div className="space-y-4" data-testid="history-list">
@@ -435,7 +420,7 @@ export default function SubscriptionHistory({
                                                 <div className="flex items-center justify-center py-2">
                                                     <RotateCcw className="h-5 w-5 text-muted-foreground" />
                                                 </div>
-                                                <div className="flex items-center justify-center rounded-lg border border-dashed border-muted p-4 text-sm text-muted-foreground">
+                                                <div className="flex items-center justify-center rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
                                                     Vuelve al plan gratuito
                                                 </div>
                                             </div>
@@ -563,7 +548,7 @@ export default function SubscriptionHistory({
                     />
                 </>
             )}
-        </div>
+        </PageShell>
     );
 }
 

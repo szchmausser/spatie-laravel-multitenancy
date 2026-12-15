@@ -1,17 +1,16 @@
 import { useForm } from '@inertiajs/react';
-import { Bell, Send, Eye, ArrowLeft, Users } from 'lucide-react';
-import { useState, useMemo } from 'react';
+import { ArrowLeft, Bell, Eye, Send, Users } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import InputError from '@/components/input-error';
+import { Field } from '@/components/shared/field';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { SectionCard } from '@/components/shared/section-card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import {
     preview as previewRoute,
     send as sendRoute,
@@ -130,85 +129,79 @@ export default function ComposeNotification({
               : null;
 
     return (
-        <div className="p-6">
-            <div className="mb-6">
-                <h1 className="text-2xl font-bold">
-                    {isPreviewMode
+        <PageShell>
+            <PageHeader
+                title={
+                    isPreviewMode
                         ? 'Vista previa de la notificación'
-                        : 'Enviar notificación'}
-                </h1>
-                <p className="mt-1 text-sm text-muted-foreground">
-                    {isPreviewMode
+                        : 'Enviar notificación'
+                }
+                description={
+                    isPreviewMode
                         ? 'Revisa los conteos de destinatarios antes de enviar.'
-                        : 'Redacta y envía una notificación a usuarios inquilinos.'}
-                </p>
-            </div>
+                        : 'Redacta y envía una notificación a usuarios inquilinos.'
+                }
+            />
 
-            {/* Compose Form */}
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Bell className="h-5 w-5" />
+            <SectionCard
+                title={
+                    <span className="flex items-center gap-2">
+                        <Bell className="h-5 w-5" aria-hidden="true" />
                         {isPreviewMode
                             ? 'Vista previa de la notificación'
                             : 'Redactar mensaje'}
-                    </CardTitle>
-                    <CardDescription>
-                        {isPreviewMode
-                            ? 'Vista previa de solo lectura de la notificación.'
-                            : 'Escribe el mensaje de la notificación y selecciona los destinatarios.'}
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
+                    </span>
+                }
+                description={
+                    isPreviewMode
+                        ? 'Vista previa de solo lectura de la notificación.'
+                        : 'Escribe el mensaje de la notificación y selecciona los destinatarios.'
+                }
+            >
+                <div className="space-y-6">
                     {/* Title */}
-                    <div className="space-y-2">
-                        <Label htmlFor="title">Título (opcional)</Label>
+                    <Field
+                        label="Título (opcional)"
+                        id="title"
+                        error={errors.title}
+                    >
                         <Input
-                            id="title"
                             value={data.title}
                             onChange={(e) => setData('title', e.target.value)}
                             placeholder="Título de la notificación..."
                             disabled={isPreviewMode}
                             data-testid="notification-title"
                         />
-                    </div>
+                    </Field>
 
                     {/* Message */}
                     <div className="space-y-2">
-                        <Label htmlFor="message">Mensaje *</Label>
-                        <textarea
+                        <Field
+                            label="Mensaje *"
                             id="message"
-                            value={data.message}
-                            onChange={(
-                                e: React.ChangeEvent<HTMLTextAreaElement>,
-                            ) => setData('message', e.target.value)}
-                            placeholder="Escribe tu mensaje de notificación..."
-                            rows={5}
-                            maxLength={5000}
-                            disabled={isPreviewMode}
-                            className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                            data-testid="notification-message"
-                        />
-                        <div className="flex justify-between text-xs text-muted-foreground">
-                            {errors.message && (
-                                <span className="text-destructive">
-                                    {errors.message}
-                                </span>
-                            )}
-                            <span className="ml-auto">
-                                {data.message.length}/5000
-                            </span>
+                            error={errors.message}
+                        >
+                            <Textarea
+                                value={data.message}
+                                onChange={(
+                                    e: React.ChangeEvent<HTMLTextAreaElement>,
+                                ) => setData('message', e.target.value)}
+                                placeholder="Escribe tu mensaje de notificación..."
+                                rows={5}
+                                maxLength={5000}
+                                disabled={isPreviewMode}
+                                data-testid="notification-message"
+                            />
+                        </Field>
+                        <div className="flex justify-end text-xs text-muted-foreground">
+                            <span>{data.message.length}/5000</span>
                         </div>
                     </div>
 
                     {/* Tenant Selection */}
                     <div className="space-y-3">
                         <Label>Seleccionar inquilinos *</Label>
-                        {errors.tenant_ids && (
-                            <p className="text-sm text-destructive">
-                                {errors.tenant_ids}
-                            </p>
-                        )}
+                        <InputError message={errors.tenant_ids} />
                         <div className="space-y-3 rounded-lg border p-4">
                             <div className="flex items-center gap-2">
                                 <Checkbox
@@ -229,7 +222,7 @@ export default function ComposeNotification({
                                 {tenants.map((tenant) => (
                                     <div
                                         key={tenant.id}
-                                        className="flex items-center gap-2"
+                                        className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-muted/40"
                                     >
                                         <Checkbox
                                             id={`tenant-${tenant.id}`}
@@ -260,7 +253,7 @@ export default function ComposeNotification({
                     {/* Role Filter */}
                     <div className="space-y-3">
                         <Label>Filtrar por rol</Label>
-                        <div className="flex gap-4">
+                        <div className="flex flex-wrap gap-4">
                             {AVAILABLE_ROLES.map((role) => (
                                 <div
                                     key={role.value}
@@ -301,10 +294,12 @@ export default function ComposeNotification({
                                 Total de destinatarios: {totalRecipients}
                             </p>
                             {totalRecipients === 0 && (
-                                <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
-                                    Ningún destinatario recibirá esta
-                                    notificación.
-                                </p>
+                                <Alert variant="attention">
+                                    <AlertDescription>
+                                        Ningún destinatario recibirá esta
+                                        notificación.
+                                    </AlertDescription>
+                                </Alert>
                             )}
                         </div>
                     )}
@@ -312,26 +307,30 @@ export default function ComposeNotification({
                         {!isPreviewMode ? (
                             <Button
                                 onClick={handlePreview}
+                                loading={processing}
+                                loadingText="Vista previa"
                                 disabled={
-                                    processing ||
                                     data.tenant_ids.length === 0 ||
                                     !data.message
                                 }
                                 data-testid="preview-btn"
                             >
-                                <Eye className="mr-2 h-4 w-4" />
+                                <Eye className="h-4 w-4" aria-hidden="true" />
                                 Vista previa
                             </Button>
                         ) : (
                             <>
                                 <Button
                                     onClick={handleSend}
-                                    disabled={
-                                        processing || totalRecipients === 0
-                                    }
+                                    loading={processing}
+                                    loadingText="Enviar"
+                                    disabled={totalRecipients === 0}
                                     data-testid="send-btn"
                                 >
-                                    <Send className="mr-2 h-4 w-4" />
+                                    <Send
+                                        className="h-4 w-4"
+                                        aria-hidden="true"
+                                    />
                                     Enviar
                                 </Button>
                                 <Button
@@ -339,7 +338,10 @@ export default function ComposeNotification({
                                     onClick={handleEdit}
                                     data-testid="edit-btn"
                                 >
-                                    <ArrowLeft className="mr-2 h-4 w-4" />
+                                    <ArrowLeft
+                                        className="h-4 w-4"
+                                        aria-hidden="true"
+                                    />
                                     Editar
                                 </Button>
                             </>
@@ -350,68 +352,64 @@ export default function ComposeNotification({
                             {previewDisabledReason}
                         </p>
                     )}
-                </CardContent>
-            </Card>
+                </div>
+            </SectionCard>
 
             {/* Preview Results */}
             {isPreviewMode && preview && preview.length > 0 && (
-                <Card className="mt-6">
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Users className="h-5 w-5" />
+                <SectionCard
+                    title={
+                        <span className="flex items-center gap-2">
+                            <Users className="h-5 w-5" aria-hidden="true" />
                             Conteo de destinatarios
-                        </CardTitle>
-                        <CardDescription>
-                            Número de usuarios que recibirán esta notificación
-                            por inquilino.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="rounded-lg border">
-                            <table
-                                className="w-full text-sm"
-                                data-testid="preview-table"
-                            >
-                                <thead>
-                                    <tr className="border-b bg-muted/50">
-                                        <th className="px-4 py-2 text-left font-medium">
-                                            Inquilino
-                                        </th>
-                                        <th className="px-4 py-2 text-right font-medium">
-                                            Destinatarios
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {preview.map((entry) => (
-                                        <tr
-                                            key={entry.tenant_id}
-                                            className="border-b last:border-b-0"
-                                            data-testid={`preview-row-${entry.tenant_id}`}
-                                        >
-                                            <td className="px-4 py-2">
-                                                {entry.tenant_name}
-                                            </td>
-                                            <td className="px-4 py-2 text-right">
-                                                {entry.recipient_count}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                                <tfoot>
-                                    <tr className="bg-muted/30 font-medium">
-                                        <td className="px-4 py-2">Total</td>
+                        </span>
+                    }
+                    description="Número de usuarios que recibirán esta notificación por inquilino."
+                >
+                    <div className="overflow-x-auto rounded-lg border">
+                        <table
+                            className="w-full text-sm"
+                            data-testid="preview-table"
+                        >
+                            <thead>
+                                <tr className="border-b bg-muted/50">
+                                    <th className="px-4 py-2 text-left font-medium">
+                                        Inquilino
+                                    </th>
+                                    <th className="px-4 py-2 text-right font-medium">
+                                        Destinatarios
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {preview.map((entry) => (
+                                    <tr
+                                        key={entry.tenant_id}
+                                        className="border-b last:border-b-0"
+                                        data-testid={`preview-row-${entry.tenant_id}`}
+                                    >
+                                        <td className="px-4 py-2">
+                                            {entry.tenant_name}
+                                        </td>
                                         <td className="px-4 py-2 text-right">
-                                            {totalRecipients}
+                                            {entry.recipient_count}
                                         </td>
                                     </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                    </CardContent>
-                </Card>
+                                ))}
+                            </tbody>
+                            <tfoot>
+                                <tr className="bg-muted/30 font-medium">
+                                    <td className="px-4 py-2">Total</td>
+                                    <td className="px-4 py-2 text-right">
+                                        {totalRecipients}
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </SectionCard>
             )}
-        </div>
+        </PageShell>
     );
 }
 

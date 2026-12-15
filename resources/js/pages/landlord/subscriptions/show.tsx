@@ -8,21 +8,16 @@ import {
     CheckCircle2,
     XCircle,
 } from 'lucide-react';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { SectionCard } from '@/components/shared/section-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { featureDisplayLabel } from '@/lib/features';
 import {
-    statusVariant,
-    SUBSCRIPTION_STATUS_LABELS,
-} from '@/lib/subscription-utils';
+    resolveStatusConfig,
+    SUBSCRIPTION_STATUS_CONFIG,
+} from '@/lib/status-labels';
 import { formatPrice, formatDateTime, formatDate } from '@/lib/utils';
 import { index as subscriptionsIndex } from '@/routes/landlord/subscriptions';
 import { show as tenantShow } from '@/routes/landlord/tenants';
@@ -42,175 +37,177 @@ export default function SubscriptionShow({
     const features = Object.entries(subscription.plan?.features ?? {})
         .filter(([, enabled]) => enabled)
         .map(([key]) => key);
+    const statusConfig = resolveStatusConfig(
+        SUBSCRIPTION_STATUS_CONFIG,
+        subscription.status,
+    );
 
     return (
-        <div className="p-6">
-            <div className="mb-6 flex items-center justify-between">
-                <h1 className="text-2xl font-bold">
-                    Suscripción #{subscription.id}
-                </h1>
-                <div className="flex shrink-0 gap-2">
+        <PageShell>
+            <PageHeader
+                title={`Suscripción #${subscription.id}`}
+                actions={
                     <Button variant="outline" asChild>
                         <Link href={subscriptionsIndex().url}>
-                            <ArrowLeft className="h-4 w-4" />
+                            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                             Volver
                         </Link>
                     </Button>
-                </div>
-            </div>
+                }
+            />
 
-            <div className="space-y-4">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Estado</CardTitle>
-                        <CardDescription>
-                            Estado actual de la suscripción.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                        <div className="flex items-center gap-2">
-                            <Badge
-                                variant={statusVariant(subscription.status)}
-                                data-testid="subscription-status"
-                            >
-                                {SUBSCRIPTION_STATUS_LABELS[
-                                    subscription.status
-                                ] ?? subscription.status}
-                            </Badge>
+            <div className="flex flex-col gap-4">
+                <SectionCard
+                    title="Estado"
+                    description="Estado actual de la suscripción."
+                >
+                    <div className="space-y-4">
+                        <StatusBadge
+                            tone={statusConfig.tone}
+                            testId="subscription-status"
+                        >
+                            {statusConfig.label}
+                        </StatusBadge>
+                        <dl className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid gap-1">
+                                <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                                    <Calendar
+                                        className="h-4 w-4"
+                                        aria-hidden="true"
+                                    />
+                                    Creada
+                                </dt>
+                                <dd
+                                    className="text-sm font-medium"
+                                    data-testid="subscription-created"
+                                >
+                                    {formatDateTime(subscription.created_at)}
+                                </dd>
+                            </div>
+                            {subscription.trial_ends_at && (
+                                <div className="grid gap-1">
+                                    <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                                        <Clock
+                                            className="h-4 w-4"
+                                            aria-hidden="true"
+                                        />
+                                        Fin de prueba
+                                    </dt>
+                                    <dd className="text-sm font-medium">
+                                        {formatDate(subscription.trial_ends_at)}
+                                    </dd>
+                                </div>
+                            )}
+                            {subscription.ends_at && (
+                                <div className="grid gap-1">
+                                    <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                                        <XCircle
+                                            className="h-4 w-4"
+                                            aria-hidden="true"
+                                        />
+                                        Termina
+                                    </dt>
+                                    <dd className="text-sm font-medium">
+                                        {formatDate(subscription.ends_at)}
+                                    </dd>
+                                </div>
+                            )}
+                        </dl>
+                    </div>
+                </SectionCard>
+
+                <SectionCard
+                    title="Inquilino"
+                    description="El inquilino que tiene esta suscripción."
+                >
+                    {subscription.tenant && (
+                        <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                                <Building
+                                    className="h-4 w-4 text-muted-foreground"
+                                    aria-hidden="true"
+                                />
+                                <Link
+                                    href={
+                                        tenantShow(subscription.tenant.id).url
+                                    }
+                                    className="font-medium hover:underline"
+                                    data-testid="subscription-tenant-link"
+                                >
+                                    {subscription.tenant.name}
+                                </Link>
+                            </div>
+                            <p className="text-sm text-muted-foreground">
+                                {subscription.tenant.domain} ·{' '}
+                                {subscription.tenant.database}
+                            </p>
                         </div>
-                        <div className="grid gap-2">
-                            <Label className="flex items-center gap-2">
-                                <Calendar className="h-4 w-4" />
-                                Creada
-                            </Label>
-                            <div
-                                className="flex h-9 w-full items-center rounded-md border border-input bg-muted/30 px-3 text-sm"
-                                data-testid="subscription-created"
-                            >
-                                {formatDateTime(subscription.created_at)}
-                            </div>
-                        </div>
-                        {subscription.trial_ends_at && (
-                            <div className="grid gap-2">
-                                <Label className="flex items-center gap-2">
-                                    <Clock className="h-4 w-4" />
-                                    Fin de prueba
-                                </Label>
-                                <div className="flex h-9 w-full items-center rounded-md border border-input bg-muted/30 px-3 text-sm">
-                                    {formatDate(subscription.trial_ends_at)}
-                                </div>
-                            </div>
-                        )}
-                        {subscription.ends_at && (
-                            <div className="grid gap-2">
-                                <Label className="flex items-center gap-2">
-                                    <XCircle className="h-4 w-4" />
-                                    Termina
-                                </Label>
-                                <div className="flex h-9 w-full items-center rounded-md border border-input bg-muted/30 px-3 text-sm">
-                                    {formatDate(subscription.ends_at)}
-                                </div>
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
+                    )}
+                </SectionCard>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Inquilino</CardTitle>
-                        <CardDescription>
-                            El inquilino que tiene esta suscripción.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        {subscription.tenant && (
-                            <div className="space-y-2">
-                                <div className="flex items-center gap-2">
-                                    <Building className="h-4 w-4 text-muted-foreground" />
-                                    <a
-                                        href={
-                                            tenantShow(subscription.tenant.id)
-                                                .url
-                                        }
-                                        className="font-medium hover:underline"
-                                        data-testid="subscription-tenant-link"
-                                    >
-                                        {subscription.tenant.name}
-                                    </a>
-                                </div>
-                                <p className="text-sm text-muted-foreground">
-                                    {subscription.tenant.domain} ·{' '}
-                                    {subscription.tenant.database}
-                                </p>
+                <SectionCard
+                    title="Plan"
+                    description="El plan asignado a esta suscripción."
+                >
+                    {subscription.plan && (
+                        <div className="space-y-3">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Package
+                                    className="h-4 w-4 text-muted-foreground"
+                                    aria-hidden="true"
+                                />
+                                <span
+                                    className="font-medium"
+                                    data-testid="subscription-plan-name"
+                                >
+                                    {subscription.plan.name}
+                                </span>
+                                <Badge variant="outline">
+                                    {subscription.plan.slug}
+                                </Badge>
                             </div>
-                        )}
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Plan</CardTitle>
-                        <CardDescription>
-                            El plan asignado a esta suscripción.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                        {subscription.plan && (
-                            <>
-                                <div className="flex items-center gap-2">
-                                    <Package className="h-4 w-4 text-muted-foreground" />
-                                    <span
-                                        className="font-medium"
-                                        data-testid="subscription-plan-name"
-                                    >
-                                        {subscription.plan.name}
-                                    </span>
-                                    <Badge variant="outline">
-                                        {subscription.plan.slug}
-                                    </Badge>
-                                </div>
-                                <p className="text-sm text-muted-foreground">
-                                    {formatPrice(subscription.plan.price_cents)}
-                                    /mes
+                            <p className="text-sm text-muted-foreground">
+                                {formatPrice(subscription.plan.price_cents)}
+                                /mes
+                            </p>
+                            {subscription.plan.description && (
+                                <p className="max-w-2xl text-sm text-muted-foreground">
+                                    {subscription.plan.description}
                                 </p>
-                                {subscription.plan.description && (
-                                    <p className="max-w-2xl text-sm text-muted-foreground">
-                                        {subscription.plan.description}
+                            )}
+                            <div className="pt-2">
+                                <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                    Funciones habilitadas
+                                </p>
+                                {features.length === 0 ? (
+                                    <p className="mt-1 text-sm text-muted-foreground">
+                                        Sin funciones habilitadas.
                                     </p>
+                                ) : (
+                                    <ul
+                                        className="mt-2 space-y-1"
+                                        data-testid="subscription-features"
+                                    >
+                                        {features.map((feature) => (
+                                            <li
+                                                key={feature}
+                                                className="flex items-center gap-2 text-sm"
+                                            >
+                                                <CheckCircle2
+                                                    className="h-4 w-4 text-success"
+                                                    aria-hidden="true"
+                                                />
+                                                {featureDisplayLabel(feature)}
+                                            </li>
+                                        ))}
+                                    </ul>
                                 )}
-                                <div className="pt-2">
-                                    <Label className="text-xs tracking-wide text-muted-foreground uppercase">
-                                        Funciones habilitadas
-                                    </Label>
-                                    {features.length === 0 ? (
-                                        <p className="mt-1 text-sm text-muted-foreground">
-                                            Sin funciones habilitadas.
-                                        </p>
-                                    ) : (
-                                        <ul
-                                            className="mt-2 space-y-1"
-                                            data-testid="subscription-features"
-                                        >
-                                            {features.map((feature) => (
-                                                <li
-                                                    key={feature}
-                                                    className="flex items-center gap-2 text-sm"
-                                                >
-                                                    <CheckCircle2 className="h-4 w-4 text-green-600" />
-                                                    {featureDisplayLabel(
-                                                        feature,
-                                                    )}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                </div>
-                            </>
-                        )}
-                    </CardContent>
-                </Card>
+                            </div>
+                        </div>
+                    )}
+                </SectionCard>
             </div>
-        </div>
+        </PageShell>
     );
 }
 

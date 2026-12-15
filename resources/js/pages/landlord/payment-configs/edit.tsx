@@ -1,7 +1,8 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { Head, useForm } from '@inertiajs/react';
+import InputError from '@/components/input-error';
+import { Field } from '@/components/shared/field';
+import { FormPage, SubmitButton } from '@/components/shared/form';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -51,26 +52,25 @@ export default function PaymentConfigEdit({
         <>
             <Head title="Editar Cuenta" />
 
-            <div className="flex h-full flex-1 flex-col gap-6 p-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">
-                            Editar Cuenta Bancaria
-                        </h1>
-                        <p className="mt-1 text-sm text-muted-foreground">
-                            Modificar los datos de la cuenta receptora
-                        </p>
-                    </div>
-                    <Button variant="outline" asChild>
-                        <Link href="/admin/payment-configs">
-                            <X className="h-4 w-4" />
-                            Cancelar
-                        </Link>
-                    </Button>
-                </div>
-
-                <form onSubmit={handleSubmit} className="max-w-2xl space-y-8">
-                    {/* Type - read only badge */}
+            <FormPage
+                title="Editar Cuenta Bancaria"
+                description="Modificar los datos de la cuenta receptora"
+                backHref="/admin/payment-configs"
+                submit={
+                    <SubmitButton
+                        form="payment-config-form"
+                        processing={processing}
+                        processingLabel="Guardando..."
+                    >
+                        Actualizar Cuenta
+                    </SubmitButton>
+                }
+            >
+                <form
+                    id="payment-config-form"
+                    onSubmit={handleSubmit}
+                    className="max-w-2xl space-y-6"
+                >
                     <div className="space-y-2">
                         <Label>Tipo de Cuenta</Label>
                         <div>
@@ -80,83 +80,62 @@ export default function PaymentConfigEdit({
                         </div>
                     </div>
 
-                    {/* Label */}
-                    <div className="space-y-2">
-                        <Label htmlFor="label">Etiqueta</Label>
+                    <Field label="Etiqueta" id="label" error={errors.label}>
                         <Input
-                            id="label"
                             data-testid="input-label"
                             value={data.label}
                             onChange={(e) => setData('label', e.target.value)}
                         />
-                        {errors.label && (
-                            <p className="text-sm text-destructive">
-                                {errors.label}
-                            </p>
-                        )}
-                    </div>
+                    </Field>
 
-                    {/* Bank Name */}
-                    <div className="space-y-2">
-                        <Label htmlFor="bank_name">Banco</Label>
+                    <Field
+                        label="Banco"
+                        id="bank_name"
+                        error={errors.bank_name}
+                    >
                         <Input
-                            id="bank_name"
                             data-testid="input-bank-name"
                             value={data.bank_name}
                             onChange={(e) =>
                                 setData('bank_name', e.target.value)
                             }
                         />
-                        {errors.bank_name && (
-                            <p className="text-sm text-destructive">
-                                {errors.bank_name}
-                            </p>
-                        )}
-                    </div>
+                    </Field>
 
-                    {/* Account Number (dynamic label) */}
-                    <div className="space-y-2">
-                        <Label htmlFor="account_number">
-                            {isPagoMovil ? 'Teléfono' : 'Número de Cuenta'}
-                        </Label>
+                    <Field
+                        label={isPagoMovil ? 'Teléfono' : 'Número de Cuenta'}
+                        id="account_number"
+                        error={errors.account_number}
+                    >
                         <Input
-                            id="account_number"
                             data-testid="input-account-number"
                             value={data.account_number}
                             onChange={(e) =>
                                 setData('account_number', e.target.value)
                             }
                         />
-                        {errors.account_number && (
-                            <p className="text-sm text-destructive">
-                                {errors.account_number}
-                            </p>
-                        )}
-                    </div>
+                    </Field>
 
-                    {/* Account Holder */}
-                    <div className="space-y-2">
-                        <Label htmlFor="account_holder">Titular</Label>
+                    <Field
+                        label="Titular"
+                        id="account_holder"
+                        error={errors.account_holder}
+                    >
                         <Input
-                            id="account_holder"
                             data-testid="input-account-holder"
                             value={data.account_holder}
                             onChange={(e) =>
                                 setData('account_holder', e.target.value)
                             }
                         />
-                        {errors.account_holder && (
-                            <p className="text-sm text-destructive">
-                                {errors.account_holder}
-                            </p>
-                        )}
-                    </div>
+                    </Field>
 
-                    {/* Holder ID */}
-                    <div className="space-y-2">
-                        <Label htmlFor="holder_id">RIF / Cédula</Label>
+                    <Field
+                        label="RIF / Cédula"
+                        id="holder_id"
+                        error={errors.holder_id}
+                    >
                         <Input
-                            id="holder_id"
                             data-testid="input-holder-id"
                             value={data.holder_id}
                             onChange={(e) =>
@@ -164,38 +143,28 @@ export default function PaymentConfigEdit({
                             }
                             maxLength={20}
                         />
-                        {errors.holder_id && (
-                            <p className="text-sm text-destructive">
-                                {errors.holder_id}
-                            </p>
-                        )}
-                    </div>
+                    </Field>
 
-                    {/* Is Active */}
-                    <div className="flex items-center gap-2">
-                        <Checkbox
-                            id="is_active"
-                            checked={data.is_active}
-                            onCheckedChange={(checked) =>
-                                setData('is_active', checked === true)
-                            }
-                        />
-                        <Label htmlFor="is_active" className="cursor-pointer">
-                            Cuenta activa
-                        </Label>
-                        {errors.is_active && (
-                            <p className="text-sm text-destructive">
-                                {errors.is_active}
-                            </p>
-                        )}
+                    <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                            <Checkbox
+                                id="is_active"
+                                checked={data.is_active}
+                                onCheckedChange={(checked) =>
+                                    setData('is_active', checked === true)
+                                }
+                            />
+                            <Label
+                                htmlFor="is_active"
+                                className="cursor-pointer"
+                            >
+                                Cuenta activa
+                            </Label>
+                        </div>
+                        <InputError message={errors.is_active} />
                     </div>
-
-                    {/* Submit */}
-                    <Button type="submit" disabled={processing}>
-                        {processing ? 'Guardando...' : 'Actualizar Cuenta'}
-                    </Button>
                 </form>
-            </div>
+            </FormPage>
         </>
     );
 }

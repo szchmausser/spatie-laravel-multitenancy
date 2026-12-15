@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
 import { ServerPagination } from '@/components/landlord/pagination';
 import { StatusBadge } from '@/components/landlord/status-badge';
-import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/shared/empty-state';
+import { ListCard } from '@/components/shared/list';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import {
@@ -217,25 +218,25 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
     return (
         <>
             <Head title="Alertas del Sistema" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-lg p-4">
-                <div className="flex items-center gap-3">
-                    <h1 className="text-2xl font-bold">Alertas del Sistema</h1>
-                    {newCount > 0 && (
-                        <Badge variant="destructive">{newCount} nuevas</Badge>
-                    )}
-                    {unreadCount > 0 && (
-                        <Badge
-                            variant="outline"
-                            className="border-amber-300 bg-amber-50 text-amber-700"
-                        >
-                            {unreadCount} sin leer
-                        </Badge>
-                    )}
-                </div>
-                <p className="text-sm text-muted-foreground">
-                    Monitoreo de incidentes automáticos del sistema de
-                    conciliación.
-                </p>
+            <PageShell density="dense">
+                <PageHeader
+                    title="Alertas del Sistema"
+                    description="Monitoreo de incidentes automáticos del sistema de conciliación."
+                    meta={
+                        <>
+                            {newCount > 0 && (
+                                <StatusBadge tone="error">
+                                    {newCount} nuevas
+                                </StatusBadge>
+                            )}
+                            {unreadCount > 0 && (
+                                <StatusBadge tone="attention">
+                                    {unreadCount} sin leer
+                                </StatusBadge>
+                            )}
+                        </>
+                    }
+                />
 
                 {/* Filters */}
                 <FilterCard
@@ -340,9 +341,9 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                 </FilterCard>
 
                 {/* Alert list */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-base">
+                <ListCard
+                    title={
+                        <>
                             Alertas
                             {alerts.total > 0 && (
                                 <span className="ml-2 text-sm font-normal text-muted-foreground">
@@ -353,126 +354,121 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                                     )
                                 </span>
                             )}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {isEmpty ? (
-                            <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
-                                <Bell className="h-12 w-12 text-muted-foreground/40" />
-                                <p className="text-base font-medium text-muted-foreground">
-                                    No hay alertas de sistema
-                                </p>
-                                <p className="text-sm text-muted-foreground/60">
-                                    Cuando ocurran incidentes automáticos,
-                                    aparecerán aquí.
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="divide-y" data-testid="alerts-list">
-                                <div className="mb-3 flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <Checkbox
-                                            aria-label="Seleccionar no leídas visibles"
-                                            checked={allUnreadSelected}
-                                            onCheckedChange={(checked) =>
-                                                toggleSelectAllUnread(
-                                                    checked === true,
-                                                )
-                                            }
-                                            data-testid="select-all-unread"
-                                        />
-                                        <span className="text-sm text-muted-foreground">
-                                            Seleccionar no leídas
-                                        </span>
-                                    </div>
-                                    {visibleSelectedIds.size > 0 && (
-                                        <Button
-                                            size="sm"
-                                            onClick={handleBulkMarkRead}
-                                            disabled={bulkProcessing}
-                                            data-testid="bulk-mark-read-btn"
-                                        >
-                                            Marcar leídas (
-                                            {visibleSelectedIds.size})
-                                        </Button>
-                                    )}
+                        </>
+                    }
+                >
+                    {isEmpty ? (
+                        <EmptyState
+                            icon={Bell}
+                            title="No hay alertas de sistema"
+                            description="Cuando ocurran incidentes automáticos, aparecerán aquí."
+                        />
+                    ) : (
+                        <div className="divide-y" data-testid="alerts-list">
+                            <div className="mb-3 flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    <Checkbox
+                                        aria-label="Seleccionar no leídas visibles"
+                                        checked={allUnreadSelected}
+                                        onCheckedChange={(checked) =>
+                                            toggleSelectAllUnread(
+                                                checked === true,
+                                            )
+                                        }
+                                        data-testid="select-all-unread"
+                                    />
+                                    <span className="text-sm text-muted-foreground">
+                                        Seleccionar no leídas
+                                    </span>
                                 </div>
-                                {alerts.data.map((alert) => {
-                                    const severityConfig = resolveStatusConfig(
-                                        ALERT_SEVERITY_CONFIG,
-                                        alert.data.severity,
-                                    );
-                                    const title =
-                                        alert.data.title ?? alert.data.type;
-
-                                    return (
-                                        <div
-                                            key={alert.id}
-                                            className="flex items-start justify-between gap-4 py-4"
-                                            data-testid={`alert-row-${alert.id}`}
-                                        >
-                                            <div className="min-w-0 flex-1 space-y-2">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    {alert.read_at === null && (
-                                                        <Checkbox
-                                                            aria-label={`Marcar para leer: ${title}`}
-                                                            checked={visibleSelectedIds.has(
-                                                                alert.id,
-                                                            )}
-                                                            onCheckedChange={(
-                                                                checked,
-                                                            ) =>
-                                                                toggleSelected(
-                                                                    alert.id,
-                                                                    checked ===
-                                                                        true,
-                                                                )
-                                                            }
-                                                            data-testid={`alert-select-${alert.id}`}
-                                                        />
-                                                    )}
-                                                    <StatusBadge
-                                                        tone={
-                                                            severityConfig.tone
-                                                        }
-                                                    >
-                                                        {severityConfig.label}
-                                                    </StatusBadge>
-                                                    <span className="font-medium">
-                                                        {title}
-                                                    </span>
-                                                    {alert.read_at === null && (
-                                                        <span className="h-2 w-2 rounded-full bg-amber-500" />
-                                                    )}
-                                                </div>
-                                                <p className="line-clamp-2 text-sm text-muted-foreground">
-                                                    {alert.data.message}
-                                                </p>
-                                                <p className="text-xs text-muted-foreground/60">
-                                                    {timeAgo(alert.created_at)}
-                                                </p>
-                                            </div>
-                                            {alert.read_at === null && (
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    onClick={() =>
-                                                        markAsRead(alert.id)
-                                                    }
-                                                    data-testid={`mark-read-btn-${alert.id}`}
-                                                    className="shrink-0"
-                                                >
-                                                    <Check className="mr-1 h-4 w-4" />
-                                                    Leída
-                                                </Button>
-                                            )}
-                                        </div>
-                                    );
-                                })}
+                                {visibleSelectedIds.size > 0 && (
+                                    <Button
+                                        size="sm"
+                                        onClick={handleBulkMarkRead}
+                                        disabled={bulkProcessing}
+                                        data-testid="bulk-mark-read-btn"
+                                    >
+                                        Marcar leídas ({visibleSelectedIds.size}
+                                        )
+                                    </Button>
+                                )}
                             </div>
-                        )}
-                    </CardContent>
-                </Card>
+                            {alerts.data.map((alert) => {
+                                const severityConfig = resolveStatusConfig(
+                                    ALERT_SEVERITY_CONFIG,
+                                    alert.data.severity,
+                                );
+                                const title =
+                                    alert.data.title ?? alert.data.type;
+
+                                return (
+                                    <div
+                                        key={alert.id}
+                                        className="flex items-start justify-between gap-4 py-4"
+                                        data-testid={`alert-row-${alert.id}`}
+                                    >
+                                        <div className="min-w-0 flex-1 space-y-2">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                {alert.read_at === null && (
+                                                    <Checkbox
+                                                        aria-label={`Marcar para leer: ${title}`}
+                                                        checked={visibleSelectedIds.has(
+                                                            alert.id,
+                                                        )}
+                                                        onCheckedChange={(
+                                                            checked,
+                                                        ) =>
+                                                            toggleSelected(
+                                                                alert.id,
+                                                                checked ===
+                                                                    true,
+                                                            )
+                                                        }
+                                                        data-testid={`alert-select-${alert.id}`}
+                                                    />
+                                                )}
+                                                <StatusBadge
+                                                    tone={severityConfig.tone}
+                                                >
+                                                    {severityConfig.label}
+                                                </StatusBadge>
+                                                <span className="font-medium">
+                                                    {title}
+                                                </span>
+                                                {alert.read_at === null && (
+                                                    <span className="h-2 w-2 rounded-full bg-attention" />
+                                                )}
+                                            </div>
+                                            <p className="line-clamp-2 text-sm text-muted-foreground">
+                                                {alert.data.message}
+                                            </p>
+                                            <p className="text-xs text-muted-foreground/60">
+                                                {timeAgo(alert.created_at)}
+                                            </p>
+                                        </div>
+                                        {alert.read_at === null && (
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() =>
+                                                    markAsRead(alert.id)
+                                                }
+                                                data-testid={`mark-read-btn-${alert.id}`}
+                                                className="shrink-0"
+                                            >
+                                                <Check
+                                                    className="h-4 w-4"
+                                                    aria-hidden="true"
+                                                />
+                                                Leída
+                                            </Button>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </ListCard>
 
                 {/* Pagination */}
                 <ServerPagination
@@ -482,7 +478,7 @@ export default function AlertsIndex({ alerts, filters }: AlertPageProps) {
                     links={alerts.links}
                     onNavigate={() => setSelectedIds(new Set())}
                 />
-            </div>
+            </PageShell>
         </>
     );
 }

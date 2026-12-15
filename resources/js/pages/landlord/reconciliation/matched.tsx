@@ -1,5 +1,5 @@
 import { Head, router, usePoll } from '@inertiajs/react';
-import { CheckCircle2, RefreshCw } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useState } from 'react';
 import { ExpandToggleButton } from '@/components/landlord/expand-toggle-button';
 import { FilterActions, FilterCard } from '@/components/landlord/filter-bar';
@@ -7,7 +7,10 @@ import { ServerPagination } from '@/components/landlord/pagination';
 import { ReconTabs } from '@/components/landlord/recon-tabs';
 import { StatusBadge } from '@/components/landlord/status-badge';
 import { PaymentDetailsCard } from '@/components/payment-details-card';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { EmptyState } from '@/components/shared/empty-state';
+import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { PollingIndicator } from '@/components/shared/polling-indicator';
+import { TableCard } from '@/components/shared/table';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -141,24 +144,16 @@ export default function MatchedPayments({
     return (
         <>
             <Head title="Pagos Conciliados" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-lg p-4">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold">
-                            Pagos Conciliados
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Pagos conciliados — revisa coincidencias automáticas
-                            y manuales.
-                        </p>
-                    </div>
-                    {pollingInterval > 0 && (
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <RefreshCw className="h-3 w-3 animate-spin" />
-                            Actualizando cada {pollingInterval}s
-                        </div>
-                    )}
-                </div>
+            <PageShell density="dense">
+                <PageHeader
+                    title="Pagos Conciliados"
+                    description="Pagos conciliados — revisa coincidencias automáticas y manuales."
+                    actions={
+                        pollingInterval > 0 ? (
+                            <PollingIndicator seconds={pollingInterval} />
+                        ) : undefined
+                    }
+                />
 
                 <ReconTabs active="matched" />
 
@@ -233,196 +228,161 @@ export default function MatchedPayments({
                 </FilterCard>
 
                 {/* Table */}
-                <Card>
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium">
-                            {payments.total} pago(s) conciliado(s)
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {isEmpty ? (
-                            <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
-                                <CheckCircle2 className="h-10 w-10 text-muted-foreground/40" />
-                                <p className="text-sm text-muted-foreground">
-                                    No hay pagos conciliados
-                                </p>
-                            </div>
-                        ) : (
-                            <div className="overflow-x-auto">
-                                <table
-                                    className="w-full text-left text-sm"
-                                    data-testid="matched-payments-table"
-                                >
-                                    <thead>
-                                        <tr className={TABLE_HEADER_ROW_CLASS}>
-                                            <th className="w-8 px-4 py-3" />
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                ID
-                                            </th>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Inquilino
-                                            </th>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Monto
-                                            </th>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Tipo
-                                            </th>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Estado
-                                            </th>
-                                            <th
-                                                className={
-                                                    TABLE_HEADER_CELL_CLASS
-                                                }
-                                            >
-                                                Conciliado
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {payments.data.map((payment) => {
-                                            const expanded = expandedIds.has(
-                                                payment.id,
-                                            );
-                                            const matchStatus =
-                                                payment.payment_match
-                                                    ?.match_status;
-                                            const matchStatusConfig =
-                                                matchStatus
-                                                    ? resolveStatusConfig(
-                                                          MATCH_STATUS_CONFIG,
-                                                          matchStatus,
-                                                      )
-                                                    : null;
+                <TableCard title={`${payments.total} pago(s) conciliado(s)`}>
+                    {isEmpty ? (
+                        <EmptyState
+                            icon={CheckCircle2}
+                            title="No hay pagos conciliados"
+                        />
+                    ) : (
+                        <div className="overflow-x-auto">
+                            <table
+                                className="w-full text-left text-sm"
+                                data-testid="matched-payments-table"
+                            >
+                                <thead>
+                                    <tr className={TABLE_HEADER_ROW_CLASS}>
+                                        <th className="w-8 px-4 py-3" />
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            ID
+                                        </th>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Inquilino
+                                        </th>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Monto
+                                        </th>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Tipo
+                                        </th>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Estado
+                                        </th>
+                                        <th className={TABLE_HEADER_CELL_CLASS}>
+                                            Conciliado
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {payments.data.map((payment) => {
+                                        const expanded = expandedIds.has(
+                                            payment.id,
+                                        );
+                                        const matchStatus =
+                                            payment.payment_match?.match_status;
+                                        const matchStatusConfig = matchStatus
+                                            ? resolveStatusConfig(
+                                                  MATCH_STATUS_CONFIG,
+                                                  matchStatus,
+                                              )
+                                            : null;
 
-                                            return (
-                                                <tr
-                                                    key={payment.id}
-                                                    className="border-b last:border-0"
-                                                >
-                                                    <td className="py-3 pr-4">
-                                                        <ExpandToggleButton
-                                                            expanded={expanded}
-                                                            onToggle={() =>
-                                                                toggleExpand(
-                                                                    payment.id,
-                                                                )
-                                                            }
-                                                            ariaLabel={
-                                                                expanded
-                                                                    ? `Contraer detalle del pago ${payment.id}`
-                                                                    : `Expandir detalle del pago ${payment.id}`
-                                                            }
-                                                            testId={`expand-${payment.id}`}
-                                                        />
-                                                    </td>
-                                                    <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
-                                                        #{payment.id}
-                                                    </td>
-                                                    <td className="py-3 pr-4 font-medium">
-                                                        {payment.tenant.name}
-                                                    </td>
-                                                    <td className="py-3 pr-4">
-                                                        {formatPrice(
-                                                            payment.amount_cents,
-                                                        )}
-                                                    </td>
-                                                    <td className="py-3 pr-4">
+                                        return (
+                                            <tr
+                                                key={payment.id}
+                                                className="border-b last:border-0"
+                                            >
+                                                <td className="py-3 pr-4">
+                                                    <ExpandToggleButton
+                                                        expanded={expanded}
+                                                        onToggle={() =>
+                                                            toggleExpand(
+                                                                payment.id,
+                                                            )
+                                                        }
+                                                        ariaLabel={
+                                                            expanded
+                                                                ? `Contraer detalle del pago ${payment.id}`
+                                                                : `Expandir detalle del pago ${payment.id}`
+                                                        }
+                                                        testId={`expand-${payment.id}`}
+                                                    />
+                                                </td>
+                                                <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
+                                                    #{payment.id}
+                                                </td>
+                                                <td className="py-3 pr-4 font-medium">
+                                                    {payment.tenant.name}
+                                                </td>
+                                                <td className="py-3 pr-4">
+                                                    {formatPrice(
+                                                        payment.amount_cents,
+                                                    )}
+                                                </td>
+                                                <td className="py-3 pr-4">
+                                                    <StatusBadge
+                                                        tone={
+                                                            payment.match_type ===
+                                                            'auto'
+                                                                ? 'neutral'
+                                                                : 'attention'
+                                                        }
+                                                    >
+                                                        {payment.match_type ===
+                                                        'auto'
+                                                            ? 'Automático'
+                                                            : 'Manual'}
+                                                    </StatusBadge>
+                                                </td>
+                                                <td className="py-3 pr-4">
+                                                    {matchStatusConfig ? (
                                                         <StatusBadge
                                                             tone={
-                                                                payment.match_type ===
-                                                                'auto'
-                                                                    ? 'neutral'
-                                                                    : 'attention'
+                                                                matchStatusConfig.tone
                                                             }
                                                         >
-                                                            {payment.match_type ===
-                                                            'auto'
-                                                                ? 'Automático'
-                                                                : 'Manual'}
+                                                            {
+                                                                matchStatusConfig.label
+                                                            }
                                                         </StatusBadge>
-                                                    </td>
-                                                    <td className="py-3 pr-4">
-                                                        {matchStatusConfig ? (
-                                                            <StatusBadge
-                                                                tone={
-                                                                    matchStatusConfig.tone
-                                                                }
-                                                            >
-                                                                {
-                                                                    matchStatusConfig.label
-                                                                }
-                                                            </StatusBadge>
-                                                        ) : (
-                                                            <span className="text-xs text-muted-foreground">
-                                                                —
-                                                            </span>
-                                                        )}
-                                                    </td>
-                                                    <td className="py-3 pr-4 text-xs text-muted-foreground">
-                                                        {payment.payment_match
-                                                            ?.matched_at
-                                                            ? formatDateTime(
-                                                                  payment
-                                                                      .payment_match
-                                                                      .matched_at,
-                                                              )
-                                                            : '—'}
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })}
-                                    </tbody>
-                                </table>
+                                                    ) : (
+                                                        <span className="text-xs text-muted-foreground">
+                                                            —
+                                                        </span>
+                                                    )}
+                                                </td>
+                                                <td className="py-3 pr-4 text-xs text-muted-foreground">
+                                                    {payment.payment_match
+                                                        ?.matched_at
+                                                        ? formatDateTime(
+                                                              payment
+                                                                  .payment_match
+                                                                  .matched_at,
+                                                          )
+                                                        : '—'}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
 
-                                {/* Expanded detail rows */}
-                                {payments.data.map((payment) => {
-                                    if (!expandedIds.has(payment.id)) {
-                                        return null;
-                                    }
+                            {/* Expanded detail rows */}
+                            {payments.data.map((payment) => {
+                                if (!expandedIds.has(payment.id)) {
+                                    return null;
+                                }
 
-                                    return (
-                                        <div
-                                            key={`detail-${payment.id}`}
-                                            className="border-b px-4 py-4"
-                                            data-testid={`detail-${payment.id}`}
-                                        >
-                                            <PaymentDetailsCard
-                                                payment={
-                                                    payment as Parameters<
-                                                        typeof PaymentDetailsCard
-                                                    >[0]['payment']
-                                                }
-                                                title={`Pago #${payment.id} — ${payment.tenant.name}`}
-                                            />
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
+                                return (
+                                    <div
+                                        key={`detail-${payment.id}`}
+                                        className="border-b px-4 py-4"
+                                        data-testid={`detail-${payment.id}`}
+                                    >
+                                        <PaymentDetailsCard
+                                            payment={
+                                                payment as Parameters<
+                                                    typeof PaymentDetailsCard
+                                                >[0]['payment']
+                                            }
+                                            title={`Pago #${payment.id} — ${payment.tenant.name}`}
+                                        />
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    )}
+                </TableCard>
 
                 {/* Pagination */}
                 <ServerPagination
@@ -431,7 +391,7 @@ export default function MatchedPayments({
                     total={payments.total}
                     links={payments.links}
                 />
-            </div>
+            </PageShell>
         </>
     );
 }

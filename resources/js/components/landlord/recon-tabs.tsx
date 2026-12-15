@@ -13,7 +13,7 @@ const RECON_TABS: Array<{
 }> = [
     {
         key: 'kpis',
-        label: 'Dashboard',
+        label: 'Resumen',
         icon: Activity,
         href: '/admin/reconciliation',
     },
@@ -57,7 +57,7 @@ export function ReconTabs({ active }: { active: ReconTabKey }) {
                             aria-current={isActive ? 'page' : undefined}
                             data-testid={`recon-tab-${tab.key}`}
                         >
-                            <Icon className="h-4 w-4" />
+                            <Icon className="h-4 w-4" aria-hidden="true" />
                             {tab.label}
                         </Link>
                     </Button>
