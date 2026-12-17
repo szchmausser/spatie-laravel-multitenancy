@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
 
 /**
@@ -57,9 +58,16 @@ trait HasTaxonomySlug
             return $existing;
         }
 
-        return static::create([
-            'name' => $value,
-            'slug' => Str::slug($value) ?: $fallbackSlug ?: Str::random(8),
-        ]);
+        $slug = Str::slug($value) ?: $fallbackSlug ?: Str::random(8);
+
+        try {
+            return static::create([
+                'name' => $value,
+                'slug' => $slug,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            return static::findByNameOrSlug($value)
+                ?? static::query()->where('slug', $slug)->firstOrFail();
+        }
     }
 }

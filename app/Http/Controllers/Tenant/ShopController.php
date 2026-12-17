@@ -25,8 +25,12 @@ class ShopController extends Controller
             ->orderBy('price_cents')
             ->get();
 
+        $filters = $this->catalogFilters($request);
+
         $resources = Resource::query()
             ->active()
+            ->with(['media', 'resourceKind', 'resourceCategory', 'resourceTags'])
+            ->withCatalogFilters($filters)
             ->get()
             ->map(function (Resource $r) use ($tenant, $activeSubscription) {
                 $validEntitlement = $tenant
@@ -91,6 +95,11 @@ class ShopController extends Controller
                         ->values()
                         ->all(),
                     'can_download' => $canDownload,
+                    'kind' => $r->kind,
+                    'kind_label' => $r->kind_label,
+                    'category' => $r->category,
+                    'tags' => $r->tags,
+                    'cover_url' => $r->cover_url,
                 ];
             })
             ->all();
@@ -99,6 +108,29 @@ class ShopController extends Controller
             'currentPlan' => $currentPlan,
             'plans' => $plans,
             'resources' => $resources,
+            'filters' => $filters,
+            'filterOptions' => Resource::catalogFilterOptions(),
         ]);
+    }
+
+    /**
+     * Normalize catalog query filters from the request.
+     *
+     * @return array{kind: ?string, category: ?string, tag: ?string, search: ?string}
+     */
+    private function catalogFilters(Request $request): array
+    {
+        $extract = static function (string $key) use ($request): ?string {
+            $value = $request->query($key);
+
+            return is_string($value) && trim($value) !== '' ? trim($value) : null;
+        };
+
+        return [
+            'kind' => $extract('kind'),
+            'category' => $extract('category'),
+            'tag' => $extract('tag'),
+            'search' => $extract('search'),
+        ];
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Resource;
 use Database\Seeders\TenantPermissionsSeeder;
 use Illuminate\Support\Facades\DB;
 use Tests\Browser\BrowserTestCase;
@@ -111,4 +112,54 @@ function restoreDefaultConnection(string $previous): void
 function runTenantPermissionsSeeder(): void
 {
     (new TenantPermissionsSeeder)->runForCurrentConnection();
+}
+
+/**
+ * Attach a minimal valid PNG cover to a resource for browser tests.
+ */
+function attachCatalogCover(Resource $resource): void
+{
+    $resource->addMediaFromBase64(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
+    )
+        ->usingFileName('cover.png')
+        ->toMediaCollection('cover');
+}
+
+/**
+ * Seed three catalog resources with distinct metadata for filter tests.
+ *
+ * @return array{0: resource, 1: resource, 2: resource}
+ */
+function seedCatalogBrowserFixtures(): array
+{
+    $template = Resource::factory()
+        ->ofKind('plantilla')
+        ->withCatalogMetadata('Finanzas', ['excel', 'presupuesto'])
+        ->createQuietly([
+            'name' => 'Excel Budget Template',
+            'slug' => 'excel-budget-template',
+            'description' => 'Plantilla para presupuestos mensuales.',
+        ]);
+    attachCatalogCover($template);
+
+    $ebook = Resource::factory()
+        ->ofKind('ebook')
+        ->withCatalogMetadata('Finanzas', ['excel', 'guia'])
+        ->createQuietly([
+            'name' => 'Excel Guide Ebook',
+            'slug' => 'excel-guide-ebook',
+            'description' => 'Guía completa de Excel.',
+        ]);
+
+    $dataset = Resource::factory()
+        ->ofKind('dataset')
+        ->withCatalogMetadata('Marketing', ['crm'])
+        ->createQuietly([
+            'name' => 'Marketing Dataset',
+            'slug' => 'marketing-dataset',
+            'description' => 'Dataset de campañas.',
+        ]);
+
+    return [$template, $ebook, $dataset];
 }

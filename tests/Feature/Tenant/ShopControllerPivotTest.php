@@ -206,3 +206,55 @@ test('shop does not treat plan access as included when the subscription is expir
             ->where('resources.0.access_expires_at', null)
         );
 });
+
+test('shop exposes catalog metadata and combines filters with available filter options', function () {
+    Resource::factory()
+        ->ofKind('plantilla')
+        ->withCatalogMetadata('Finanzas', ['excel', 'presupuesto'])
+        ->createQuietly([
+            'name' => 'Excel Budget Template',
+            'slug' => 'excel-budget-template',
+        ]);
+    Resource::factory()
+        ->ofKind('ebook')
+        ->withCatalogMetadata('Finanzas', ['excel', 'guia'])
+        ->createQuietly([
+            'name' => 'Excel Guide Ebook',
+            'slug' => 'excel-guide-ebook',
+        ]);
+    Resource::factory()
+        ->ofKind('dataset')
+        ->withCatalogMetadata('Marketing', ['crm'])
+        ->createQuietly([
+            'name' => 'Marketing Dataset',
+            'slug' => 'marketing-dataset',
+        ]);
+
+    $this->get(route('shop.index', [
+        'kind' => 'ebook',
+        'category' => 'Finanzas',
+        'tag' => 'excel',
+        'search' => 'GUIDE',
+    ]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('resources', 1)
+            ->where('resources.0.slug', 'excel-guide-ebook')
+            ->where('resources.0.kind', 'ebook')
+            ->where('resources.0.kind_label', 'E-book')
+            ->where('resources.0.category', 'Finanzas')
+            ->where('resources.0.tags', ['excel', 'guia'])
+            ->where('resources.0.cover_url', null)
+            ->where('filters.kind', 'ebook')
+            ->where('filters.category', 'Finanzas')
+            ->where('filters.tag', 'excel')
+            ->where('filters.search', 'GUIDE')
+            ->where('filterOptions.kinds', [
+                ['value' => 'plantilla', 'label' => 'Plantilla', 'count' => 1],
+                ['value' => 'ebook', 'label' => 'E-book', 'count' => 1],
+                ['value' => 'dataset', 'label' => 'Dataset', 'count' => 1],
+            ])
+            ->where('filterOptions.categories', ['Finanzas', 'Marketing'])
+            ->where('filterOptions.tags', ['crm', 'excel', 'guia', 'presupuesto'])
+        );
+});

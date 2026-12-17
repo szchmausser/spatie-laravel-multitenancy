@@ -68,9 +68,12 @@ class ResourceController extends Controller
     {
         $tenant = Tenant::current();
         $activeSubscription = $tenant?->activeSubscription();
+        $filters = $this->catalogFilters($request);
 
         $resources = Resource::query()
             ->active()
+            ->with(['media', 'resourceKind', 'resourceCategory', 'resourceTags'])
+            ->withCatalogFilters($filters)
             ->orderBy('is_premium') // free first, premium last
             ->orderBy('name')
             ->get()
@@ -79,6 +82,8 @@ class ResourceController extends Controller
 
         return Inertia::render('resources/index', [
             'resources' => $resources,
+            'filters' => $filters,
+            'filterOptions' => Resource::catalogFilterOptions(),
         ]);
     }
 
@@ -96,6 +101,7 @@ class ResourceController extends Controller
 
         $resource = Resource::query()
             ->active()
+            ->with(['media', 'resourceKind', 'resourceCategory', 'resourceTags'])
             ->where('slug', $slug)
             ->firstOrFail();
 
@@ -304,6 +310,32 @@ class ResourceController extends Controller
                 ->pluck('plans.name')
                 ->values()
                 ->all(),
+            'kind' => $r->kind,
+            'kind_label' => $r->kind_label,
+            'category' => $r->category,
+            'tags' => $r->tags,
+            'cover_url' => $r->cover_url,
+        ];
+    }
+
+    /**
+     * Normalize catalog query filters from the request.
+     *
+     * @return array{kind: ?string, category: ?string, tag: ?string, search: ?string}
+     */
+    private function catalogFilters(Request $request): array
+    {
+        $extract = static function (string $key) use ($request): ?string {
+            $value = $request->query($key);
+
+            return is_string($value) && trim($value) !== '' ? trim($value) : null;
+        };
+
+        return [
+            'kind' => $extract('kind'),
+            'category' => $extract('category'),
+            'tag' => $extract('tag'),
+            'search' => $extract('search'),
         ];
     }
 

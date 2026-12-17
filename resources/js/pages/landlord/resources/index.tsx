@@ -95,7 +95,11 @@ export default function ResourcesIndex({
         return (
             resource.name.toLowerCase().includes(term) ||
             resource.slug.toLowerCase().includes(term) ||
-            (resource.description ?? '').toLowerCase().includes(term)
+            (resource.description ?? '').toLowerCase().includes(term) ||
+            (resource.category ?? '').toLowerCase().includes(term) ||
+            (resource.tags ?? []).some((tag) =>
+                tag.toLowerCase().includes(term),
+            )
         );
     });
 
@@ -226,6 +230,12 @@ export default function ResourcesIndex({
                             icon={FileText}
                             badges={
                                 <>
+                                    <Badge
+                                        variant="outline"
+                                        data-testid={`landlord-resource-kind-${resource.id}`}
+                                    >
+                                        {resource.kind_label ?? 'Otro'}
+                                    </Badge>
                                     <AccessBadge
                                         isPremium={resource.is_premium}
                                         hasPlans={
@@ -324,6 +334,36 @@ export default function ResourcesIndex({
                                 </>
                             }
                         >
+                            {resource.cover_url && (
+                                <img
+                                    src={resource.cover_url}
+                                    alt={resource.name}
+                                    data-testid={`landlord-resource-cover-${resource.id}`}
+                                    className="aspect-[16/9] w-full rounded-md border object-cover"
+                                    loading="lazy"
+                                />
+                            )}
+                            {(resource.category ||
+                                (resource.tags?.length ?? 0) > 0) && (
+                                <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                                    {resource.category && (
+                                        <span
+                                            data-testid={`landlord-resource-category-${resource.id}`}
+                                        >
+                                            {resource.category}
+                                        </span>
+                                    )}
+                                    {resource.tags?.map((tag) => (
+                                        <Badge
+                                            key={tag}
+                                            variant="outline"
+                                            className="text-xs"
+                                        >
+                                            #{tag}
+                                        </Badge>
+                                    ))}
+                                </div>
+                            )}
                             {resource.included_in_plan_names &&
                                 resource.included_in_plan_names.length > 0 && (
                                     <div className="flex flex-wrap gap-1">

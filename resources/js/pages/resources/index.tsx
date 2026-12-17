@@ -11,6 +11,12 @@ import { useState } from 'react';
 import { AccessValidity } from '@/components/resources/access-validity';
 import { BuyResourceDialog } from '@/components/resources/buy-resource-dialog';
 import type { BuyResource } from '@/components/resources/buy-resource-dialog';
+import {
+    EMPTY_RESOURCE_FILTER_OPTIONS,
+    EMPTY_RESOURCE_FILTERS,
+    hasActiveResourceFilters,
+    ResourceFiltersBar,
+} from '@/components/resources/resource-filters';
 import { EmptyState } from '@/components/shared/empty-state';
 import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Badge } from '@/components/ui/badge';
@@ -24,8 +30,8 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { formatPrice } from '@/lib/utils';
-import { download, show } from '@/routes/resources';
-import type { Resource } from '@/types';
+import { download, index as catalogIndex, show } from '@/routes/resources';
+import type { Resource, ResourceFilterOptions, ResourceFilters } from '@/types';
 
 /**
  * Phase 1.5F — the resources catalog.
@@ -45,11 +51,16 @@ import type { Resource } from '@/types';
  */
 export default function ResourcesIndex({
     resources,
+    filters = EMPTY_RESOURCE_FILTERS,
+    filterOptions = EMPTY_RESOURCE_FILTER_OPTIONS,
 }: {
     resources: Resource[];
+    filters?: ResourceFilters;
+    filterOptions?: ResourceFilterOptions;
 }) {
     const [selectedResource, setSelectedResource] =
         useState<BuyResource | null>(null);
+    const isFiltered = hasActiveResourceFilters(filters);
 
     return (
         <PageShell>
@@ -67,11 +78,26 @@ export default function ResourcesIndex({
                 }
             />
 
+            <ResourceFiltersBar
+                baseUrl={catalogIndex().url}
+                filters={filters}
+                filterOptions={filterOptions}
+                testIdPrefix="resource"
+            />
+
             {resources.length === 0 ? (
                 <EmptyState
                     icon={Package}
-                    title="No resources available"
-                    description="No resources have been published yet, or none are visible to your current plan. Check back later, or contact the SaaS owner."
+                    title={
+                        isFiltered
+                            ? 'No resources match your filters'
+                            : 'No resources available'
+                    }
+                    description={
+                        isFiltered
+                            ? 'Try adjusting or clearing the active filters.'
+                            : 'No resources have been published yet, or none are visible to your current plan. Check back later, or contact the SaaS owner.'
+                    }
                     variant="card"
                     testId="resources-empty-state"
                 />
@@ -87,6 +113,15 @@ export default function ResourcesIndex({
                             className="flex flex-col"
                         >
                             <CardHeader>
+                                {resource.cover_url && (
+                                    <img
+                                        src={resource.cover_url}
+                                        alt={resource.name}
+                                        data-testid={`resource-cover-${resource.slug}`}
+                                        className="mb-2 aspect-[16/10] w-full rounded-md border object-cover"
+                                        loading="lazy"
+                                    />
+                                )}
                                 <div className="flex items-start justify-between gap-2">
                                     <CardTitle className="flex items-center gap-2 text-base">
                                         <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -132,6 +167,22 @@ export default function ResourcesIndex({
                                         </Badge>
                                     )}
                                 </div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <Badge
+                                        variant="outline"
+                                        data-testid={`resource-kind-${resource.slug}`}
+                                    >
+                                        {resource.kind_label ?? 'Otro'}
+                                    </Badge>
+                                    {resource.category && (
+                                        <span
+                                            className="text-xs text-muted-foreground"
+                                            data-testid={`resource-category-${resource.slug}`}
+                                        >
+                                            {resource.category}
+                                        </span>
+                                    )}
+                                </div>
                                 {!resource.is_included_in_plan &&
                                     !resource.has_explicit_entitlement &&
                                     (resource.included_in_plan_names?.length ??
@@ -162,6 +213,21 @@ export default function ResourcesIndex({
                                 )}
                             </CardHeader>
                             <CardContent className="flex-1 space-y-1 text-xs text-muted-foreground">
+                                {(resource.tags?.length ?? 0) > 0 && (
+                                    <div
+                                        className="flex flex-wrap gap-1 pb-1"
+                                        data-testid={`resource-tags-${resource.slug}`}
+                                    >
+                                        {resource.tags!.map((tag) => (
+                                            <span
+                                                key={tag}
+                                                className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"
+                                            >
+                                                #{tag}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
                                 <p
                                     data-testid={`resource-size-${resource.slug}`}
                                 >

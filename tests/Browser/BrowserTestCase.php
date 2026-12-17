@@ -5,6 +5,7 @@ namespace Tests\Browser;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -67,10 +68,37 @@ class BrowserTestCase extends TestCase
         $landlord->table('payment_notifications')->delete();
         $landlord->table('entitlements')->delete();
 
+        // Media rows and their stored files must be removed before the
+        // resources/tenants/users they point to are deleted.
+        $landlord->table('media')->get(['id', 'disk', 'conversions_disk'])
+            ->each(function (object $mediaRow): void {
+                $directory = (string) $mediaRow->id;
+
+                if ($directory === '' || preg_match('/^\\d+$/', $directory) !== 1) {
+                    return;
+                }
+
+                Storage::disk($mediaRow->disk)->deleteDirectory($directory);
+
+                if (
+                    $mediaRow->conversions_disk !== null &&
+                    $mediaRow->conversions_disk !== $mediaRow->disk
+                ) {
+                    Storage::disk($mediaRow->conversions_disk)->deleteDirectory($directory);
+                }
+            });
+        $landlord->table('media')->delete();
+
         // Parent tables
         $landlord->table('subscriptions')->delete();
         $landlord->table('tenants')->delete();
+        $landlord->table('resource_resource_tag')->delete();
         $landlord->table('resources')->delete();
+        $landlord->table('resource_categories')->delete();
+        $landlord->table('resource_tags')->delete();
+        $landlord->table('resource_kinds')
+            ->whereNotIn('slug', ['plantilla', 'ebook', 'guia', 'dataset', 'asset', 'bundle', 'otro'])
+            ->delete();
         $landlord->table('plans')->delete();
         $landlord->table('users')->delete();
     }

@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { ResourceForm } from '@/components/landlord/resource-form';
 import { Button } from '@/components/ui/button';
 import { index, store } from '@/routes/landlord/resources';
-import type { BreadcrumbItem, Plan } from '@/types';
+import type { BreadcrumbItem, Plan, TaxonomyOptions } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
@@ -12,13 +12,19 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 /**
- * Phase 1.5C — upload form for a new resource.
+ * Phase 1.5C - upload form for a new resource.
  *
  * `forceFormData: true` is required so Inertia sends the form as
  * `multipart/form-data` and lets the backend reach the uploaded
  * file via `$request->file('file')`.
  */
-export default function ResourcesCreate({ plans }: { plans: Plan[] }) {
+export default function ResourcesCreate({
+    plans,
+    taxonomyOptions,
+}: {
+    plans: Plan[];
+    taxonomyOptions: TaxonomyOptions;
+}) {
     return (
         <Form {...(store as any).form()} options={{ forceFormData: true }}>
             {({ processing, errors }) => (
@@ -27,6 +33,7 @@ export default function ResourcesCreate({ plans }: { plans: Plan[] }) {
                     processing={processing}
                     errors={errors}
                     plans={plans}
+                    taxonomyOptions={taxonomyOptions}
                     onCancel={
                         <Button variant="outline" asChild>
                             <Link href={index().url}>

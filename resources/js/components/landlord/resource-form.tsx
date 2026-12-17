@@ -1,9 +1,12 @@
-import { FileText, Plus, Save } from 'lucide-react';
+import { router } from '@inertiajs/react';
+import { FileText, Plus, Save, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
+import { CreatableCombobox } from '@/components/shared/creatable-combobox';
 import { Field } from '@/components/shared/field';
 import { SubmitButton } from '@/components/shared/form';
 import { PageHeader, PageShell } from '@/components/shared/page-shell';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
@@ -15,7 +18,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import type { Plan } from '@/types';
+import { store as createTaxonomy } from '@/routes/landlord/taxonomies';
+import type { Plan, TaxonomyOptions } from '@/types';
+
+const EMPTY_TAXONOMY_OPTIONS: TaxonomyOptions = {
+    kinds: [],
+    categories: [],
+    tags: [],
+};
 
 type ResourceFormProps = {
     mode: 'create' | 'edit';
@@ -30,6 +40,9 @@ type ResourceFormProps = {
         price_cents?: number;
         access_days?: number | null;
         is_active?: boolean;
+        kind_id?: number | null;
+        category_id?: number | null;
+        tag_ids?: number[] | null;
     };
     /** Edit-only: current file info to display */
     currentFile?: {
@@ -41,6 +54,12 @@ type ResourceFormProps = {
     plans?: Plan[];
     /** Plan IDs currently assigned to this resource (for edit mode). */
     selectedPlanIds?: number[];
+    /** Normalized taxonomy options for the creatable comboboxes. */
+    taxonomyOptions?: TaxonomyOptions;
+    /** Edit-only: current cover URL to preview and optionally delete. */
+    currentCoverUrl?: string | null;
+    /** Edit-only: endpoint that removes the current cover. */
+    coverDestroyUrl?: string;
 };
 
 export function ResourceForm({
@@ -52,6 +71,9 @@ export function ResourceForm({
     currentFile,
     plans = [],
     selectedPlanIds = [],
+    taxonomyOptions = EMPTY_TAXONOMY_OPTIONS,
+    currentCoverUrl,
+    coverDestroyUrl,
 }: ResourceFormProps) {
     const [isPremium, setIsPremium] = useState(defaults?.is_premium ?? false);
     const [priceBs, setPriceBs] = useState(
@@ -59,6 +81,27 @@ export function ResourceForm({
     );
     const [selectedPlanIdsState, setSelectedPlanIdsState] =
         useState<number[]>(selectedPlanIds);
+    const [kindId, setKindId] = useState<number | null>(
+        defaults?.kind_id ??
+            taxonomyOptions.kinds.find((kind) => kind.slug === 'otro')?.id ??
+            null,
+    );
+    const [categoryId, setCategoryId] = useState<number | null>(
+        defaults?.category_id ?? null,
+    );
+    const [tagIds, setTagIds] = useState<number[]>(defaults?.tag_ids ?? []);
+
+    const handleKindChange = (value: number | number[] | null) => {
+        setKindId(typeof value === 'number' ? value : null);
+    };
+
+    const handleCategoryChange = (value: number | number[] | null) => {
+        setCategoryId(typeof value === 'number' ? value : null);
+    };
+
+    const handleTagsChange = (value: number | number[] | null) => {
+        setTagIds(Array.isArray(value) ? value : []);
+    };
 
     const togglePlan = (id: number, checked: boolean) => {
         setSelectedPlanIdsState((prev) => {
@@ -207,6 +250,67 @@ export function ResourceForm({
                                 rows={3}
                             />
                         </Field>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field
+                                label="Tipo"
+                                id="kind_id"
+                                error={errors.kind_id}
+                                hint="Escribe para buscar un tipo existente o crear uno nuevo."
+                            >
+                                <CreatableCombobox
+                                    id="kind_id"
+                                    name="kind_id"
+                                    testId="input-kind"
+                                    options={taxonomyOptions.kinds}
+                                    value={kindId}
+                                    onChange={handleKindChange}
+                                    createUrl={createTaxonomy('kinds').url}
+                                    createNoun="tipo"
+                                    placeholder="Selecciona un tipo"
+                                    searchPlaceholder="Buscar o crear tipo..."
+                                />
+                            </Field>
+                            <Field
+                                label="Categoría"
+                                id="category_id"
+                                error={errors.category_id}
+                                hint="Escribe para buscar una categoría existente o crear una nueva."
+                            >
+                                <CreatableCombobox
+                                    id="category_id"
+                                    name="category_id"
+                                    testId="input-category"
+                                    options={taxonomyOptions.categories}
+                                    value={categoryId}
+                                    onChange={handleCategoryChange}
+                                    createUrl={createTaxonomy('categories').url}
+                                    createNoun="categoría"
+                                    clearable
+                                    placeholder="Sin categoría"
+                                    searchPlaceholder="Buscar o crear categoría..."
+                                />
+                            </Field>
+                        </div>
+                        <Field
+                            label="Etiquetas"
+                            id="tag_ids"
+                            error={errors.tag_ids}
+                            hint="Escribe para buscar etiquetas existentes o crear una nueva y seleccionarla."
+                        >
+                            <CreatableCombobox
+                                id="tag_ids"
+                                name="tag_ids[]"
+                                testId="input-tags"
+                                options={taxonomyOptions.tags}
+                                value={tagIds}
+                                onChange={handleTagsChange}
+                                createUrl={createTaxonomy('tags').url}
+                                createNoun="etiqueta"
+                                multiple
+                                placeholder="Buscar o crear etiquetas..."
+                                searchPlaceholder="Agregar etiqueta..."
+                            />
+                        </Field>
                     </CardContent>
                 </Card>
 
@@ -268,6 +372,73 @@ export function ResourceForm({
                                 name="file"
                                 data-testid="input-file"
                                 type="file"
+                            />
+                        </Field>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Portada</CardTitle>
+                        <CardDescription>
+                            Imagen que se muestra en el catálogo, la tienda y la
+                            página de detalle. Formatos: JPG, PNG o WebP. Tamaño
+                            máximo: 4 MB.
+                            {mode === 'edit' &&
+                                ' Si subes una nueva portada, reemplazará la actual.'}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {mode === 'edit' && currentCoverUrl && (
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                                <div className="overflow-hidden rounded-md border bg-muted">
+                                    <img
+                                        src={currentCoverUrl}
+                                        alt="Portada actual"
+                                        data-testid="current-cover-preview"
+                                        className="h-32 w-48 object-cover"
+                                    />
+                                </div>
+                                {coverDestroyUrl && (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() =>
+                                            router.delete(coverDestroyUrl, {
+                                                preserveScroll: true,
+                                            })
+                                        }
+                                        data-testid="remove-cover-btn"
+                                    >
+                                        <Trash2
+                                            className="h-4 w-4"
+                                            aria-hidden="true"
+                                        />
+                                        Eliminar portada
+                                    </Button>
+                                )}
+                            </div>
+                        )}
+                        <Field
+                            label={
+                                mode === 'create'
+                                    ? 'Subir portada'
+                                    : 'Reemplazar portada'
+                            }
+                            id="cover"
+                            error={errors.cover}
+                            hint={
+                                mode === 'create'
+                                    ? 'Opcional. Se mostrará en las tarjetas del catálogo.'
+                                    : 'Opcional. Deja el input vacío para conservar la portada actual.'
+                            }
+                        >
+                            <Input
+                                name="cover"
+                                data-testid="input-cover"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
                             />
                         </Field>
                     </CardContent>

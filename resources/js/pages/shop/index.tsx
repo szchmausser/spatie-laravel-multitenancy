@@ -13,6 +13,12 @@ import { useState } from 'react';
 import { AccessValidity } from '@/components/resources/access-validity';
 import { BuyResourceDialog } from '@/components/resources/buy-resource-dialog';
 import type { BuyResource } from '@/components/resources/buy-resource-dialog';
+import {
+    EMPTY_RESOURCE_FILTER_OPTIONS,
+    EMPTY_RESOURCE_FILTERS,
+    hasActiveResourceFilters,
+    ResourceFiltersBar,
+} from '@/components/resources/resource-filters';
 import { EmptyState } from '@/components/shared/empty-state';
 import { PageHeader, PageShell } from '@/components/shared/page-shell';
 import { Badge } from '@/components/ui/badge';
@@ -27,21 +33,32 @@ import {
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { formatPrice } from '@/lib/utils';
-import type { Plan, Resource } from '@/types';
+import { index as shopIndex } from '@/routes/shop';
+import type {
+    Plan,
+    Resource,
+    ResourceFilterOptions,
+    ResourceFilters,
+} from '@/types';
 
 type ShopProps = {
     currentPlan: Plan | null;
     plans: Plan[];
     resources: Resource[];
+    filters?: ResourceFilters;
+    filterOptions?: ResourceFilterOptions;
 };
 
 export default function ShopIndex({
     currentPlan,
     plans,
     resources,
+    filters = EMPTY_RESOURCE_FILTERS,
+    filterOptions = EMPTY_RESOURCE_FILTER_OPTIONS,
 }: ShopProps) {
     const [selectedResource, setSelectedResource] =
         useState<BuyResource | null>(null);
+    const isFiltered = hasActiveResourceFilters(filters);
 
     return (
         <>
@@ -196,11 +213,26 @@ export default function ShopIndex({
                     </h2>
                 </div>
 
+                <ResourceFiltersBar
+                    baseUrl={shopIndex().url}
+                    filters={filters}
+                    filterOptions={filterOptions}
+                    testIdPrefix="shop-resource"
+                />
+
                 {resources.length === 0 ? (
                     <EmptyState
                         icon={FileText}
-                        title="No resources available"
-                        description="No resources have been published yet."
+                        title={
+                            isFiltered
+                                ? 'No resources match your filters'
+                                : 'No resources available'
+                        }
+                        description={
+                            isFiltered
+                                ? 'Try adjusting or clearing the active filters.'
+                                : 'No resources have been published yet.'
+                        }
                         variant="card"
                         testId="shop-resources-empty"
                     />
@@ -216,6 +248,15 @@ export default function ShopIndex({
                                 className="flex flex-col"
                             >
                                 <CardHeader>
+                                    {resource.cover_url && (
+                                        <img
+                                            src={resource.cover_url}
+                                            alt={resource.name}
+                                            data-testid={`shop-resource-cover-${resource.slug}`}
+                                            className="mb-2 aspect-[16/10] w-full rounded-md border object-cover"
+                                            loading="lazy"
+                                        />
+                                    )}
                                     <div className="flex items-start justify-between gap-2">
                                         <CardTitle className="flex items-center gap-2 text-base">
                                             <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -267,6 +308,22 @@ export default function ShopIndex({
                                                 )}
                                         </div>
                                     </div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <Badge
+                                            variant="outline"
+                                            data-testid={`shop-resource-kind-${resource.slug}`}
+                                        >
+                                            {resource.kind_label ?? 'Otro'}
+                                        </Badge>
+                                        {resource.category && (
+                                            <span
+                                                className="text-xs text-muted-foreground"
+                                                data-testid={`shop-resource-category-${resource.slug}`}
+                                            >
+                                                {resource.category}
+                                            </span>
+                                        )}
+                                    </div>
                                     {!resource.is_included_in_plan &&
                                         !resource.has_entitlement &&
                                         (resource.included_in_plan_names
@@ -292,6 +349,21 @@ export default function ShopIndex({
                                         )}
                                 </CardHeader>
                                 <CardContent className="flex-1 space-y-1 text-xs text-muted-foreground">
+                                    {(resource.tags?.length ?? 0) > 0 && (
+                                        <div
+                                            className="flex flex-wrap gap-1 pb-1"
+                                            data-testid={`shop-resource-tags-${resource.slug}`}
+                                        >
+                                            {resource.tags!.map((tag) => (
+                                                <span
+                                                    key={tag}
+                                                    className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"
+                                                >
+                                                    #{tag}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
                                     <p
                                         data-testid={`shop-resource-size-${resource.slug}`}
                                     >

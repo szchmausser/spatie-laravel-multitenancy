@@ -6,6 +6,32 @@
  * fields are simply ignored by TypeScript.
  */
 
+/** Legacy catalog kind slug (server defaults missing rows to `otro`). */
+export type ResourceKind = string;
+
+export type TaxonomyOption = {
+    id: number;
+    name: string;
+    slug: string;
+};
+
+export type TaxonomyOptions = {
+    kinds: TaxonomyOption[];
+    categories: TaxonomyOption[];
+    tags: TaxonomyOption[];
+};
+
+export type TaxonomyItem = TaxonomyOption & {
+    resources_count: number;
+    is_default: boolean;
+};
+
+export type ResourceTaxonomies = {
+    kinds: TaxonomyItem[];
+    categories: TaxonomyItem[];
+    tags: TaxonomyItem[];
+};
+
 export type Resource = {
     id: number;
     name: string;
@@ -20,6 +46,17 @@ export type Resource = {
     /** Optional purchase access duration in days (null = permanent). */
     access_days?: number | null;
     is_active: boolean;
+    /** Normalized taxonomy IDs used by the landlord form. */
+    kind_id?: number;
+    category_id?: number | null;
+    tag_ids?: number[];
+    /** Catalog type (server defaults legacy rows to `otro`). */
+    kind?: ResourceKind;
+    kind_label?: string;
+    category?: string | null;
+    tags?: string[];
+    /** Public URL of the uploaded cover image, or null when unset. */
+    cover_url?: string | null;
     /** Tenant-only: whether the current user can download this resource. */
     can_download?: boolean;
     /** Tenant-only: whether the user has an explicit entitlement. */
@@ -38,6 +75,25 @@ export type Resource = {
     included_in_plan_names?: string[];
     /** Plans that include this resource (loaded on edit). */
     plans?: Plan[];
+};
+
+export type ResourceFilterOption = {
+    value: string;
+    label: string;
+    count: number;
+};
+
+export type ResourceFilterOptions = {
+    kinds: ResourceFilterOption[];
+    categories: string[];
+    tags: string[];
+};
+
+export type ResourceFilters = {
+    kind: string | null;
+    category: string | null;
+    tag: string | null;
+    search: string | null;
 };
 
 export type Entitlement = {

@@ -3,7 +3,8 @@ import { X } from 'lucide-react';
 import { ResourceForm } from '@/components/landlord/resource-form';
 import { Button } from '@/components/ui/button';
 import { index, update } from '@/routes/landlord/resources';
-import type { BreadcrumbItem, Plan, Resource } from '@/types';
+import { destroy as destroyCover } from '@/routes/landlord/resources/cover';
+import type { BreadcrumbItem, Plan, Resource, TaxonomyOptions } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin' },
@@ -12,7 +13,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 /**
- * Phase 1.5C — edit an existing resource.
+ * Phase 1.5C - edit an existing resource.
  *
  * The file input is OPTIONAL. Submitting without selecting a
  * new file keeps the on-disk file intact. Submitting a new file
@@ -21,9 +22,11 @@ const breadcrumbs: BreadcrumbItem[] = [
 export default function ResourcesEdit({
     resource,
     plans,
+    taxonomyOptions,
 }: {
     resource: Resource;
     plans: Plan[];
+    taxonomyOptions: TaxonomyOptions;
 }) {
     return (
         <Form
@@ -36,9 +39,12 @@ export default function ResourcesEdit({
                     processing={processing}
                     errors={errors}
                     plans={plans}
+                    taxonomyOptions={taxonomyOptions}
                     selectedPlanIds={
                         resource.plans?.map((p: Plan) => p.id) ?? []
                     }
+                    currentCoverUrl={resource.cover_url ?? null}
+                    coverDestroyUrl={destroyCover(resource.id).url}
                     defaults={{
                         name: resource.name,
                         slug: resource.slug,
@@ -47,6 +53,9 @@ export default function ResourcesEdit({
                         price_cents: resource.price_cents,
                         access_days: resource.access_days ?? null,
                         is_active: resource.is_active,
+                        kind_id: resource.kind_id ?? null,
+                        category_id: resource.category_id ?? null,
+                        tag_ids: resource.tag_ids ?? [],
                     }}
                     currentFile={{
                         path: resource.file_path,

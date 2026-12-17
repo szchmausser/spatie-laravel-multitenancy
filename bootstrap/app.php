@@ -50,6 +50,9 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*'),
+            fn (Request $request) => $request->is('api/*')
+                || ($request->is('admin/resource-taxonomies/*')
+                    && $request->expectsJson()
+                    && ! $request->header('X-Inertia')),
         );
     })->create();

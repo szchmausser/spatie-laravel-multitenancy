@@ -13,6 +13,7 @@ use App\Http\Controllers\Landlord\PaymentNotificationController;
 use App\Http\Controllers\Landlord\PlanController;
 use App\Http\Controllers\Landlord\ReconciliationDashboardController;
 use App\Http\Controllers\Landlord\ResourceController;
+use App\Http\Controllers\Landlord\ResourceTaxonomyController;
 use App\Http\Controllers\Landlord\SalesDashboardController;
 use App\Http\Controllers\Landlord\SubscriptionChangeController;
 use App\Http\Controllers\Landlord\SubscriptionController;
@@ -59,7 +60,19 @@ Route::middleware(['auth', 'verified', EnsureUserIsAdmin::class])->prefix('admin
     Route::resource('plans', PlanController::class)->except('show');
 
     // Resource management
+    Route::delete('resources/{resource}/cover', [ResourceController::class, 'destroyCover'])
+        ->name('resources.cover.destroy');
     Route::resource('resources', ResourceController::class)->except('show');
+
+    // Resource taxonomy management (kinds, categories and tags)
+    Route::get('resource-taxonomies', [ResourceTaxonomyController::class, 'index'])
+        ->name('taxonomies.index');
+    Route::post('resource-taxonomies/{taxonomy}', [ResourceTaxonomyController::class, 'store'])
+        ->name('taxonomies.store');
+    Route::put('resource-taxonomies/{taxonomy}/{taxonomyItem}', [ResourceTaxonomyController::class, 'update'])
+        ->name('taxonomies.update');
+    Route::delete('resource-taxonomies/{taxonomy}/{taxonomyItem}', [ResourceTaxonomyController::class, 'destroy'])
+        ->name('taxonomies.destroy');
 
     // Subscription management
     Route::get('subscriptions', [SubscriptionController::class, 'index'])->name('subscriptions.index');

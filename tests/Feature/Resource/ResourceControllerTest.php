@@ -590,6 +590,165 @@ test('an expired subscription no longer grants plan-included access', function (
         ->assertForbidden();
 });
 
+// ---------- catalog enrichment and filters ----------
+
+test('catalog exposes kind, category, tags and cover url', function () {
+    Storage::fake('public');
+
+    $resource = Resource::factory()
+        ->ofKind('ebook')
+        ->withCatalogMetadata('Ventas', ['crm', 'excel'])
+        ->create([
+            'slug' => 'enriched-resource',
+        ]);
+    $resource->addMediaFromString('cover-bytes')
+        ->usingFileName('cover.jpg')
+        ->toMediaCollection('cover');
+
+    $tenant = makePaidTenant('basic');
+    $user = makeUserFor($tenant);
+    switchToTenant($tenant);
+
+    $this->actingAs($user)
+        ->get(route('resources.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('resources', 1)
+            ->where('resources.0.kind', 'ebook')
+            ->where('resources.0.kind_label', 'E-book')
+            ->where('resources.0.category', 'Ventas')
+            ->where('resources.0.tags', ['crm', 'excel'])
+            ->where('resources.0.cover_url', fn ($url) => is_string($url) && str_contains($url, 'storage/'))
+        );
+
+    $this->actingAs($user)
+        ->get(route('resources.show', 'enriched-resource'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('resource.kind', 'ebook')
+            ->where('resource.kind_label', 'E-book')
+            ->where('resource.category', 'Ventas')
+            ->where('resource.tags', ['crm', 'excel'])
+            ->where('resource.cover_url', fn ($url) => is_string($url) && str_contains($url, 'storage/'))
+        );
+});
+
+test('catalog exposes empty tags and null cover url when unset', function () {
+    Resource::factory()->create([
+        'slug' => 'plain-resource',
+    ]);
+
+    $tenant = makePaidTenant('basic');
+    $user = makeUserFor($tenant);
+    switchToTenant($tenant);
+
+    $this->actingAs($user)
+        ->get(route('resources.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('resources.0.kind', 'otro')
+            ->where('resources.0.category', null)
+            ->where('resources.0.tags', [])
+            ->where('resources.0.cover_url', null),
+        );
+});
+
+test('catalog combines kind, category, tag and text filters and returns filter options', function () {
+    Resource::factory()
+        ->ofKind('plantilla')
+        ->withCatalogMetadata('Finanzas', ['excel', 'presupuesto'])
+        ->create([
+            'name' => 'Excel Budget Template',
+            'description' => 'Plantilla para presupuestos mensuales.',
+            'slug' => 'excel-budget-template',
+        ]);
+    Resource::factory()
+        ->ofKind('ebook')
+        ->withCatalogMetadata('Finanzas', ['excel', 'guia'])
+        ->create([
+            'name' => 'Excel Guide Ebook',
+            'description' => 'Guia completa para automatizar reportes.',
+            'slug' => 'excel-guide-ebook',
+        ]);
+    Resource::factory()
+        ->ofKind('ebook')
+        ->withCatalogMetadata('Finanzas', ['presupuesto'])
+        ->create([
+            'name' => 'Budget Ebook',
+            'description' => 'Libro de finanzas personales.',
+            'slug' => 'budget-ebook',
+        ]);
+    Resource::factory()
+        ->ofKind('dataset')
+        ->withCatalogMetadata('Marketing', ['crm'])
+        ->create([
+            'name' => 'Marketing Dataset',
+            'description' => 'Dataset de campanas.',
+            'slug' => 'marketing-dataset',
+        ]);
+    Resource::factory()
+        ->inactive()
+        ->ofKind('ebook')
+        ->withCatalogMetadata('Finanzas', ['excel'])
+        ->create([
+            'name' => 'Retired Excel Guide',
+            'slug' => 'retired-excel-guide',
+        ]);
+
+    $tenant = makePaidTenant('basic');
+    $user = makeUserFor($tenant);
+    switchToTenant($tenant);
+
+    $this->actingAs($user)
+        ->get(route('resources.index', [
+            'kind' => 'ebook',
+            'category' => 'Finanzas',
+            'tag' => 'excel',
+            'search' => 'GUIDE',
+        ]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('resources', 1)
+            ->where('resources.0.slug', 'excel-guide-ebook')
+            ->where('filters.kind', 'ebook')
+            ->where('filters.category', 'Finanzas')
+            ->where('filters.tag', 'excel')
+            ->where('filters.search', 'GUIDE')
+            ->where('filterOptions.kinds', [
+                ['value' => 'plantilla', 'label' => 'Plantilla', 'count' => 1],
+                ['value' => 'ebook', 'label' => 'E-book', 'count' => 2],
+                ['value' => 'dataset', 'label' => 'Dataset', 'count' => 1],
+            ])
+            ->where('filterOptions.categories', ['Finanzas', 'Marketing'])
+            ->where('filterOptions.tags', ['crm', 'excel', 'guia', 'presupuesto']),
+        );
+});
+
+test('catalog text search matches description case-insensitively', function () {
+    Resource::factory()->create([
+        'name' => 'Alpha',
+        'description' => 'Contiene una palabra clave unica.',
+        'slug' => 'alpha',
+    ]);
+    Resource::factory()->create([
+        'name' => 'Beta',
+        'description' => 'Otro contenido distinto.',
+        'slug' => 'beta',
+    ]);
+
+    $tenant = makePaidTenant('basic');
+    $user = makeUserFor($tenant);
+    switchToTenant($tenant);
+
+    $this->actingAs($user)
+        ->get(route('resources.index', ['search' => 'PALABRA CLAVE']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('resources', 1)
+            ->where('resources.0.slug', 'alpha'),
+        );
+});
+
 // ---------- helpers ----------
 
 /**

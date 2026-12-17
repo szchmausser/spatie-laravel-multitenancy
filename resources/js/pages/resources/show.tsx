@@ -58,6 +58,14 @@ export default function ResourceShow({ resource }: { resource: Resource }) {
 
                 <Card data-testid={`resource-show-card-${resource.slug}`}>
                     <CardHeader>
+                        {resource.cover_url && (
+                            <img
+                                src={resource.cover_url}
+                                alt={resource.name}
+                                data-testid={`resource-show-cover-${resource.slug}`}
+                                className="mb-4 max-h-80 w-full rounded-md border object-cover"
+                            />
+                        )}
                         <div className="flex items-start justify-between gap-2">
                             <div className="space-y-1">
                                 <CardTitle
@@ -73,6 +81,38 @@ export default function ResourceShow({ resource }: { resource: Resource }) {
                                     >
                                         {resource.description}
                                     </CardDescription>
+                                )}
+                                <div className="flex flex-wrap items-center gap-2 pt-1">
+                                    <Badge
+                                        variant="outline"
+                                        data-testid={`resource-show-kind-${resource.slug}`}
+                                    >
+                                        {resource.kind_label ?? 'Otro'}
+                                    </Badge>
+                                    {resource.category && (
+                                        <span
+                                            className="text-sm text-muted-foreground"
+                                            data-testid={`resource-show-category-${resource.slug}`}
+                                        >
+                                            {resource.category}
+                                        </span>
+                                    )}
+                                </div>
+                                {(resource.tags?.length ?? 0) > 0 && (
+                                    <div
+                                        className="flex flex-wrap gap-1.5 pt-1"
+                                        data-testid={`resource-show-tags-${resource.slug}`}
+                                    >
+                                        {resource.tags!.map((tag) => (
+                                            <Badge
+                                                key={tag}
+                                                variant="secondary"
+                                                className="text-xs"
+                                            >
+                                                #{tag}
+                                            </Badge>
+                                        ))}
+                                    </div>
                                 )}
                             </div>
                             {resource.has_explicit_entitlement ? (
