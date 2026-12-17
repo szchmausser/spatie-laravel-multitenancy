@@ -6,8 +6,12 @@ use Database\Factories\ResourceFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\Multitenancy\Models\Concerns\UsesLandlordConnection;
 
 /**
@@ -25,11 +29,12 @@ use Spatie\Multitenancy\Models\Concerns\UsesLandlordConnection;
  * denormalised columns so the index page can render file
  * information without touching the filesystem.
  */
-class Resource extends Model
+class Resource extends Model implements HasMedia
 {
     /** @use HasFactory<ResourceFactory> */
     use HasFactory;
 
+    use InteractsWithMedia;
     use UsesLandlordConnection;
 
     protected $fillable = [
@@ -43,15 +48,35 @@ class Resource extends Model
         'price_cents',
         'access_days',
         'is_active',
+        'kind_id',
+        'category_id',
     ];
 
     /**
-     * The accessors to append — defaults to empty so we only append
-     * what the current request needs (landlord index sets this).
+     * The accessors to append.
+     *
+     * `kind`, `kind_label`, `category` and `tags` keep the serialized
+     * payload backwards compatible while the storage lives in the
+     * normalized taxonomy tables/relations.
      *
      * @var list<string>
      */
-    protected $appends = [];
+    protected $appends = ['kind', 'kind_label', 'category', 'tags', 'tag_ids', 'cover_url'];
+
+    /**
+     * Hide normalized relation objects from array/JSON serialization;
+     * the flat `kind`/`category`/`tags` accessors are the public shape.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'resourceKind',
+        'resourceCategory',
+        'resourceTags',
+        'resource_kind',
+        'resource_category',
+        'resource_tags',
+    ];
 
     /**
      * Temporary appends for the landlord resource index.
@@ -79,7 +104,105 @@ class Resource extends Model
             'price_cents' => 'integer',
             'access_days' => 'integer',
             'file_size_bytes' => 'integer',
+            'kind_id' => 'integer',
+            'category_id' => 'integer',
         ];
+    }
+
+    /**
+     * Single-file cover image managed by spatie/laravel-medialibrary.
+     */
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('cover')->singleFile();
+    }
+
+    /**
+     * Normalized catalog kind relation.
+     */
+    public function resourceKind(): BelongsTo
+    {
+        return $this->belongsTo(ResourceKind::class, 'kind_id');
+    }
+
+    /**
+     * Normalized catalog category relation.
+     */
+    public function resourceCategory(): BelongsTo
+    {
+        return $this->belongsTo(ResourceCategory::class, 'category_id');
+    }
+
+    /**
+     * Normalized catalog tag relation.
+     */
+    public function resourceTags(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            ResourceTag::class,
+            'resource_resource_tag',
+            'resource_id',
+            'resource_tag_id',
+        )->orderBy('resource_tags.name');
+    }
+
+    /**
+     * Kind slug (legacy/missing defaults to `otro`).
+     */
+    public function getKindAttribute(): string
+    {
+        return $this->resourceKind?->slug ?? 'otro';
+    }
+
+    /**
+     * Human-readable label of the catalog kind (legacy null defaults to `Otro`).
+     */
+    public function getKindLabelAttribute(): string
+    {
+        return $this->resourceKind?->name ?? 'Otro';
+    }
+
+    /**
+     * Category display name.
+     */
+    public function getCategoryAttribute(): ?string
+    {
+        return $this->resourceCategory?->name;
+    }
+
+    /**
+     * Tag display names in deterministic order.
+     *
+     * @return list<string>
+     */
+    public function getTagsAttribute(): array
+    {
+        return $this->resourceTags
+            ->pluck('name')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Tag IDs for the edit form combobox.
+     *
+     * @return list<int>
+     */
+    public function getTagIdsAttribute(): array
+    {
+        return $this->resourceTags
+            ->pluck('id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Public URL of the resource cover, or null when none uploaded.
+     */
+    public function getCoverUrlAttribute(): ?string
+    {
+        return $this->getFirstMedia('cover')?->getUrl();
     }
 
     /**
@@ -88,6 +211,130 @@ class Resource extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * Apply combined catalog filters: kind, category, tag and text.
+     *
+     * @param  array{kind?: ?string, category?: ?string, tag?: ?string, search?: ?string}  $filters
+     */
+    public function scopeWithCatalogFilters(Builder $query, array $filters): Builder
+    {
+        $kind = $filters['kind'] ?? null;
+
+        if (is_string($kind) && $kind !== '') {
+            $kindSlug = Str::slug($kind) ?: $kind;
+
+            $query->whereHas('resourceKind', function (Builder $kindQuery) use ($kind, $kindSlug): void {
+                $kindQuery->where(function (Builder $nested) use ($kind, $kindSlug): void {
+                    $nested
+                        ->where('slug', $kind)
+                        ->orWhere('slug', $kindSlug)
+                        ->orWhereRaw('lower(name) = ?', [mb_strtolower($kind)]);
+                });
+            });
+        }
+
+        $category = $filters['category'] ?? null;
+
+        if (is_string($category) && $category !== '') {
+            $categorySlug = Str::slug($category);
+
+            $query->whereHas('resourceCategory', function (Builder $categoryQuery) use ($category, $categorySlug): void {
+                $categoryQuery->where(function (Builder $nested) use ($category, $categorySlug): void {
+                    $nested->where('name', $category);
+
+                    if ($categorySlug !== '') {
+                        $nested->orWhere('slug', $categorySlug);
+                    }
+                });
+            });
+        }
+
+        $tag = $filters['tag'] ?? null;
+
+        if (is_string($tag) && $tag !== '') {
+            $tagSlug = Str::slug($tag);
+
+            $query->whereHas('resourceTags', function (Builder $tagQuery) use ($tag, $tagSlug): void {
+                $tagQuery->where(function (Builder $nested) use ($tag, $tagSlug): void {
+                    $nested->where('name', $tag);
+
+                    if ($tagSlug !== '') {
+                        $nested->orWhere('slug', $tagSlug);
+                    }
+                });
+            });
+        }
+
+        $search = $filters['search'] ?? null;
+
+        if (is_string($search) && trim($search) !== '') {
+            $like = '%'.mb_strtolower(trim($search)).'%';
+
+            $query->where(function (Builder $catalogQuery) use ($like): void {
+                $catalogQuery
+                    ->whereRaw('lower(name) like ?', [$like])
+                    ->orWhereRaw('lower(description) like ?', [$like])
+                    ->orWhereRaw('lower(slug) like ?', [$like])
+                    ->orWhereHas('resourceCategory', fn (Builder $categoryQuery) => $categoryQuery->whereRaw('lower(name) like ?', [$like]))
+                    ->orWhereHas('resourceTags', fn (Builder $tagQuery) => $tagQuery->whereRaw('lower(name) like ?', [$like]))
+                    ->orWhereHas('resourceKind', fn (Builder $kindQuery) => $kindQuery->whereRaw('lower(name) like ?', [$like]));
+            });
+        }
+
+        return $query;
+    }
+
+    /**
+     * Available filter options computed from every active resource.
+     *
+     * @return array{
+     *     kinds: list<array{value: string, label: string, count: int}>,
+     *     categories: list<string>,
+     *     tags: list<string>
+     * }
+     */
+    public static function catalogFilterOptions(): array
+    {
+        $kindCounts = static::query()
+            ->active()
+            ->whereNotNull('kind_id')
+            ->selectRaw('kind_id, count(*) as aggregate')
+            ->groupBy('kind_id')
+            ->pluck('aggregate', 'kind_id');
+
+        $kinds = ResourceKind::query()
+            ->whereIn('id', $kindCounts->keys()->all())
+            ->orderBy('id')
+            ->get()
+            ->map(fn (ResourceKind $kind): array => [
+                'value' => $kind->slug,
+                'label' => $kind->name,
+                'count' => (int) $kindCounts[$kind->id],
+            ])
+            ->values()
+            ->all();
+
+        $categories = ResourceCategory::query()
+            ->whereHas('resources', fn (Builder $resourceQuery) => $resourceQuery->active())
+            ->orderBy('name')
+            ->pluck('name')
+            ->values()
+            ->all();
+
+        $tags = ResourceTag::query()
+            ->whereHas('resources', fn (Builder $resourceQuery) => $resourceQuery->active())
+            ->orderBy('name')
+            ->pluck('name')
+            ->values()
+            ->all();
+
+        return [
+            'kinds' => $kinds,
+            'categories' => $categories,
+            'tags' => $tags,
+        ];
     }
 
     /**

@@ -3,6 +3,9 @@
 namespace Database\Factories;
 
 use App\Models\Resource;
+use App\Models\ResourceCategory;
+use App\Models\ResourceKind;
+use App\Models\ResourceTag;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -33,7 +36,54 @@ class ResourceFactory extends Factory
             'price_cents' => 0,
             'access_days' => null,
             'is_active' => true,
+            'kind_id' => ResourceKind::defaultKindId(),
+            'category_id' => null,
         ];
+    }
+
+    /**
+     * Set the catalog kind for the resource.
+     */
+    public function ofKind(ResourceKind|string $kind): static
+    {
+        return $this->state(function () use ($kind): array {
+            $model = $kind instanceof ResourceKind
+                ? $kind
+                : (ResourceKind::findByNameOrSlug($kind) ?? ResourceKind::findOrCreateByName($kind));
+
+            return ['kind_id' => $model->getKey()];
+        });
+    }
+
+    /**
+     * Set catalog category and tags for the resource.
+     *
+     * @param  list<string>|null  $tags
+     */
+    public function withCatalogMetadata(?string $category, ?array $tags = null): static
+    {
+        return $this
+            ->state(function () use ($category): array {
+                $categoryId = is_string($category) && trim($category) !== ''
+                    ? ResourceCategory::findOrCreateByName($category)->getKey()
+                    : null;
+
+                return ['category_id' => $categoryId];
+            })
+            ->afterCreating(function (Resource $resource) use ($tags): void {
+                if (! is_array($tags)) {
+                    return;
+                }
+
+                $tagIds = collect($tags)
+                    ->filter(fn (mixed $tag): bool => is_string($tag) && trim($tag) !== '')
+                    ->map(fn (string $tag): int => (int) ResourceTag::findOrCreateByName($tag)->getKey())
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                $resource->resourceTags()->sync($tagIds);
+            });
     }
 
     /**
