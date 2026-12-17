@@ -55,21 +55,24 @@ class Resource extends Model implements HasMedia
     /**
      * The accessors to append.
      *
-     * `kind`, `kind_label`, `category` and `tags` keep the serialized
-     * payload backwards compatible while the storage lives in the
-     * normalized taxonomy tables/relations.
+     * Defaults to empty so list queries do not trigger N+1 relation/media
+     * queries during serialization; callers opt in via `->append(...)`
+     * after eager-loading `resourceKind`, `resourceCategory`, `resourceTags`,
+     * and `media`.
      *
      * @var list<string>
      */
-    protected $appends = ['kind', 'kind_label', 'category', 'tags', 'tag_ids', 'cover_url'];
+    protected $appends = [];
 
     /**
-     * Hide normalized relation objects from array/JSON serialization;
-     * the flat `kind`/`category`/`tags` accessors are the public shape.
+     * Hide normalized relation objects and raw media from array/JSON
+     * serialization; the flat `kind`/`category`/`tags`/`cover_url`
+     * accessors are the public shape.
      *
      * @var list<string>
      */
     protected $hidden = [
+        'media',
         'resourceKind',
         'resourceCategory',
         'resourceTags',

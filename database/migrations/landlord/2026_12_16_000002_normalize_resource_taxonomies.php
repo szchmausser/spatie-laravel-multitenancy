@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -18,26 +19,32 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('resource_kinds', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name');
-            $table->string('slug')->unique();
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('resource_kinds')) {
+            Schema::create('resource_kinds', function (Blueprint $table): void {
+                $table->id();
+                $table->string('name');
+                $table->string('slug')->unique();
+                $table->timestamps();
+            });
+        }
 
-        Schema::create('resource_categories', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name');
-            $table->string('slug')->unique();
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('resource_categories')) {
+            Schema::create('resource_categories', function (Blueprint $table): void {
+                $table->id();
+                $table->string('name');
+                $table->string('slug')->unique();
+                $table->timestamps();
+            });
+        }
 
-        Schema::create('resource_tags', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name');
-            $table->string('slug')->unique();
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('resource_tags')) {
+            Schema::create('resource_tags', function (Blueprint $table): void {
+                $table->id();
+                $table->string('name');
+                $table->string('slug')->unique();
+                $table->timestamps();
+            });
+        }
 
         $now = now();
 
@@ -51,7 +58,7 @@ return new class extends Migration
             ['name' => 'Otro', 'slug' => 'otro'],
         ];
 
-        DB::table('resource_kinds')->insert(array_map(
+        DB::table('resource_kinds')->insertOrIgnore(array_map(
             fn (array $kind): array => [
                 ...$kind,
                 'created_at' => $now,
@@ -62,40 +69,50 @@ return new class extends Migration
 
         $defaultKindId = DB::table('resource_kinds')->where('slug', 'otro')->value('id');
 
-        Schema::table('resources', function (Blueprint $table) use ($defaultKindId): void {
-            $table->foreignId('kind_id')
-                ->default($defaultKindId)
-                ->after('is_active')
-                ->constrained('resource_kinds')
-                ->restrictOnDelete();
-            $table->foreignId('category_id')
-                ->nullable()
-                ->after('kind_id')
-                ->constrained('resource_categories')
-                ->restrictOnDelete();
+        if (! Schema::hasColumn('resources', 'kind_id') || ! Schema::hasColumn('resources', 'category_id')) {
+            Schema::table('resources', function (Blueprint $table) use ($defaultKindId): void {
+                if (! Schema::hasColumn('resources', 'kind_id')) {
+                    $table->foreignId('kind_id')
+                        ->default($defaultKindId)
+                        ->after('is_active')
+                        ->constrained('resource_kinds')
+                        ->restrictOnDelete();
+                    $table->index('kind_id');
+                }
 
-            $table->index('kind_id');
-            $table->index('category_id');
-        });
+                if (! Schema::hasColumn('resources', 'category_id')) {
+                    $table->foreignId('category_id')
+                        ->nullable()
+                        ->after('kind_id')
+                        ->constrained('resource_categories')
+                        ->restrictOnDelete();
+                    $table->index('category_id');
+                }
+            });
+        }
 
-        Schema::create('resource_resource_tag', function (Blueprint $table): void {
-            $table->foreignId('resource_id')
-                ->constrained('resources')
-                ->cascadeOnDelete();
-            $table->foreignId('resource_tag_id')
-                ->constrained('resource_tags')
-                ->restrictOnDelete();
+        if (! Schema::hasTable('resource_resource_tag')) {
+            Schema::create('resource_resource_tag', function (Blueprint $table): void {
+                $table->foreignId('resource_id')
+                    ->constrained('resources')
+                    ->cascadeOnDelete();
+                $table->foreignId('resource_tag_id')
+                    ->constrained('resource_tags')
+                    ->restrictOnDelete();
 
-            $table->primary(['resource_id', 'resource_tag_id']);
-        });
+                $table->primary(['resource_id', 'resource_tag_id']);
+            });
+        }
 
-        $this->backfillTaxonomies();
+        if (Schema::hasColumns('resources', ['kind', 'category', 'tags'])) {
+            $this->backfillTaxonomies();
 
-        Schema::table('resources', function (Blueprint $table): void {
-            $table->dropIndex(['kind']);
-            $table->dropIndex(['category']);
-            $table->dropColumn(['kind', 'category', 'tags']);
-        });
+            Schema::table('resources', function (Blueprint $table): void {
+                $table->dropIndex(['kind']);
+                $table->dropIndex(['category']);
+                $table->dropColumn(['kind', 'category', 'tags']);
+            });
+        }
     }
 
     /**
@@ -137,75 +154,76 @@ return new class extends Migration
         $tags = DB::table('resource_tags')->pluck('id', 'slug')->all();
         $now = now();
 
-        $rows = DB::table('resources')
+        DB::table('resources')
             ->select(['id', 'kind', 'category', 'tags'])
-            ->get();
+            ->orderBy('id')
+            ->chunkById(200, function (Collection $rows) use (&$kinds, &$categories, &$tags, $now): void {
+                foreach ($rows as $row) {
+                    $kindValue = is_string($row->kind) ? trim($row->kind) : '';
+                    $kindSlug = Str::slug($kindValue) ?: 'otro';
 
-        foreach ($rows as $row) {
-            $kindValue = is_string($row->kind) ? trim($row->kind) : '';
-            $kindSlug = Str::slug($kindValue) ?: 'otro';
+                    if (! isset($kinds[$kindSlug])) {
+                        DB::table('resource_kinds')->insertOrIgnore([
+                            'name' => $this->displayName($kindValue, 'Otro'),
+                            'slug' => $kindSlug,
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]);
+                        $kinds[$kindSlug] = DB::table('resource_kinds')->where('slug', $kindSlug)->value('id');
+                    }
 
-            if (! isset($kinds[$kindSlug])) {
-                $kindId = DB::table('resource_kinds')->insertGetId([
-                    'name' => $this->displayName($kindValue, 'Otro'),
-                    'slug' => $kindSlug,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ]);
-                $kinds[$kindSlug] = $kindId;
-            }
+                    $categoryId = null;
 
-            $categoryId = null;
+                    if (is_string($row->category) && trim($row->category) !== '') {
+                        $categoryName = trim($row->category);
+                        $categorySlug = Str::slug($categoryName) ?: 'category';
 
-            if (is_string($row->category) && trim($row->category) !== '') {
-                $categoryName = trim($row->category);
-                $categorySlug = Str::slug($categoryName) ?: 'category';
+                        if (! isset($categories[$categorySlug])) {
+                            DB::table('resource_categories')->insertOrIgnore([
+                                'name' => $categoryName,
+                                'slug' => $categorySlug,
+                                'created_at' => $now,
+                                'updated_at' => $now,
+                            ]);
+                            $categories[$categorySlug] = DB::table('resource_categories')->where('slug', $categorySlug)->value('id');
+                        }
 
-                if (! isset($categories[$categorySlug])) {
-                    $categoryId = DB::table('resource_categories')->insertGetId([
-                        'name' => $categoryName,
-                        'slug' => $categorySlug,
-                        'created_at' => $now,
-                        'updated_at' => $now,
+                        $categoryId = $categories[$categorySlug];
+                    }
+
+                    DB::table('resources')->where('id', $row->id)->update([
+                        'kind_id' => $kinds[$kindSlug] ?? $kinds['otro'] ?? null,
+                        'category_id' => $categoryId,
                     ]);
-                    $categories[$categorySlug] = $categoryId;
-                } else {
-                    $categoryId = $categories[$categorySlug];
+
+                    $legacyTags = is_string($row->tags) ? json_decode($row->tags, true) : $row->tags;
+                    $legacyTags = is_array($legacyTags) ? $legacyTags : [];
+
+                    foreach ($legacyTags as $legacyTag) {
+                        if (! is_string($legacyTag) || trim($legacyTag) === '') {
+                            continue;
+                        }
+
+                        $tagName = trim($legacyTag);
+                        $tagSlug = Str::slug($tagName) ?: 'tag';
+
+                        if (! isset($tags[$tagSlug])) {
+                            DB::table('resource_tags')->insertOrIgnore([
+                                'name' => $tagName,
+                                'slug' => $tagSlug,
+                                'created_at' => $now,
+                                'updated_at' => $now,
+                            ]);
+                            $tags[$tagSlug] = DB::table('resource_tags')->where('slug', $tagSlug)->value('id');
+                        }
+
+                        DB::table('resource_resource_tag')->insertOrIgnore([
+                            'resource_id' => $row->id,
+                            'resource_tag_id' => $tags[$tagSlug],
+                        ]);
+                    }
                 }
-            }
-
-            DB::table('resources')->where('id', $row->id)->update([
-                'kind_id' => $kinds[$kindSlug] ?? $kinds['otro'] ?? null,
-                'category_id' => $categoryId,
-            ]);
-
-            $legacyTags = is_string($row->tags) ? json_decode($row->tags, true) : $row->tags;
-            $legacyTags = is_array($legacyTags) ? $legacyTags : [];
-
-            foreach ($legacyTags as $legacyTag) {
-                if (! is_string($legacyTag) || trim($legacyTag) === '') {
-                    continue;
-                }
-
-                $tagName = trim($legacyTag);
-                $tagSlug = Str::slug($tagName) ?: 'tag';
-
-                if (! isset($tags[$tagSlug])) {
-                    $tagId = DB::table('resource_tags')->insertGetId([
-                        'name' => $tagName,
-                        'slug' => $tagSlug,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ]);
-                    $tags[$tagSlug] = $tagId;
-                }
-
-                DB::table('resource_resource_tag')->insertOrIgnore([
-                    'resource_id' => $row->id,
-                    'resource_tag_id' => $tags[$tagSlug],
-                ]);
-            }
-        }
+            });
     }
 
     /**
@@ -213,7 +231,7 @@ return new class extends Migration
      */
     private function restoreLegacyColumns(): void
     {
-        $rows = DB::table('resources')
+        DB::table('resources')
             ->leftJoin('resource_kinds', 'resources.kind_id', '=', 'resource_kinds.id')
             ->leftJoin('resource_categories', 'resources.category_id', '=', 'resource_categories.id')
             ->select([
@@ -221,22 +239,23 @@ return new class extends Migration
                 'resource_kinds.slug as kind_slug',
                 'resource_categories.name as category_name',
             ])
-            ->get();
+            ->orderBy('resources.id')
+            ->chunkById(200, function (Collection $rows): void {
+                foreach ($rows as $row) {
+                    $tagNames = DB::table('resource_resource_tag')
+                        ->join('resource_tags', 'resource_tags.id', '=', 'resource_resource_tag.resource_tag_id')
+                        ->where('resource_resource_tag.resource_id', $row->id)
+                        ->orderBy('resource_tags.name')
+                        ->pluck('resource_tags.name')
+                        ->all();
 
-        foreach ($rows as $row) {
-            $tagNames = DB::table('resource_resource_tag')
-                ->join('resource_tags', 'resource_tags.id', '=', 'resource_resource_tag.resource_tag_id')
-                ->where('resource_resource_tag.resource_id', $row->id)
-                ->orderBy('resource_tags.name')
-                ->pluck('resource_tags.name')
-                ->all();
-
-            DB::table('resources')->where('id', $row->id)->update([
-                'kind' => $row->kind_slug ?: 'otro',
-                'category' => $row->category_name,
-                'tags' => $tagNames === [] ? null : json_encode($tagNames),
-            ]);
-        }
+                    DB::table('resources')->where('id', $row->id)->update([
+                        'kind' => $row->kind_slug ?: 'otro',
+                        'category' => $row->category_name,
+                        'tags' => $tagNames === [] ? null : json_encode($tagNames),
+                    ]);
+                }
+            }, 'resources.id', 'id');
     }
 
     private function displayName(string $value, string $fallback): string
